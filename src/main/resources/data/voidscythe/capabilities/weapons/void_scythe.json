@@ -1,9 +1,9 @@
 {
-  "type": "epicfight:longsword",
+  "type": "wom:antitheus",
   "attributes": {
     "common": {
-      "impact": 2.5,
       "armor_negation": 15.0,
+      "impact": 2.5,
       "max_strikes": 4
     }
   }
