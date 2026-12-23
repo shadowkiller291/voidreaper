@@ -61,10 +61,10 @@ public final class VoidLeveling {
 
         String bar = st.level >= VoidScytheItem.MAX_LEVEL ? "NIVEAU MAX"
                 : st.xp + " / " + xpToNext(st.level);
-        p.displayClientMessage(Component.literal("+" + gain + " âme  •  " + bar).withStyle(ChatFormatting.DARK_PURPLE), true);
+        p.displayClientMessage(Component.literal("+" + gain + " âme  •  " + bar).withStyle(ChatFormatting.BLUE), true);
         if (up) {
             p.sendSystemMessage(Component.literal("✦ La Voidreaper atteint le NIVEAU " + st.level + " ✦")
-                    .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+                    .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
             p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 0.6f);
         }
     }

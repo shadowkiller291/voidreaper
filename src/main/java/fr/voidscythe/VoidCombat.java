@@ -162,7 +162,7 @@ public final class VoidCombat {
                     p.getX() + Math.cos(a) * r, y, p.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
         }
         if (combat) {
-            lv.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 2, 0.4, 0.6, 0.4, 0.05);
+            lv.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 1, p.getZ(), 2, 0.4, 0.6, 0.4, 0.05);
         }
         if (p.isSprinting()) {
             lv.sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 0.1, p.getZ(), 3, 0.2, 0.05, 0.2, 0.01);

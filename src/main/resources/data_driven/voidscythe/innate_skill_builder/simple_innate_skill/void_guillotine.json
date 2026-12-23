@@ -14,7 +14,7 @@
     {
       "argTargetType": "scripted_text",
       "translatableKey": "void_guillotine.skill.des",
-      "colorKey": "dark_purple"
+      "colorKey": "blue"
     }
   ]
 }

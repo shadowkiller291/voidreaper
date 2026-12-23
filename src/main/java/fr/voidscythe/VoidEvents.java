@@ -86,7 +86,7 @@ public final class VoidEvents {
         if (p.getRandom().nextFloat() < chance) {
             e.setCanceled(true);
             p.displayClientMessage(Component.literal("✦ Pas de Spectre ✦"), true);
-            p.serverLevel().sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 20, 0.4, 0.6, 0.4, 0.1);
+            p.serverLevel().sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 1, p.getZ(), 20, 0.4, 0.6, 0.4, 0.1);
         }
     }
 

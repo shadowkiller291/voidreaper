@@ -1,10 +1,54 @@
 {
-  "type": "wom:antitheus",
+  "category": "antitheus",
   "attributes": {
     "common": {
-      "armor_negation": 15.0,
+      "armor_negation": 20.0,
       "impact": 2.5,
-      "max_strikes": 4
+      "max_strikes": 6
     }
-  }
+  },
+  "collider": {
+    "number": 3,
+    "size": [0.3, 1.2, 0.7],
+    "center": [0.0, -0.2, -1.8]
+  },
+  "hit_particle": "wom:antitheus_hit",
+  "hit_sound": "epicfight:entity.hit.blade",
+  "swing_sound": "epicfight:entity.weapon.whoosh",
+  "zoom_in_type": "none",
+  "styles": {
+    "default": "two_hand",
+    "cases": [
+      {
+        "style": "two_hand",
+        "conditions": [
+          {
+            "predicate": "epicfight:offhand_item_category",
+            "category": "not_weapon"
+          }
+        ]
+      }
+    ]
+  },
+  "livingmotion_modifier": {
+    "two_hand": {
+      "idle": "wom:biped/living/antitheus_idle",
+      "walk": "wom:biped/living/antitheus_walk",
+      "run": "wom:biped/living/antitheus_run"
+    }
+  },
+  "combos": {
+    "two_hand": [
+      "wom:biped/combat/antitheus_auto_1",
+      "wom:biped/combat/antitheus_auto_2",
+      "wom:biped/combat/antitheus_auto_3",
+      "wom:biped/combat/antitheus_auto_4",
+      "wom:biped/combat/antitheus_agression",
+      "wom:biped/skill/antitheus_ascended_deathfall"
+    ]
+  },
+  "innate_skills": {
+    "two_hand": "voidscythe:void_guillotine"
+  },
+  "usable_in_offhand": false
 }

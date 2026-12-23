@@ -55,7 +55,7 @@ public final class VoidSkills {
             return;
         }
         cd[skill] = now + COOLDOWN_TICKS[skill];
-        p.displayClientMessage(Component.literal(NAMES[skill]).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        p.displayClientMessage(Component.literal(NAMES[skill]).withStyle(ChatFormatting.AQUA), true);
 
         switch (skill) {
             case 0 -> tourbillon(p);
@@ -149,7 +149,7 @@ public final class VoidSkills {
                 double r = 3.5 * (1 - k / 20.0) + 0.5;
                 for (int j = 0; j < 24; j++) {
                     double a = k * 0.7 + j * (2 * Math.PI / 24);
-                    lv.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0.05);
+                    lv.sendParticles(ParticleTypes.SCULK_SOUL, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0.05);
                 }
                 lv.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 15, 0.4, 0.4, 0.4, 0.02);
                 lv.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.01);
@@ -172,15 +172,15 @@ public final class VoidSkills {
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 70, 4, true, false));
         lv.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 2.0f, 0.5f);
         p.connection.send(new ClientboundSetTitleTextPacket(
-                Component.literal("✦ ÉCLIPSE DU NÉANT ✦").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD)));
+                Component.literal("✦ ÉCLIPSE DU NÉANT ✦").withStyle(ChatFormatting.BLUE, ChatFormatting.BOLD)));
 
         // Phase 1 : le néant converge vers le joueur (2 s)
         for (int i = 0; i < 40; i++) {
             final int k = i;
             Scheduler.later(i + 1, () -> {
                 double r = 9.0 * (1 - k / 40.0) + 0.5;
-                ring(lv, p.position(), r, k * 0.3, 36, ParticleTypes.REVERSE_PORTAL);
-                lv.sendParticles(ParticleTypes.PORTAL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.5, 1.0, 0.5, 0.6);
+                ring(lv, p.position(), r, k * 0.3, 36, ParticleTypes.SCULK_SOUL);
+                lv.sendParticles(ParticleTypes.SOUL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.5, 1.0, 0.5, 0.6);
             });
         }
 

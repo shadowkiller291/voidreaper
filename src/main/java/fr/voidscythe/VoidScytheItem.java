@@ -59,7 +59,7 @@ public class VoidScytheItem extends SwordItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable(this.getDescriptionId(stack)).withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD);
+        return Component.translatable(this.getDescriptionId(stack)).withStyle(ChatFormatting.BLUE, ChatFormatting.BOLD);
     }
 
     public static int getLevel(ItemStack stack) {
@@ -108,7 +108,7 @@ public class VoidScytheItem extends SwordItem {
             if (old > 0 && getTier(lvl) > getTier(old)) {
                 for (int t = getTier(old) + 1; t <= getTier(lvl); t++) {
                     p.sendSystemMessage(Component.literal("✦ ÉVEIL " + t + " ✦ " + TIER_TEXT[t - 1])
-                            .withStyle(ChatFormatting.LIGHT_PURPLE));
+                            .withStyle(ChatFormatting.AQUA));
                 }
             }
         }
@@ -154,15 +154,15 @@ public class VoidScytheItem extends SwordItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         int lvl = getLevel(stack);
         int tier = getTier(lvl);
-        tip.add(Component.literal("✦ Arme Universelle • Exemplaire Unique ✦").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tip.add(Component.literal("✦ Arme Universelle • Exemplaire Unique ✦").withStyle(ChatFormatting.AQUA));
         tip.add(Component.literal("Niveau " + lvl + " / " + MAX_LEVEL + "  —  Palier " + tier + " / " + MAX_TIER).withStyle(ChatFormatting.GOLD));
         CompoundTag tg = stack.getTag();
         if (lvl < MAX_LEVEL && tg != null) {
             tip.add(Component.literal("Âmes absorbées : " + tg.getLong("VoidXp") + " / " + tg.getLong("VoidNext")).withStyle(ChatFormatting.DARK_AQUA));
         }
         tip.add(Component.empty());
-        tip.add(Component.literal("« Un seul exemplaire... une seule vérité.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
-        tip.add(Component.literal("  Le néant est son origine... et peut-être sa fin. »").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+        tip.add(Component.literal("« Un seul exemplaire... une seule vérité.").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
+        tip.add(Component.literal("  Le néant est son origine... et peut-être sa fin. »").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
         tip.add(Component.empty());
         tip.add(Component.literal("Forgée dans le néant, nourrie des ténèbres,").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal("elle grandit à chaque âme que son maître fauche.").withStyle(ChatFormatting.GRAY));
