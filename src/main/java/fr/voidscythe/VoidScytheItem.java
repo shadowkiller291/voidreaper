@@ -96,8 +96,12 @@ public class VoidScytheItem extends SwordItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide || !(entity instanceof ServerPlayer p)) return;
-        int lvl = Math.max(1, Math.min(MAX_LEVEL, p.experienceLevel));
+        VoidState st = VoidState.get(p.getServer());
+        int lvl = Math.max(1, Math.min(MAX_LEVEL, st.level));
+        long need = VoidLeveling.xpToNext(lvl);
         CompoundTag nbt = stack.getOrCreateTag();
+        if (nbt.getLong("VoidXp") != st.xp) nbt.putLong("VoidXp", st.xp);
+        if (nbt.getLong("VoidNext") != need) nbt.putLong("VoidNext", need);
         int old = nbt.getInt("VoidLevel");
         if (old != lvl) {
             nbt.putInt("VoidLevel", lvl);
@@ -152,12 +156,16 @@ public class VoidScytheItem extends SwordItem {
         int tier = getTier(lvl);
         tip.add(Component.literal("✦ Arme Universelle • Exemplaire Unique ✦").withStyle(ChatFormatting.LIGHT_PURPLE));
         tip.add(Component.literal("Niveau " + lvl + " / " + MAX_LEVEL + "  —  Palier " + tier + " / " + MAX_TIER).withStyle(ChatFormatting.GOLD));
+        CompoundTag tg = stack.getTag();
+        if (lvl < MAX_LEVEL && tg != null) {
+            tip.add(Component.literal("Âmes absorbées : " + tg.getLong("VoidXp") + " / " + tg.getLong("VoidNext")).withStyle(ChatFormatting.DARK_AQUA));
+        }
         tip.add(Component.empty());
         tip.add(Component.literal("« Un seul exemplaire... une seule vérité.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         tip.add(Component.literal("  Le néant est son origine... et peut-être sa fin. »").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         tip.add(Component.empty());
         tip.add(Component.literal("Forgée dans le néant, nourrie des ténèbres,").withStyle(ChatFormatting.GRAY));
-        tip.add(Component.literal("elle grandit avec celui qui ose la brandir.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("elle grandit à chaque âme que son maître fauche.").withStyle(ChatFormatting.GRAY));
         tip.add(Component.empty());
         tip.add(Component.literal("⚔ Pouvoirs").withStyle(ChatFormatting.GOLD));
         tip.add(Component.literal(" ▸ Morsure du Néant : le Wither ronge chaque cible").withStyle(ChatFormatting.GRAY));
@@ -170,6 +178,7 @@ public class VoidScytheItem extends SwordItem {
         tip.add(Component.literal(" ▸ Fente Abyssale  [niv. 50]").withStyle(lvl >= 50 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         tip.add(Component.literal(" ▸ Singularité  [niv. 125]").withStyle(lvl >= 125 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         tip.add(Component.literal(" ▸ ÉCLIPSE DU NÉANT  [niv. 200]").withStyle(lvl >= 200 ? ChatFormatting.DARK_RED : ChatFormatting.DARK_GRAY, ChatFormatting.BOLD));
+        tip.add(Component.literal(" Combos souris : D,G Ronde • G,G,D Fente • D,D,G Singularité • G,D,G,D Éclipse").withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.empty());
         tip.add(Component.literal("✧ Éveils (tous les 25 niveaux)").withStyle(ChatFormatting.GOLD));
         for (int t = 1; t <= MAX_TIER; t++) {
