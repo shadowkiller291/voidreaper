@@ -4,11 +4,27 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Restaurer les sources et ressources de l'archive de référence
+        run: |
+          unzip -q -o src/main/resources/voidreaper-complet.zip -d "$RUNNER_TEMP/voidreaper"
+          cp -a "$RUNNER_TEMP/voidreaper/src/." src/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add src/
+            git commit -m "Sync source tree from reference archive"
+            git push
+          fi
       - name: Installer Java 17
         uses: actions/setup-java@v4
         with:
