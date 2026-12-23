@@ -17,6 +17,36 @@ jobs:
       # Les sources suivies par Git sont la référence sur cette branche.
       # Ne pas restaurer automatiquement l'archive : cela écraserait les modifications
       # réalisées directement dans src/ par les contributeurs et les outils.
+      - name: Inspecter le modèle GLB
+        run: |
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          p = Path("model.glb")
+          data = p.read_bytes()
+          magic, version, total = struct.unpack_from("<4sII", data, 0)
+          if magic != b"glTF" or version != 2 or total != len(data):
+              raise SystemExit("En-tête GLB invalide")
+          json_len, json_type = struct.unpack_from("<I4s", data, 12)
+          if json_type != b"JSON":
+              raise SystemExit("Chunk JSON GLB absent")
+          doc = json.loads(data[20:20 + json_len].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+          print("GLB bytes:", len(data))
+          for key in ("scenes", "nodes", "meshes", "materials", "textures", "images", "accessors", "skins", "animations"):
+              print(f"{key}: {len(doc.get(key, []))}")
+          for i, mesh in enumerate(doc.get("meshes", [])):
+              print(f"mesh[{i}] name={mesh.get('name', '<unnamed>')} primitives={len(mesh.get('primitives', []))}")
+              for j, prim in enumerate(mesh.get("primitives", [])):
+                  attrs = prim.get("attributes", {})
+                  print(f"  primitive[{j}] mode={prim.get('mode', 4)} material={prim.get('material')} attributes={list(attrs)}")
+                  for attr, accessor_id in attrs.items():
+                      accessor = doc.get("accessors", [])[accessor_id]
+                      print(f"    {attr}: count={accessor.get('count')} type={accessor.get('type')}")
+          for i, material in enumerate(doc.get("materials", [])):
+              print(f"material[{i}] name={material.get('name', '<unnamed>')} pbr={material.get('pbrMetallicRoughness', {})}")
+          for i, image in enumerate(doc.get("images", [])):
+              print(f"image[{i}] name={image.get('name')} mimeType={image.get('mimeType')} uri={image.get('uri')}")
+          PY
       - name: Installer Java 17
         uses: actions/setup-java@v4
         with:
