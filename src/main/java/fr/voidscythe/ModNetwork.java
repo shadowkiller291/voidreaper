@@ -14,5 +14,6 @@ public final class ModNetwork {
 
     public static void register() {
         CHANNEL.registerMessage(0, SkillPacket.class, SkillPacket::encode, SkillPacket::decode, SkillPacket::handle);
+        CHANNEL.registerMessage(1, ClickPacket.class, ClickPacket::encode, ClickPacket::decode, ClickPacket::handle);
     }
 }
