@@ -4,5 +4,7 @@
   "key.voidscythe.skill0": "Round of Souls",
   "key.voidscythe.skill1": "Abyssal Lunge",
   "key.voidscythe.skill2": "Singularity",
-  "key.voidscythe.skill3": "Eclipse of the Void (ultimate)"
+  "key.voidscythe.skill3": "Eclipse of the Void (ultimate)",
+  "void_guillotine.skill.des": "Void Guillotine: a fatal strike that cuts through everything in its path.",
+  "skill.voidscythe.void_guillotine": "Void Guillotine"
 }
