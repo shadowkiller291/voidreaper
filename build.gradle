@@ -72,9 +72,11 @@ repositories {
 dependencies {
     // Minecraft/Forge itself
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
-    // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
-    // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
-    // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+
+    // Local API references only. compileOnly keeps both mods OUT of the produced VoidReaper jar
+    // and does not make either mod a runtime dependency.
+    compileOnly files('src/main/epic-fight-20.15.5-mc1.20.1-forge.jar')
+    compileOnly files('src/main/WeaponsOfMiracles-2.0.171-mc1.20.1-forge.jar')
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -144,6 +146,27 @@ renamer.classes(tasks.named('jar', Jar)) {
     // So, if you are using mixins or have dependencies which use them, uncomment the below line to tell renamer
     // that the generated mappings are available. See the MDKExample for more details.
     // mappings renamer.mixin.generatedMappings
+}
+
+// Validate every JSON resource during the normal Gradle check/build lifecycle.
+tasks.register('validateVoidResources') {
+    group = 'verification'
+    description = 'Checks that all VoidReaper JSON resources are syntactically valid.'
+    inputs.files(fileTree('src/main/resources') { include '**/*.json' })
+    doLast {
+        def parser = new groovy.json.JsonSlurper()
+        fileTree('src/main/resources').matching { include '**/*.json' }.each { jsonFile ->
+            try {
+                parser.parse(jsonFile)
+            } catch (Exception ex) {
+                throw new GradleException("Invalid JSON resource: ${jsonFile}: ${ex.message}", ex)
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('validateVoidResources')
 }
 
 // Example configuration to allow publishing using the maven-publish plugin
