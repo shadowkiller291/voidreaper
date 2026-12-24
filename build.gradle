@@ -34,9 +34,6 @@ repositories {
 }
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
-    // Local API references only. compileOnly keeps both mods OUT of the produced VoidReaper jar.
-    compileOnly files('src/main/epic-fight-20.15.5-mc1.20.1-forge.jar')
-    compileOnly files('src/main/WeaponsOfMiracles-2.0.171-mc1.20.1-forge.jar')
 }
 tasks.named('processResources', ProcessResources) {
     var replaceProperties = [
