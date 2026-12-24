@@ -26,6 +26,10 @@ public final class VoidCombos {
 
     private VoidCombos() {}
 
+    public static void clearPlayer(UUID playerId) {
+        BUFS.remove(playerId);
+    }
+
     public static void onClick(ServerPlayer p, int button) {
         if (!(p.getMainHandItem().getItem() instanceof VoidScytheItem)) return;
         Buf b = BUFS.computeIfAbsent(p.getUUID(), k -> new Buf());
