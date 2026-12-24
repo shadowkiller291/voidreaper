@@ -5,8 +5,8 @@
   "key.voidscythe.skill1": "Abyssal Lunge",
   "key.voidscythe.skill2": "Singularity",
   "key.voidscythe.skill3": "Eclipse of the Void (ultimate)",
-  "void_guillotine.skill.des": "Void Guillotine: a fatal strike that cuts through everything in its path.",
+  "void_guillotine.skill.des": "Void Guillotine: a heavy two-handed cut that breaks through the target's guard.",
   "skill.voidscythe.void_guillotine": "Void Guillotine",
-  "void_eclipse.skill.des": "Eclipse of the Void: three chained strikes (Guillotine, Singularity, Void Fall).",
+  "void_eclipse.skill.des": "Eclipse of the Void: a three-stage greatscythe sequence ending in a crushing dash strike.",
   "skill.voidscythe.void_eclipse": "Eclipse of the Void"
 }
