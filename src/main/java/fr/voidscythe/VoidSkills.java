@@ -65,6 +65,10 @@ public final class VoidSkills {
         }
     }
 
+    private static boolean canContinue(ServerPlayer player, ServerLevel originalLevel) {
+        return player.isAlive() && player.serverLevel() == originalLevel;
+    }
+
     // ---------- utilitaires ----------
 
     private static List<LivingEntity> targets(ServerPlayer p, Vec3 c, double r) {
@@ -99,9 +103,13 @@ public final class VoidSkills {
         lv.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2f, 0.6f);
         for (int i = 0; i < 10; i++) {
             final int k = i;
-            Scheduler.later(i + 1, () -> ring(lv, p.position(), 4.0, k * 0.6, 22, ParticleTypes.SOUL_FIRE_FLAME));
+            Scheduler.later(i + 1, () -> {
+                if (!canContinue(p, lv)) return;
+                ring(lv, p.position(), 4.0, k * 0.6, 22, ParticleTypes.SOUL_FIRE_FLAME);
+            });
         }
         Scheduler.later(4, () -> {
+            if (!canContinue(p, lv)) return;
             for (LivingEntity e : targets(p, p.position(), 4.5)) {
                 hurt(p, e, dmg);
                 e.knockback(1.0, p.getX() - e.getX(), p.getZ() - e.getZ());
@@ -125,6 +133,7 @@ public final class VoidSkills {
         Set<UUID> hit = new HashSet<>();
         for (int i = 1; i <= 8; i++) {
             Scheduler.later(i, () -> {
+                if (!canContinue(p, lv)) return;
                 lv.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, p.getX(), p.getY() + 1, p.getZ(), 14, 0.3, 0.4, 0.3, 0.05);
                 lv.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
                 for (LivingEntity e : targets(p, p.position(), 2.2)) {
@@ -146,6 +155,7 @@ public final class VoidSkills {
         for (int i = 0; i <= 20; i++) {
             final int k = i;
             Scheduler.later(i * 5 + 1, () -> {
+                if (!canContinue(p, lv)) return;
                 double r = 3.5 * (1 - k / 20.0) + 0.5;
                 for (int j = 0; j < 24; j++) {
                     double a = k * 0.7 + j * (2 * Math.PI / 24);
@@ -178,6 +188,7 @@ public final class VoidSkills {
         for (int i = 0; i < 40; i++) {
             final int k = i;
             Scheduler.later(i + 1, () -> {
+                if (!canContinue(p, lv)) return;
                 double r = 9.0 * (1 - k / 40.0) + 0.5;
                 ring(lv, p.position(), r, k * 0.3, 36, ParticleTypes.SCULK_SOUL);
                 lv.sendParticles(ParticleTypes.SOUL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.5, 1.0, 0.5, 0.6);
@@ -186,7 +197,7 @@ public final class VoidSkills {
 
         // Phase 2 : explosion de néant
         Scheduler.later(42, () -> {
-            if (!p.isAlive()) return;
+            if (!canContinue(p, lv)) return;
             final Vec3 c = p.position();
             float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 5.0f;
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2.0f, 0.5f);
