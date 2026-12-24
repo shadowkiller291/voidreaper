@@ -1,0 +1,48 @@
+{
+  "name": "void_eclipse",
+  "sequential_list": [
+    {
+      "animation": "wom:biped/combat/antitheus_guillotine",
+      "properties": [
+        {
+          "max_strikes": 5.0,
+          "damage_multiplier": 4.0,
+          "armor_negation": 30.0,
+          "impact": 2.5,
+          "stun_type": "long"
+        }
+      ]
+    },
+    {
+      "animation": "wom:biped/skill/antitheus_ascended_blackhole",
+      "properties": [
+        {
+          "max_strikes": 8.0,
+          "damage_multiplier": 3.0,
+          "armor_negation": 50.0,
+          "impact": 3.0,
+          "stun_type": "short"
+        }
+      ]
+    },
+    {
+      "animation": "wom:biped/skill/antitheus_ascended_deathfall",
+      "properties": [
+        {
+          "max_strikes": 10.0,
+          "damage_multiplier": 8.0,
+          "armor_negation": 60.0,
+          "impact": 5.0,
+          "stun_type": "fall"
+        }
+      ]
+    }
+  ],
+  "tooltip": [
+    {
+      "argTargetType": "scripted_text",
+      "translatableKey": "void_eclipse.skill.des",
+      "colorKey": "light_purple"
+    }
+  ]
+}

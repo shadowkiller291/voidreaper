@@ -1,0 +1,12 @@
+{
+  "item.voidscythe.void_scythe": "Voidreaper, Faucheuse du Néant",
+  "key.categories.voidscythe": "Voidreaper",
+  "key.voidscythe.skill0": "Ronde des Âmes",
+  "key.voidscythe.skill1": "Fente Abyssale",
+  "key.voidscythe.skill2": "Singularité",
+  "key.voidscythe.skill3": "Éclipse du Néant (ultime)",
+  "void_guillotine.skill.des": "Guillotine du Néant : un coup fatal qui tranche tout sur son passage.",
+  "skill.voidscythe.void_guillotine": "Guillotine du Néant",
+  "void_eclipse.skill.des": "Éclipse du Néant : trois frappes enchaînées (Guillotine, Singularité, Chute du Néant).",
+  "skill.voidscythe.void_eclipse": "Éclipse du Néant"
+}

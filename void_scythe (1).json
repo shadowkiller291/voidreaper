@@ -1,0 +1,24 @@
+{
+  "trail": {
+    "color": [
+      255,
+      255,
+      255
+    ],
+    "begin_pos": [
+      0.0,
+      -0.15,
+      -1.9
+    ],
+    "end_pos": [
+      0.0,
+      -1.65,
+      -0.75
+    ],
+    "lifetime": 20,
+    "interpolations": 24,
+    "texture_path": "voidscythe:textures/particle/void_scythe/weapon_trail/basic.png",
+    "particle_type": "epicfight:swing_trail"
+  },
+  "appeared_in_afterimage": false
+}
