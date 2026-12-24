@@ -29,7 +29,7 @@ side="BOTH"
 [[dependencies.voidscythe]]
 modId="epicfight"
 mandatory=false
-versionRange="[20,)"
+versionRange="[20.15.5,)"
 ordering="AFTER"
 side="BOTH"
 
