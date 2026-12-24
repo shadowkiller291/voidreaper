@@ -37,6 +37,10 @@ public final class VoidSkills {
 
     private VoidSkills() {}
 
+    public static void clearPlayer(UUID playerId) {
+        COOLDOWNS.remove(playerId);
+    }
+
     public static void cast(ServerPlayer p, int skill) {
         if (skill < 0 || skill > 3) return;
         ItemStack stack = p.getMainHandItem();
