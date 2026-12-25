@@ -34,6 +34,8 @@ repositories {
 }
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
+    // Epic Fight API is compile-only: the runtime mod is installed separately by the player.
+    compileOnly files('libs/epic-fight-20.15.5-mc1.20.1-forge.jar')
 }
 tasks.named('processResources', ProcessResources) {
     var replaceProperties = [
