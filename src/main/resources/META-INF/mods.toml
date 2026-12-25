@@ -4,12 +4,13 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="voidscythe"
-version="1.0.0"
-displayName="Faux Void"
+version="${mod_version}"
+displayName="VoidReaper"
 description='''
-La Faux "Void" : une arme unique forgée à partir du néant.
-Évolue avec le niveau du joueur, paliers tous les 25 niveaux, compétences et ultime au niveau 200.
-Compatible Epic Fight (optionnel).
+VoidReaper : une faux unique forgée à partir du néant.
+Elle évolue avec les âmes récoltées, débloque des paliers tous les 25 niveaux
+et possède quatre compétences dont une ultime au niveau 200.
+Compatible avec Epic Fight lorsque celui-ci est installé dans une version prise en charge.
 '''
 
 [[dependencies.voidscythe]]
@@ -22,7 +23,7 @@ side="BOTH"
 [[dependencies.voidscythe]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.20.1,1.21)"
+versionRange="[1.20.1,1.20.2)"
 ordering="NONE"
 side="BOTH"
 
