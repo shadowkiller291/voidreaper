@@ -45,6 +45,12 @@ def load_reference_pose(jar_path):
 def matrix_for(joint, pose, rest):
     m = [rest[joint][i:i+4] for i in range(0, 16, 4)]
     rx, ry, rz = pose.get(joint, (0.0, 0.0, 0.0))
+    # Small inverse-kinematics correction: bring the left hand onto the shaft
+    # while keeping the main-hand grip at the rear carry point.
+    if joint == "Shoulder_L":
+        rx, ry, rz = rx - 0.7, ry + 4.9, rz + 60.0
+    if joint == "Arm_L":
+        rx, ry, rz = rx - 9.7, ry + 7.5, rz + 44.9
     # The Void Scythe OBJ blade occupies the negative local-Z end. Flip the
     # Tool_R attachment around local Y so that end points upward in the rear guard.
     if joint == "Tool_R":
