@@ -1,38 +1,42 @@
-# Plan d'adaptation Antitheus vers VoidReaper
+# Adaptation Antitheus vers VoidReaper
 
-## Référence
+## Référence technique vérifiée
 
-L'analyse antérieure de Weapons of Miracles a identifié :
-- `WOMAnimations.class` comme conteneur de références/données d'animation ;
-- un rig de 20 articulations ;
-- des matrices de transformation par articulation ;
-- des séquences de mouvement horodatées et des données d'influence.
+Le JAR `WeaponsOfMiracles-2.0.171-mc1.20.1-forge.jar` est conservé dans la branche de stockage `shadowkiller291-patch-1`. Il a été inspecté sans modifier cette branche.
 
-Les noms de mouvements repérés comprenaient notamment `ANTITHEUS_AUTO_1` à `ANTITHEUS_AUTO_4`, `ANTITHEUS_AGRESSION` et `ANTITHEUS_GUILLOTINE`, ainsi que des variantes de déplacement et Ascended.
+Epic Fight 20.15.5 charge les clips depuis `assets/<namespace>/animmodels/animations/<chemin>.json`. Les clips standard utilisent une propriété `animation` contenant des pistes nommées par articulation, avec des temps et des matrices 4x4. WOM enregistre ses identifiants via `AnimationManager.AnimationRegistryEvent` et `AnimationBuilder.nextAccessor`. VoidReaper utilise la même API publique d'Epic Fight, sans appeler de classes internes WOM.
+
+Le rig BIPED comporte les articulations utiles à la chaîne de mouvement : Root, bassin/jambes, Torso, Chest, Head, épaules, bras, mains, Tool_R et Tool_L. Les animations Antitheus fournissent une référence de posture et de coordination, pas un format JSON autonome à déposer tel quel.
 
 ## Réinterprétation VoidReaper
 
-| Source d'étude | Nouvelle intention VoidReaper |
+| Référence de conception | Animation VoidReaper |
 |---|---|
 | Antitheus Auto 1 | Balayage horizontal d'ouverture |
 | Antitheus Auto 2 | Retour ascendant |
 | Antitheus Auto 3 | Rotation complète et balayage circulaire |
 | Antitheus Auto 4 | Frappe lourde descendante |
-| Antitheus Agression / finisher | Cinquième coup final original, à définir dans la séquence VoidReaper |
-| Mouvements de déplacement | Locomotion avec la faux maintenue derrière l'épaule |
+| Antitheus Guillotine / Agression | Finisher original du Néant |
+| Posture Antitheus idle | Garde arrière adaptée à la faux Void |
 
-Ce tableau est une correspondance de conception, pas une affirmation que les données source ont déjà été converties.
+Le générateur ne copie pas les courbes Antitheus, le maillage, les textures ou le fichier d'armature WOM. Il prélève uniquement la première pose d'attente comme point de départ, puis applique des trajectoires, timings, rotations et identifiants réécrits pour VoidReaper.
 
-## Règles de transformation
+## Implémentation
 
-1. Ne pas réutiliser les noms, identifiants ou ressources Antitheus dans le mod final.
-2. Refaire les arcs de la lame, les orientations de prise et les durées pour le gabarit de la faux Void.
-3. Réécrire les courbes articulaires : épaules, bras, avant-bras, mains, colonne, bassin et jambes.
-4. Préserver une anticipation lisible, un impact net et une récupération contrôlée.
-5. Empêcher les mains de glisser sur le manche et garder la faux solidaire de la prise.
-6. Tester la transition entre chaque attaque et les animations idle/walk/run.
-7. Associer les fenêtres de dégâts aux images de contact réelles, sans double traitement Java/Epic Fight.
+- `VoidAnimations.java` enregistre six attaques `BasicAttackAnimation`, une animation d'attente et deux `MovementAnimation`.
+- Les ressources JSON sont dans `assets/voidscythe/animmodels/animations/biped/`.
+- Les fenêtres de traînée sont dans `combat/data/` et utilisent `Tool_R`.
+- La capability `void_scythe.json` référence les six attaques et les trois animations de vie.
+- `epicfight` est une dépendance obligatoire dans `mods.toml`; le JAR reste compile-only et n'est jamais embarqué dans le mod.
 
-## Source manquante
+## Contrôles encore nécessaires en jeu
 
-Le dépôt VoidReaper actuel ne contient pas le JAR WOM ni `WOMAnimations.class`. Les descriptions ci-dessus proviennent de l'inspection précédente, mais les courbes et valeurs numériques originales ne sont pas présentes dans le dépôt. L'extraction du JAR source est nécessaire avant une conversion fidèle et vérifiable.
+La CI vérifie la compilation et la syntaxe JSON, mais elle ne lance pas un client Minecraft. Il faut donc vérifier :
+1. la faux derrière le personnage et la lame vers le haut ;
+2. la prise des deux mains sur le manche ;
+3. l'absence de torsion ou de traversée du corps ;
+4. le contact de la lame avec les fenêtres de dégâts ;
+5. les transitions entre idle, marche, course, dash et les cinq attaques ;
+6. la traînée de la lame et le retour à la garde après le finisher.
+
+La branche de stockage des mods reste strictement en lecture seule.
