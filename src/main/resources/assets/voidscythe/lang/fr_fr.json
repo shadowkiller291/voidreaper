@@ -8,5 +8,7 @@
   "void_guillotine.skill.des": "Guillotine du Néant : un puissant balayage à deux mains qui brise la garde de la cible.",
   "skill.voidscythe.void_guillotine": "Guillotine du Néant",
   "void_eclipse.skill.des": "Éclipse du Néant : un enchaînement en trois temps qui s'achève par une charge dévastatrice.",
-  "skill.voidscythe.void_eclipse": "Éclipse du Néant"
+  "skill.voidscythe.void_eclipse": "Éclipse du Néant",
+  "skill.voidscythe.void_echo": "L’Écho du vide",
+  "skill.voidscythe.void_echo.tooltip": "Fauche au ras du sol, remonte en pivotant, puis frappe une dernière fois dans le sillage de la lame."
 }

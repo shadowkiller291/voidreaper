@@ -81,50 +81,87 @@ def p(**values):
         result["@root" if key == "root" else key] = value
     return result
 
+def arc(yaw, twist, lift, reach, roll, step):
+    """The hips turn once. Spine, arms and grip supply only local offsets."""
+    return p(Root=(0,0,yaw), Torso=(lift*.22,0,twist*.55),
+             Chest=(lift*.16,0,twist*.45), Head=(-lift*.24,0,-twist*.36),
+             Shoulder_R=(lift*.18,-reach*.14,-reach*.12),
+             Shoulder_L=(-lift*.12,reach*.10,reach*.22),
+             Arm_R=(lift,-reach*.20,-reach*.78),
+             Arm_L=(lift*.64,reach*.14,reach*.44),
+             Elbow_R=(0,0,-reach*.21), Elbow_L=(0,0,reach*.12),
+             Hand_R=(lift*.12,0,roll*.48), Hand_L=(lift*.09,0,-roll*.28),
+             Tool_R=(lift*.10,reach*.22,roll*.52),
+             Thigh_R=(step,0,0), Thigh_L=(-step,0,0),
+             Knee_R=(max(0,step*.6),0,0), Knee_L=(max(0,-step*.6),0,0))
+
+def smooth(keys):
+    """Nonuniform cubic Hermite interpolation with monotone tangents."""
+    times = [t for t,_ in keys]
+    poses = [pose for _,pose in keys]
+    joints = set().union(*poses)
+    def sample(i, u, values):
+        def slope(j):
+            return (values[j+1]-values[j])/(times[j+1]-times[j])
+        def tangent(j):
+            if j == 0 or j == len(times)-1:
+                return 0
+            a,b = slope(j-1),slope(j)
+            return 2*a*b/(a+b) if a*b > 0 else 0
+        dt = times[i+1]-times[i]
+        return (values[i]+(values[i+1]-values[i])*u*u*(3-2*u)
+                +dt*u*(1-u)*((1-u)*tangent(i)-u*tangent(i+1)))
+    result = []
+    curves = {j:list(zip(*(pose.get(j,(0,0,0)) for pose in poses))) for j in joints}
+    for i,t in enumerate(times[:-1]):
+        dt = times[i+1]-t
+        steps = max(1,round(dt*40))
+        for k in range(steps):
+            u = k/steps
+            result.append((round(t+dt*u,5),{j:tuple(sample(i,u,v) for v in curves[j]) for j in joints}))
+    return result+[keys[-1]]
+
+# The next wind-up begins at the preceding recovery pose. If the player
+# releases attack, the remaining tail eases the blade back into guard.
+low = arc(26,26,24,80,28,12)
+high = arc(-26,-24,-40,72,-14,-12)
+coil = arc(-22,-18,-28,68,6,-8)
+scoop = arc(18,16,36,64,-16,16)
+def turn(pose):
+    return {**pose, "Root":(0,0,360+pose.get("Root",(0,0,0))[2])}
+
 COMBAT_CLIPS = {
     "void_scythe_auto_1": [
-        (0.00,p()),
-        (0.10,p(Root=(0,0,-8),Torso=(0,0,-18),Chest=(0,0,-24),Arm_R=(18,-24,-82),Hand_R=(10,0,24),Tool_R=(0,26,18))),
-        (0.22,p(Root=(0,0,12),Torso=(0,0,34),Chest=(0,0,48),Shoulder_R=(18,-18,-8),Arm_R=(12,-30,-112),Elbow_R=(0,0,-42),Hand_R=(0,0,42),Tool_R=(0,40,26),Shoulder_L=(-12,8,34),Arm_L=(-8,10,60))),
-        (0.36,p(Root=(0,0,20),Torso=(0,0,48),Chest=(0,0,62),Arm_R=(6,-12,-132),Hand_R=(0,0,56),Tool_R=(0,52,34),Thigh_R=(8,0,0),Thigh_L=(-8,0,0))),
-        (0.52,p(Root=(0,0,4),Torso=(0,0,14),Chest=(0,0,18),Arm_R=(8,-18,-74),Elbow_R=(0,0,-18),Hand_R=(4,0,12),Tool_R=(0,20,8))),
-        (0.72,p()),
-    ],
+        (0,p()),(.13,arc(-24,-28,12,56,-8,-8)),
+        (.26,arc(4,8,4,104,16,6)),(.37,arc(34,36,12,106,38,16)),
+        (.46,low),(.72,p())],
     "void_scythe_auto_2": [
-        (0.00,p()),
-        (0.12,p(Root=(0,0,-10),Torso=(22,0,-20),Chest=(18,0,-18),Arm_R=(34,-24,-104),Elbow_R=(0,0,-48),Hand_R=(18,0,24),Tool_R=(0,28,12),Thigh_R=(10,0,0),Thigh_L=(-12,0,0))),
-        (0.25,p(Root=(0,0,-4),Torso=(16,0,-8),Chest=(12,0,-4),Arm_R=(24,-18,-118),Elbow_R=(0,0,-56),Tool_R=(0,40,18))),
-        (0.40,p(Root=(0,0,12),Torso=(-8,0,24),Chest=(-18,0,28),Shoulder_R=(-4,-16,10),Arm_R=(-20,-12,-54),Elbow_R=(0,0,-18),Hand_R=(-8,0,6),Tool_R=(0,66,34),Shoulder_L=(-4,8,34),Arm_L=(-12,8,58))),
-        (0.58,p(Root=(0,0,8),Torso=(-4,0,14),Chest=(-6,0,18),Arm_R=(-8,-14,-44),Hand_R=(-4,0,0),Tool_R=(0,44,20))),
-        (0.78,p()),
-    ],
+        (0,low),(.12,arc(34,32,34,94,32,16)),
+        (.27,arc(0,4,2,112,12,0)),(.40,arc(-30,-32,-32,90,-10,-14)),
+        (.50,high),(.78,p())],
     "void_scythe_auto_3": [
-        (0.00,p()),
-        (0.10,p(Root=(0,0,48),Torso=(0,0,38),Chest=(0,0,32),Arm_R=(14,-26,-92),Arm_L=(-8,12,56),Tool_R=(0,32,20))),
-        (0.22,p(Root=(0,0,132),Torso=(0,0,118),Chest=(0,0,106),Arm_R=(10,-34,-116),Elbow_R=(0,0,-34),Arm_L=(-12,14,68),Tool_R=(0,52,26),Thigh_R=(8,0,0),Thigh_L=(-8,0,0))),
-        (0.36,p(Root=(0,0,230),Torso=(0,0,214),Chest=(0,0,198),Arm_R=(6,-30,-128),Elbow_R=(0,0,-42),Arm_L=(-10,10,62),Tool_R=(0,68,34),Thigh_R=(-10,0,0),Thigh_L=(10,0,0))),
-        (0.52,p(Root=(0,0,310),Torso=(0,0,296),Chest=(0,0,282),Arm_R=(12,-22,-100),Arm_L=(-8,8,50),Tool_R=(0,44,24))),
-        (0.72,p(Root=(0,0,360),Torso=(0,0,360),Chest=(0,0,360),Tool_R=(0,18,8))),
-        (0.88,p()),
-    ],
+        (0,high),(.14,arc(18,26,-18,86,0,12)),
+        (.30,arc(134,22,6,104,24,-12)),(.46,arc(272,14,12,110,36,12)),
+        (.56,arc(326,8,-2,92,24,4)),(.62,turn(coil)),(.88,turn(p()))],
     "void_scythe_auto_4": [
-        (0.00,p()),
-        (0.16,p(Root=(0,0,-6),Torso=(-12,0,-8),Chest=(-18,0,-8),Shoulder_R=(-34,-18,-42),Arm_R=(-58,-12,-38),Elbow_R=(0,0,-18),Hand_R=(-18,0,10),Tool_R=(0,12,8),Shoulder_L=(22,8,34),Arm_L=(-32,10,50))),
-        (0.34,p(Root=(0,0,-4),Torso=(-20,0,-6),Chest=(-26,0,-4),Shoulder_R=(-58,-12,-38),Arm_R=(-82,-8,-32),Elbow_R=(0,0,-12),Hand_R=(-22,0,8),Tool_R=(0,8,4),Shoulder_L=(36,8,44),Arm_L=(-54,8,62))),
-        (0.48,p(Root=(0,0,8),Torso=(24,0,8),Chest=(32,0,8),Shoulder_R=(28,-18,-18),Arm_R=(72,-10,-20),Elbow_R=(0,0,-8),Hand_R=(12,0,-6),Tool_R=(0,-8,-4),Thigh_R=(18,0,0),Thigh_L=(-20,0,0))),
-        (0.64,p(Root=(0,0,14),Torso=(30,0,12),Chest=(22,0,8),Arm_R=(42,-12,-28),Tool_R=(0,-16,-8),Thigh_R=(24,0,0),Thigh_L=(-24,0,0),Knee_R=(12,0,0),Knee_L=(12,0,0))),
-        (0.84,p(Root=(0,0,4),Torso=(8,0,4),Chest=(6,0,4),Arm_R=(18,-16,-52),Tool_R=(0,12,4))),
-        (1.02,p()),
-    ],
+        (0,coil),(.19,arc(-30,-24,-62,64,-8,-10)),
+        (.32,arc(-14,-14,-40,86,-6,2)),(.46,arc(12,10,26,98,-12,18)),
+        (.56,arc(24,22,50,86,-22,22)),(.68,scoop),(1.02,p())],
     "void_scythe_finisher": [
-        (0.00,p(Root=(0,0,-4),Torso=(-4,0,-8),Chest=(-6,0,-8),Arm_R=(24,-20,-78),Tool_R=(0,30,18))),
-        (0.20,p(Root=(0,0,-8),Torso=(-24,0,-12),Chest=(-30,0,-14),Shoulder_R=(-52,-14,-44),Arm_R=(-90,-12,-28),Elbow_R=(0,0,-24),Hand_R=(-24,0,12),Tool_R=(0,12,8),Shoulder_L=(42,10,48),Arm_L=(-64,8,70),Thigh_R=(12,0,0),Thigh_L=(-12,0,0))),
-        (0.42,p(Root=(0,0,-6),Torso=(-32,0,-10),Chest=(-38,0,-10),Shoulder_R=(-64,-14,-50),Arm_R=(-104,-10,-34),Elbow_R=(0,0,-20),Tool_R=(0,8,6),Shoulder_L=(52,12,58),Arm_L=(-76,10,82))),
-        (0.62,p(root=(0,-0.12,0.08),Torso=(42,0,14),Chest=(36,0,18),Shoulder_R=(44,-24,-14),Arm_R=(88,-16,-18),Elbow_R=(0,0,-8),Hand_R=(18,0,-8),Tool_R=(0,-18,-12),Shoulder_L=(-22,8,24),Arm_L=(18,10,36),Thigh_R=(26,0,0),Thigh_L=(-26,0,0),Knee_R=(22,0,0),Knee_L=(18,0,0))),
-        (0.82,p(root=(0,-0.18,0.02),Torso=(36,0,8),Chest=(26,0,8),Arm_R=(54,-16,-34),Elbow_R=(0,0,-12),Tool_R=(0,-28,-14),Thigh_R=(18,0,0),Thigh_L=(-18,0,0))),
-        (1.08,p(Root=(0,0,0),Torso=(12,0,2),Chest=(8,0,2),Arm_R=(22,-16,-52),Tool_R=(0,18,8))),
-        (1.36,p()),
-    ],
+        (0,scoop),(.18,arc(-8,-18,26,84,8,-6)),
+        (.38,arc(-36,-30,-44,80,12,-16)),(.49,arc(-26,-16,-52,92,16,-4)),
+        (.64,arc(8,10,14,112,32,18)),(.78,arc(36,28,46,94,38,24)),
+        (1.02,arc(18,14,20,58,14,10)),(1.36,p())],
+    # Agony's rising rhythm feeds a broad Antitheus-style descending return.
+    # No guard reset between contacts, even across the 360 degree wrap.
+    "void_echo": [
+        (0,p()),(.16,arc(-38,-28,26,74,-12,-14)),
+        (.30,arc(0,4,32,108,14,12)),(.42,arc(64,24,20,106,36,20)),
+        (.58,arc(176,18,16,82,28,-14)),(.74,arc(302,12,8,98,12,6)),
+        (.84,arc(358,14,-28,108,-6,16)),(.96,arc(394,24,-56,78,-22,10)),
+        (1.10,arc(400,18,-48,66,-16,4)),(1.24,arc(366,-6,4,112,14,-12)),
+        (1.36,arc(326,-24,36,100,26,-18)),(1.52,arc(332,-16,22,62,18,-8)),
+        (1.80,turn(p()))],
     "void_scythe_dash": [
         (0.00,p(Torso=(8,0,-8),Chest=(6,0,-8),Arm_R=(12,-20,-72),Tool_R=(0,28,14),Thigh_R=(20,0,0),Thigh_L=(-18,0,0))),
         (0.10,p(root=(0,-0.12,0.02),Torso=(14,0,-4),Chest=(10,0,-4),Arm_R=(14,-20,-78),Tool_R=(0,28,14),Thigh_R=(38,0,0),Thigh_L=(-30,0,0),Knee_R=(18,0,0),Knee_L=(26,0,0))),
@@ -157,9 +194,10 @@ LIVING_CLIPS = {
 }
 
 TRAILS = {
-    "void_scythe_auto_1": (0.18,0.52), "void_scythe_auto_2": (0.22,0.58),
-    "void_scythe_auto_3": (0.16,0.72), "void_scythe_auto_4": (0.42,0.78),
-    "void_scythe_finisher": (0.58,1.08), "void_scythe_dash": (0.12,0.40),
+    "void_scythe_auto_1": [(.16,.39)], "void_scythe_auto_2": [(.16,.41)],
+    "void_scythe_auto_3": [(.24,.60)], "void_scythe_auto_4": [(.31,.58)],
+    "void_scythe_finisher": [(.48,.79)], "void_scythe_dash": [(.09,.32)],
+    "void_echo": [(.18,.42),(.67,.96),(1.12,1.42)],
 }
 
 def write_clip(name, frames, target, rest):
@@ -178,29 +216,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--wom-jar", default="work/mods/wom.jar")
     args = parser.parse_args()
-    import subprocess
-    ef = 'libs/epic-fight-20.15.5-mc1.20.1-forge.jar'
-    with zipfile.ZipFile(args.wom_jar) as z:
-        for n in z.namelist():
-            if ('agony' in n or 'antitheus' in n) and n.endswith('.json') and '/data/' not in n:
-                print(n,flush=True)
-                if 'capabilities' in n or 'weapon_types' in n: print(z.read(n)[:2500],flush=True)
-    with zipfile.ZipFile(ef) as z:
-        for n in z.namelist():
-            if any(k in n for k in ('SkillBuild','WeaponInnateSkill','WeaponCapabilityPreset','WeaponTypeReload','SimpleWeapon','EpicFightSkills','WeaponInnateAnimation','SkillManager','SkillRegistry')) and n.endswith('.class'):
-                print(n,flush=True)
-            if 'greatsword' in n and n.endswith('.json') and 'data/' in n: print(n,z.read(n)[:1500],flush=True)
-        for cls in ['skill.weaponinnate.WeaponInnateSkill','skill.weaponinnate.SimpleWeaponInnateSkill','api.animation.types.AttackAnimation','skill.SkillManager','api.forgeevent.SkillBuildEvent']:
-            subprocess.run(['javap','-classpath',ef,'yesman.epicfight.'+cls])
     rest = load_reference_pose(args.wom_jar)
     for name, frames in COMBAT_CLIPS.items():
-        write_clip(name, frames, COMBAT/(name+".json"), rest)
+        write_clip(name, smooth(frames), COMBAT/(name+".json"), rest)
     for name, frames in LIVING_CLIPS.items():
         write_clip(name, frames, LIVING/(name+".json"), rest)
-    for name, (start,end) in TRAILS.items():
+    for name, windows in TRAILS.items():
         path = COMBAT/"data"/(name+".json")
         path.parent.mkdir(parents=True, exist_ok=True)
-        data = {"trail_effects":[{"start_time":start,"end_time":end,"joint":"Tool_R","item_skin_hand":"main_hand"}]}
+        data = {"trail_effects":[{"start_time":start,"end_time":end,"joint":"Tool_R","item_skin_hand":"main_hand"}
+                                for start,end in windows]}
         path.write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
     print(f"Generated {len(COMBAT_CLIPS)+len(LIVING_CLIPS)} original clips and {len(TRAILS)} trail metadata files.")
 

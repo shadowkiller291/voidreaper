@@ -8,5 +8,7 @@
   "void_guillotine.skill.des": "Void Guillotine: a heavy two-handed cut that breaks through the target's guard.",
   "skill.voidscythe.void_guillotine": "Void Guillotine",
   "void_eclipse.skill.des": "Eclipse of the Void: a three-stage greatscythe sequence ending in a crushing dash strike.",
-  "skill.voidscythe.void_eclipse": "Eclipse of the Void"
+  "skill.voidscythe.void_eclipse": "Eclipse of the Void",
+  "skill.voidscythe.void_echo": "Echo of the Void",
+  "skill.voidscythe.void_echo.tooltip": "Sweep low, pivot into a rising cut, then strike once more in the blade’s wake."
 }

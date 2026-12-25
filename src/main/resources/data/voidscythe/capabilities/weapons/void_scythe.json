@@ -1,59 +1,10 @@
 {
-  "category": "greatsword",
+  "type": "voidscythe:void_scythe",
   "attributes": {
     "common": {
       "armor_negation": 24,
       "impact": 3,
       "max_strikes": 5
     }
-  },
-  "collider": {
-    "number": 3,
-    "size": [
-      0.3,
-      1.05,
-      0.75
-    ],
-    "center": [
-      0,
-      -0.55,
-      -1.45
-    ]
-  },
-  "hit_particle": "minecraft:crit",
-  "hit_sound": "epicfight:entity.hit.blade",
-  "swing_sound": "epicfight:entity.weapon.whoosh",
-  "zoom_in_type": "none",
-  "styles": {
-    "default": "two_hand",
-    "cases": [
-      {
-        "style": "two_hand",
-        "conditions": [
-          {
-            "predicate": "epicfight:offhand_item_category",
-            "category": "not_weapon"
-          }
-        ]
-      }
-    ]
-  },
-  "livingmotion_modifier": {
-    "two_hand": {
-      "idle": "voidscythe:biped/living/void_scythe_idle",
-      "walk": "voidscythe:biped/living/void_scythe_walk",
-      "run": "voidscythe:biped/living/void_scythe_run"
-    }
-  },
-  "combos": {
-    "two_hand": [
-      "voidscythe:biped/combat/void_scythe_auto_1",
-      "voidscythe:biped/combat/void_scythe_auto_2",
-      "voidscythe:biped/combat/void_scythe_auto_3",
-      "voidscythe:biped/combat/void_scythe_auto_4",
-      "voidscythe:biped/combat/void_scythe_finisher",
-      "voidscythe:biped/combat/void_scythe_dash"
-    ]
-  },
-  "usable_in_offhand": false
-}\n
+  }
+}
