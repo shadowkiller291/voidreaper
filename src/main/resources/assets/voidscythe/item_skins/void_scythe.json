@@ -6,12 +6,12 @@
       255
     ],
     "begin_pos": [
-      0.0,
+      0,
       -0.15,
       -1.9
     ],
     "end_pos": [
-      0.0,
+      0,
       -1.65,
       -0.75
     ],
@@ -20,5 +20,26 @@
     "texture_path": "voidscythe:textures/particle/void_scythe/weapon_trail/basic.png",
     "particle_type": "epicfight:swing_trail"
   },
-  "appeared_in_afterimage": false
+  "appeared_in_afterimage": false,
+  "transforms": {
+    "mainhand": {
+      "Tool_R": {
+        "translation": [
+          0.00625,
+          0.75625,
+          -0.11875
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  }
 }

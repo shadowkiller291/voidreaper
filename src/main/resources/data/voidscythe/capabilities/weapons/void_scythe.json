@@ -1,61 +1,10 @@
 {
-  "category": "greatsword",
+  "type": "voidscythe:void_scythe",
   "attributes": {
     "common": {
-      "armor_negation": 24,
-      "impact": 3,
+      "armor_negation": 24.0,
+      "impact": 3.0,
       "max_strikes": 5
     }
-  },
-  "collider": {
-    "number": 3,
-    "size": [
-      0.3,
-      1.05,
-      0.75
-    ],
-    "center": [
-      0,
-      -0.55,
-      -1.45
-    ]
-  },
-  "hit_particle": "minecraft:crit",
-  "hit_sound": "epicfight:entity.hit.blade",
-  "swing_sound": "epicfight:entity.weapon.whoosh",
-  "zoom_in_type": "none",
-  "styles": {
-    "default": "two_hand",
-    "cases": [
-      {
-        "style": "two_hand",
-        "conditions": [
-          {
-            "predicate": "epicfight:offhand_item_category",
-            "category": "not_weapon"
-          }
-        ]
-      }
-    ]
-  },
-  "livingmotion_modifier": {
-    "two_hand": {
-      "idle": "epicfight:biped/living/idle",
-      "walk": "epicfight:biped/living/walk",
-      "run": "epicfight:biped/living/run"
-    }
-  },
-  "combos": {
-    "two_hand": [
-      "epicfight:biped/combat/twohand_greatsword_auto_1",
-      "epicfight:biped/combat/twohand_greatsword_auto_2",
-      "epicfight:biped/combat/twohand_greatsword_auto_3",
-      "epicfight:biped/combat/twohand_greatsword_auto_4",
-      "epicfight:biped/combat/twohand_greatsword_dash"
-    ]
-  },
-  "innate_skills": {
-    "two_hand": "voidscythe:echo_du_vide"
-  },
-  "usable_in_offhand": false
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "type": "epicfight_edp:static",
+  "transition_time": 0.12,
+  "is_repeat": true,
+  "animation": "biped/skill/void_guard",
+  "armature": "epicfight:entity/biped"
+}
