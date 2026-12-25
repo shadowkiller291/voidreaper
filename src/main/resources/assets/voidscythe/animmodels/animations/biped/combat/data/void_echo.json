@@ -1,0 +1,22 @@
+{
+  "trail_effects": [
+    {
+      "start_time": 0.18,
+      "end_time": 0.42,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    },
+    {
+      "start_time": 0.67,
+      "end_time": 0.96,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    },
+    {
+      "start_time": 1.12,
+      "end_time": 1.42,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    }
+  ]
+}
