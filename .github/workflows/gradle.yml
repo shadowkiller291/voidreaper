@@ -24,20 +24,16 @@ jobs:
           jar tf work/mods/epicfight.jar > work/report/epicfight-contents.txt
       - name: Extract Antitheus animation resources
         run: |
-          cd work/extracted/wom
-          jar xf ../../mods/wom.jar
-          cd ../../
+          unzip -q -o work/mods/wom.jar -d work/extracted/wom
+          unzip -q -o work/mods/epicfight.jar -d work/extracted/epicfight
           find work/extracted/wom -type f | grep -Ei 'antitheus|womanimations|animmodels/animations' | sort > work/report/wom-animation-files.txt || true
-          find work/extracted/wom -type f -iname '*antitheus*.json' -o -iname '*antitheus*.png' -o -iname '*antitheus*.obj' | while read f; do
+          find work/extracted/wom -type f \\( -iname '*antitheus*.json' -o -iname '*antitheus*.png' -o -iname '*antitheus*.obj' \\) | while read f; do
             mkdir -p "work/report/assets/$(dirname "${f#work/extracted/wom/}")"
             cp "$f" "work/report/assets/${f#work/extracted/wom/}"
           done
           find work/extracted/wom -type f -name 'WOMAnimations.class' -print0 | while IFS= read -r -d '' f; do
             javap -p -c "$f" > work/report/WOMAnimations-javap.txt 2>&1 || true
           done
-          cd work/extracted/epicfight
-          jar xf ../../mods/epicfight.jar
-          cd ../../
           grep -Ei 'animmodel|animation|Animator|LivingMotion|AttackAnimation|Joint|Armature|Layer' work/report/epicfight-contents.txt > work/report/epicfight-animation-classes.txt || true
           find work/extracted/epicfight -type f | grep -Ei 'animmodel|animation.*(json|class)|Animator|LivingMotion|Armature' | head -n 500 > work/report/epicfight-animation-files.txt || true
       - name: Upload reference inspection report
