@@ -1,0 +1,14 @@
+{
+  "name": "echo_du_vide",
+  "sequential_list": [
+    {
+      "animation": "wom:biped/combat/antitheus_agression"
+    },
+    {
+      "animation": "wom:biped/combat/agony_clawstrike"
+    },
+    {
+      "animation": "wom:biped/combat/antitheus_guillotine"
+    }
+  ]
+}
