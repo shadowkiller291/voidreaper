@@ -1,0 +1,51 @@
+name: Inspect reference mod APIs
+
+on:
+  push:
+    branches:
+      - rebuild/organization-docs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VoidReaper workspace
+        uses: actions/checkout@v4
+      - name: Download reference mods without modifying their branch
+        run: |
+          mkdir -p work/mods work/report work/extracted
+          curl -fL --retry 3 "https://raw.githubusercontent.com/shadowkiller291/voidreaper/shadowkiller291-patch-1/WeaponsOfMiracles-2.0.171-mc1.20.1-forge.jar" -o work/mods/wom.jar
+          curl -fL --retry 3 "https://raw.githubusercontent.com/shadowkiller291/voidreaper/shadowkiller291-patch-1/epic-fight-20.15.5-mc1.20.1-forge.jar" -o work/mods/epicfight.jar
+          sha256sum work/mods/*.jar | tee work/report/checksums.txt
+          jar tf work/mods/wom.jar > work/report/wom-contents.txt
+          jar tf work/mods/epicfight.jar > work/report/epicfight-contents.txt
+      - name: Extract Antitheus animation resources and class bytecode
+        run: |
+          mkdir -p work/extracted/wom work/extracted/epicfight
+          cd work/extracted/wom
+          jar xf ../../mods/wom.jar
+          cd ../../
+          find work/extracted/wom -type f | grep -Ei 'antitheus|womanimations|animmodels/animations' | sort > work/report/wom-animation-files.txt || true
+          find work/extracted/wom -type f -iname '*antitheus*.json' -o -iname '*antitheus*.png' -o -iname '*antitheus*.obj' | while read f; do
+            mkdir -p "work/report/assets/$(dirname "${f#work/extracted/wom/}")"
+            cp "$f" "work/report/assets/${f#work/extracted/wom/}"
+          done
+          find work/extracted/wom -type f -name 'WOMAnimations.class' -print0 | while IFS= read -r -d '' f; do
+            javap -p -c "$f" > work/report/WOMAnimations-javap.txt 2>&1 || true
+          done
+          cd work/extracted/epicfight
+          jar xf ../../mods/epicfight.jar
+          cd ../../
+          grep -Ei 'animmodel|animation|Animator|LivingMotion|AttackAnimation|Joint|Armature|Layer' work/report/epicfight-contents.txt > work/report/epicfight-animation-classes.txt || true
+          find work/extracted/epicfight -type f | grep -Ei 'animmodel|animation.*(json|class)|Animator|LivingMotion|Armature' | head -n 500 > work/report/epicfight-animation-files.txt || true
+      - name: Publish inspection bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: voidreaper-animation-reference-inspection
+          path: work/report/
+          if-no-files-found: error
+          retention-days: 7
