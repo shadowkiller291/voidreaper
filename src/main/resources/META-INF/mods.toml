@@ -9,7 +9,7 @@ displayName="Faux Void"
 description='''
 La Faux "Void" : une arme unique forgée à partir du néant.
 Évolue avec le niveau du joueur, paliers tous les 25 niveaux, compétences et ultime au niveau 200.
-Compatible Epic Fight (optionnel).
+Nécessite Epic Fight 20.15.5 pour le combat et les animations personnalisées.
 '''
 
 [[dependencies.voidscythe]]
