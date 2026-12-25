@@ -19,7 +19,7 @@ Le rig BIPED comporte les articulations utiles à la chaîne de mouvement : Root
 | Antitheus Guillotine / Agression | Finisher original du Néant |
 | Posture Antitheus idle | Garde arrière adaptée à la faux Void |
 
-Le générateur ne copie pas les courbes Antitheus, le maillage, les textures ou le fichier d'armature WOM. Il prélève uniquement la première pose d'attente comme point de départ, puis applique des trajectoires, timings, rotations et identifiants réécrits pour VoidReaper.
+Le générateur ne copie pas les courbes Antitheus, le maillage, les textures ou le fichier d'armature WOM. Il prélève uniquement la première pose d'attente comme point de départ, puis applique des trajectoires, timings, rotations et identifiants réécrits pour VoidReaper. Une correction de prise rapproche la main gauche du manche ; le joint Tool_R reçoit une rotation locale de 180° autour de Y, car l'extrémité de lame du modèle Void est sur l'axe Z négatif. Cela fait pointer la lame vers le haut tout en gardant l'arme derrière le personnage.
 
 ## Implémentation
 
