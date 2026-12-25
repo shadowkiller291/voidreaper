@@ -2,45 +2,40 @@
 
 ## Cible technique
 
-- Minecraft 1.20.1 / Forge 47.x.
-- Epic Fight 20.15.5.
-- EDP 2.5.6 si nécessaire au format de chargement retenu.
-- Moveset original VoidReaper ; Weapons of Miracles sert uniquement de référence d'étude.
+- Minecraft 1.20.1 / Forge 47.x / Java 17.
+- Epic Fight 20.15.5 obligatoire.
+- EDP 2.5.6 reste une dépendance optionnelle.
+- Namespace runtime : `voidscythe`.
+- Registre : `src/main/java/fr/voidscythe/VoidAnimations.java`.
 
-## Direction artistique et pose de maintien
+## Pose de maintien
 
-- La faux est tenue derrière le personnage.
-- La lame pointe vers le haut.
-- Le manche remonte derrière l'épaule et le corps.
-- Les deux mains participent à une prise stable si le style d'arme final est à deux mains.
-- La pose doit être une vraie pose de combat/locomotion Epic Fight, pas seulement une transformation du modèle d'inventaire.
+La direction retenue est une faux portée derrière le personnage, lame vers le haut, avec une prise stable à deux mains. Le générateur utilise la pose d'attente Antitheus comme référence de posture, puis applique des corrections et des mouvements propres à VoidReaper. La validation définitive de la position de la lame et des deux mains doit se faire dans le client Minecraft : un JSON valide ne prouve pas à lui seul que le rendu en jeu est correct.
 
-## Mouvements prévus
+## Moveset runtime intégré
 
-1. Idle : attente avec respiration légère, micro-ajustements du poids et faux maintenue derrière l'épaule.
-2. Walk et run : la faux reste attachée aux mains, sans traverser le corps ni changer brutalement d'orientation.
-3. Attaque 1 : balayage horizontal ample.
-4. Attaque 2 : retour ascendant.
-5. Attaque 3 : balayage rotatif avec rotation du bassin et du torse.
-6. Attaque 4 : frappe lourde descendante.
-7. Attaque 5 : balayage final large.
-8. Dash et attaque aérienne.
-9. Compétences, garde et rupture de garde.
+| Ressource | Mouvement |
+|---|---|
+| `void_scythe_auto_1` | Balayage horizontal |
+| `void_scythe_auto_2` | Retour ascendant |
+| `void_scythe_auto_3` | Rotation complète et balayage circulaire |
+| `void_scythe_auto_4` | Frappe lourde descendante |
+| `void_scythe_finisher` | Finisher original du Néant |
+| `void_scythe_dash` | Fente rapide |
+| `void_scythe_idle` | Attente et maintien |
+| `void_scythe_walk` | Marche |
+| `void_scythe_run` | Course |
 
-## Adaptation Antitheus
+Les six animations d'attaque possèdent des métadonnées de traînée dans le sous-dossier `combat/data/`. La capability relie les six attaques à la chaîne de combos et les trois mouvements de vie à `idle`, `walk` et `run`.
 
-Antitheus (Weapons of Miracles) a été étudié précédemment : squelette de 20 articulations, transformations articulaires et séquences de mouvement horodatées, avec les animations référencées dans `WOMAnimations.class`. Les données ne sont pas des fichiers JSON d'animation autonomes.
+## Génération et validation
 
-L'adaptation doit être une reconstruction, pas une copie brute :
-- conserver seulement les principes biomécaniques utiles (anticipation, transfert du poids, rotation coordonnée, trajectoire de l'arme et récupération) ;
-- réécrire les trajectoires et le timing pour une faux et le style VoidReaper ;
-- renommer tous les identifiants et retirer toute référence WOM/Antitheus du runtime ;
-- créer une pose de maintien spécifique, lame vers le haut et arme derrière le personnage ;
-- synchroniser les fenêtres d'impact avec la trajectoire réelle de la lame ;
-- vérifier le format exact d'animation et l'API sur Epic Fight 20.15.5 avant d'ajouter les ressources runtime.
+`tools/generate_void_animations.py` lit la première pose de `antitheus_idle.json` depuis le JAR WOM fourni en argument. Les neuf clips et leurs matrices sont ensuite reconstruits à partir de tableaux de poses originaux. Les courbes de mouvement Antitheus ne sont pas copiées. Aucun JAR tiers n'est placé dans le JAR final.
 
-## État de l'intégration
+La CI :
+1. récupère WOM et Epic Fight depuis la branche de stockage, sans l'écrire ;
+2. génère les ressources Epic Fight VoidReaper ;
+3. ajoute les JSON générés à la branche de travail ;
+4. lance `gradlew build`, qui vérifie aussi la syntaxe JSON.
 
-Le dépôt ne contient actuellement pas le JAR de Weapons of Miracles ni les données brutes de `WOMAnimations.class`. Les animations personnalisées runtime ne sont donc pas encore intégrées. Ne pas ajouter de faux JSON ou de pseudo-animations qui seraient ignorés ou feraient échouer le chargement. Il faut récupérer le JAR de référence pour extraire les séquences nécessaires, puis les réécrire et les valider pour VoidReaper.
-
-Le dossier `cascadeur/` est réservé aux fichiers d'animation source exportés depuis Cascadeur ; les exports ne deviennent pas automatiquement des animations Epic Fight.
+La compilation et la validation JSON ne remplacent pas le test en jeu. Vérifier les transitions entre les attaques, le contact de la lame, les traînées, le maintien à deux mains et la lame orientée vers le haut.
