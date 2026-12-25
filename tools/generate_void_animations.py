@@ -178,6 +178,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--wom-jar", default="work/mods/wom.jar")
     args = parser.parse_args()
+    import subprocess
+    ef = 'libs/epic-fight-20.15.5-mc1.20.1-forge.jar'
+    with zipfile.ZipFile(args.wom_jar) as z:
+        for n in z.namelist():
+            if ('agony' in n or 'antitheus' in n) and n.endswith('.json') and '/data/' not in n:
+                print(n,flush=True)
+                if 'capabilities' in n or 'weapon_types' in n: print(z.read(n)[:2500],flush=True)
+    with zipfile.ZipFile(ef) as z:
+        for n in z.namelist():
+            if any(k in n for k in ('SkillBuild','WeaponInnateSkill','WeaponCapabilityPreset','WeaponTypeReload','SimpleWeapon','EpicFightSkills','WeaponInnateAnimation','SkillManager','SkillRegistry')) and n.endswith('.class'):
+                print(n,flush=True)
+            if 'greatsword' in n and n.endswith('.json') and 'data/' in n: print(n,z.read(n)[:1500],flush=True)
+        for cls in ['skill.weaponinnate.WeaponInnateSkill','skill.weaponinnate.SimpleWeaponInnateSkill','api.animation.types.AttackAnimation','skill.SkillManager','api.forgeevent.SkillBuildEvent']:
+            subprocess.run(['javap','-classpath',ef,'yesman.epicfight.'+cls])
     rest = load_reference_pose(args.wom_jar)
     for name, frames in COMBAT_CLIPS.items():
         write_clip(name, frames, COMBAT/(name+".json"), rest)
