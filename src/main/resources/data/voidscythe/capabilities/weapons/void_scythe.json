@@ -2,15 +2,23 @@
   "category": "greatsword",
   "attributes": {
     "common": {
-      "armor_negation": 24.0,
-      "impact": 3.0,
+      "armor_negation": 24,
+      "impact": 3,
       "max_strikes": 5
     }
   },
   "collider": {
     "number": 3,
-    "size": [0.30, 1.05, 0.75],
-    "center": [0.0, -0.55, -1.45]
+    "size": [
+      0.3,
+      1.05,
+      0.75
+    ],
+    "center": [
+      0,
+      -0.55,
+      -1.45
+    ]
   },
   "hit_particle": "minecraft:crit",
   "hit_sound": "epicfight:entity.hit.blade",
@@ -47,7 +55,7 @@
     ]
   },
   "innate_skills": {
-    "two_hand": "voidscythe:void_eclipse"
+    "two_hand": "voidscythe:echo_du_vide"
   },
   "usable_in_offhand": false
 }
