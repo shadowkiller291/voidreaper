@@ -5,6 +5,7 @@ Minecraft 1.20.1 / Forge 47.x / Java 17
 COMPILER / LANCER
 - Client de développement : gradlew runClient (Windows : gradlew.bat runClient)
 - Compiler et vérifier les ressources JSON : gradlew build
+- Epic Fight 20.15.5 doit être présent dans le dossier libs pour compiler localement.
 - Le résultat est généré dans build/libs. Vérifier le JAR renommé sans "-unobfuscated".
 
 OBTENIR LA FAUX
@@ -27,18 +28,23 @@ Les touches par défaut sont Z, X, C et V ; elles restent modifiables dans Optio
 Les niveaux de déblocage et les temps de recharge sont définis dans VoidSkills.java.
 
 EPIC FIGHT
-- Compatibilité visée : Epic Fight 20.15.5.
+- Dépendance obligatoire : Epic Fight 20.15.5.
 - Capability : src/main/resources/data/voidscythe/capabilities/weapons/void_scythe.json
-- Catégorie déclarée actuellement : greatsword.
-- Epic Fight est optionnel dans mods.toml.
-- La pose de maintien et les animations personnalisées doivent être intégrées au rig Epic Fight ; les transformations du modèle d'inventaire ne suffisent pas.
+- Catégorie déclarée : greatsword.
+- Registre des animations : VoidAnimations.java.
+- Les JAR tiers ne sont pas embarqués dans le JAR VoidReaper.
 
 POSE DE MAINTIEN ATTENDUE
-La faux doit être tenue derrière le personnage, manche orienté vers l'arrière et lame vers le haut. Toute modification du modèle ou de son orientation doit préserver cette exigence et être validée en jeu.
+La faux doit être tenue derrière le personnage, manche orienté vers l'arrière et lame vers le haut. La pose est définie par les animations Epic Fight, pas uniquement par les transformations du modèle d'inventaire. La prise des deux mains et l'orientation de la lame restent à vérifier en jeu.
 
 ANIMATIONS
+- 1 : balayage horizontal.
+- 2 : retour ascendant.
+- 3 : rotation complète.
+- 4 : frappe lourde descendante.
+- Finisher : frappe originale du Néant.
+- Dash, idle, walk et run personnalisés.
 Voir docs/animations/README.md et docs/animations/antitheus-adaptation.md.
-Les animations personnalisées ne sont pas considérées comme intégrées tant que leurs ressources runtime ne sont pas présentes et testées sur Epic Fight 20.15.5.
 
-DOCUMENTATION
-Le README.md à la racine décrit l'organisation du dépôt. Les sources 3D, références, diagnostics et archives sont dans docs/.
+RÉFÉRENCES
+Weapons of Miracles et Epic Fight sont conservés dans la branche de stockage shadowkiller291-patch-1. Le workflow les lit sans modifier cette branche. Le générateur réécrit les mouvements pour VoidReaper ; il ne copie pas les courbes Antitheus ni les modèles WOM.
