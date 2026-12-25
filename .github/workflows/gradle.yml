@@ -2,6 +2,7 @@ name: Build VoidReaper
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -24,6 +25,7 @@ jobs:
       - name: Validate and build
         run: ./gradlew clean build --no-daemon --stacktrace
       - name: Publish mod JARs
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: voidreaper-mod
