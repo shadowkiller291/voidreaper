@@ -22,4 +22,4 @@ hs_err_pid*.log
 # OS
 .DS_Store
 Thumbs.db
-\n# Local mod API jars (never bundle third-party mods)\nlibs/*.jar\n
+\n# Local mod API jars (never bundle third-party mods)\nlibs/*.jar\n\n# Temporary animation generation / inspection workspace\nwork/\n
