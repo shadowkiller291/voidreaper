@@ -27,9 +27,11 @@ jobs:
           unzip -q -o work/mods/wom.jar -d work/extracted/wom
           unzip -q -o work/mods/epicfight.jar -d work/extracted/epicfight
           find work/extracted/wom -type f | grep -Ei 'antitheus|womanimations|animmodels/animations' | sort > work/report/wom-animation-files.txt || true
-          find work/extracted/wom -type f \\( -iname '*antitheus*.json' -o -iname '*antitheus*.png' -o -iname '*antitheus*.obj' \\) | while read f; do
-            mkdir -p "work/report/assets/$(dirname "${f#work/extracted/wom/}")"
-            cp "$f" "work/report/assets/${f#work/extracted/wom/}"
+          for pattern in '*antitheus*.json' '*antitheus*.png' '*antitheus*.obj'; do
+            find work/extracted/wom -type f -iname "$pattern" -print | while read f; do
+              mkdir -p "work/report/assets/$(dirname "${f#work/extracted/wom/}")"
+              cp "$f" "work/report/assets/${f#work/extracted/wom/}"
+            done
           done
           find work/extracted/wom -type f -name 'WOMAnimations.class' -print0 | while IFS= read -r -d '' f; do
             javap -p -c "$f" > work/report/WOMAnimations-javap.txt 2>&1 || true
