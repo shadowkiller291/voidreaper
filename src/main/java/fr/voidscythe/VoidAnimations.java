@@ -6,6 +6,7 @@ import net.minecraftforge.fml.common.Mod;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.types.AttackAnimation;
 import yesman.epicfight.api.animation.types.BasicAttackAnimation;
+import yesman.epicfight.api.animation.types.DashAttackAnimation;
 import yesman.epicfight.api.animation.types.MovementAnimation;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.collider.MultiOBBCollider;
@@ -40,7 +41,7 @@ public final class VoidAnimations {
         builder.nextAccessor("biped/combat/void_scythe_finisher",
                 accessor -> attack(accessor, 0.64F, 1.10F, 1.36F));
         builder.nextAccessor("biped/combat/void_scythe_dash",
-                accessor -> attack(accessor, 0.18F, 0.36F, 0.52F));
+                accessor -> dash(accessor, 0.18F, 0.36F, 0.52F));
 
         builder.nextAccessor("biped/living/void_scythe_idle",
                 accessor -> new StaticAnimation(0.10F, true, accessor, Armatures.BIPED));
@@ -53,7 +54,19 @@ public final class VoidAnimations {
     private static BasicAttackAnimation attack(
             AnimationManager.AnimationAccessor<? extends BasicAttackAnimation> accessor,
             float contact, float recovery, float end) {
-        AttackAnimation.Phase phase = new AttackAnimation.Phase(
+        return new BasicAttackAnimation(0.10F, accessor, Armatures.BIPED,
+                phase(contact, recovery, end));
+    }
+
+    private static DashAttackAnimation dash(
+            AnimationManager.AnimationAccessor<? extends DashAttackAnimation> accessor,
+            float contact, float recovery, float end) {
+        return new DashAttackAnimation(0.10F, accessor, Armatures.BIPED,
+                phase(contact, recovery, end));
+    }
+
+    private static AttackAnimation.Phase phase(float contact, float recovery, float end) {
+        return new AttackAnimation.Phase(
                 0.0F,
                 Math.min(0.08F, contact * 0.20F),
                 Math.min(0.14F, contact * 0.45F),
@@ -64,6 +77,5 @@ public final class VoidAnimations {
                 Armatures.BIPED.get().searchJointByName("Tool_R"),
                 SCYTHE_COLLIDER
         );
-        return new BasicAttackAnimation(0.10F, accessor, Armatures.BIPED, phase);
     }
 }
