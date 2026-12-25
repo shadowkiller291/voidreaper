@@ -23,7 +23,7 @@ Le générateur ne copie pas les courbes Antitheus, le maillage, les textures ou
 
 ## Implémentation
 
-- `VoidAnimations.java` enregistre six attaques `BasicAttackAnimation`, une animation d'attente et deux `MovementAnimation`.
+- `VoidAnimations.java` enregistre cinq `BasicAttackAnimation`, un `DashAttackAnimation`, une `StaticAnimation` d'attente et deux `MovementAnimation`.
 - Les ressources JSON sont dans `assets/voidscythe/animmodels/animations/biped/`.
 - Les fenêtres de traînée sont dans `combat/data/` et utilisent `Tool_R`.
 - La capability `void_scythe.json` référence les six attaques et les trois animations de vie.
