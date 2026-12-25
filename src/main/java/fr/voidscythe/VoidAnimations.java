@@ -27,24 +27,24 @@ public final class VoidAnimations {
     }
 
     private static void build(AnimationManager.AnimationBuilder builder) {
-        builder.nextAccessor("biped/combat/void_scythe_auto_1",
+        builder.<BasicAttackAnimation>nextAccessor("biped/combat/void_scythe_auto_1",
                 accessor -> attack(accessor, 0.30F, 0.50F, 0.72F));
-        builder.nextAccessor("biped/combat/void_scythe_auto_2",
+        builder.<BasicAttackAnimation>nextAccessor("biped/combat/void_scythe_auto_2",
                 accessor -> attack(accessor, 0.34F, 0.58F, 0.78F));
-        builder.nextAccessor("biped/combat/void_scythe_auto_3",
+        builder.<BasicAttackAnimation>nextAccessor("biped/combat/void_scythe_auto_3",
                 accessor -> attack(accessor, 0.40F, 0.68F, 0.88F));
-        builder.nextAccessor("biped/combat/void_scythe_auto_4",
+        builder.<BasicAttackAnimation>nextAccessor("biped/combat/void_scythe_auto_4",
                 accessor -> attack(accessor, 0.52F, 0.82F, 1.02F));
-        builder.nextAccessor("biped/combat/void_scythe_finisher",
+        builder.<BasicAttackAnimation>nextAccessor("biped/combat/void_scythe_finisher",
                 accessor -> attack(accessor, 0.64F, 1.10F, 1.36F));
-        builder.nextAccessor("biped/combat/void_scythe_dash",
+        builder.<DashAttackAnimation>nextAccessor("biped/combat/void_scythe_dash",
                 accessor -> dash(accessor, 0.18F, 0.36F, 0.52F));
 
-        builder.nextAccessor("biped/living/void_scythe_idle",
+        builder.<StaticAnimation>nextAccessor("biped/living/void_scythe_idle",
                 accessor -> new StaticAnimation(0.10F, true, accessor, Armatures.BIPED));
-        builder.nextAccessor("biped/living/void_scythe_walk",
+        builder.<MovementAnimation>nextAccessor("biped/living/void_scythe_walk",
                 accessor -> new MovementAnimation(0.10F, true, accessor, Armatures.BIPED));
-        builder.nextAccessor("biped/living/void_scythe_run",
+        builder.<MovementAnimation>nextAccessor("biped/living/void_scythe_run",
                 accessor -> new MovementAnimation(0.10F, true, accessor, Armatures.BIPED));
     }
 
