@@ -1,42 +1,44 @@
-VOIDREAPER, FAUCHEUSE DU NEANT (Faux "Void") - mod FORGE 1.20.1 (Forge 47.x)
-===========================================
+VOIDREAPER - FAUCHEUSE DU NEANT
+Minecraft 1.20.1 / Forge 47.x / Java 17
+======================================
 
-COMPILER / LANCER (le projet est deja pret, MDK Forge 1.20.1 47.4.32)
-1. Java 17 installe (java -version).
-2. Dans ce dossier, ouvrir un terminal :
-   - Tester dans le jeu :  gradlew runClient   (Mac/Linux : ./gradlew runClient)
-   - Fabriquer le mod   :  gradlew build
-3. Le mod final est dans build/libs : prendre le .jar SANS "-unobfuscated"
-   dans le nom (voidscythe-1.0.0.jar). S'il n'existe pas, lancer : gradlew renameJar
-4. Le mettre dans .minecraft/mods avec Forge 1.20.1 (Epic Fight 20.x optionnel).
+COMPILER / LANCER
+- Client de développement : gradlew runClient (Windows : gradlew.bat runClient)
+- Compiler et vérifier les ressources JSON : gradlew build
+- Le résultat est généré dans build/libs. Vérifier le JAR renommé sans "-unobfuscated".
 
 OBTENIR LA FAUX
-- /voidscythe (op niveau 2). Un seul exemplaire par monde.
-- Pour tester les paliers :  /xp add @s 200 levels
+- Commande : /voidscythe (op niveau 2).
+- L'exemplaire est conçu comme une arme unique par monde.
 
-COMPETENCES (touches modifiables dans Options > Controles > "Faux Void")
-- Z  Ronde des Ames        (niv. 1)
-- X  Fente Abyssale        (niv. 50)
-- C  Singularite           (niv. 125)
-- V  ECLIPSE DU NEANT, ultime (niv. 200, recharge 60 s)
-- Clic droit maintenu : garde (degats recus -50 %)
-- Accroupi : invisible
+PROGRESSION
+La progression est définie dans le code Java. Les paliers prévus sont :
+- 25 : vol de vie.
+- 50 : bonus de santé et Fente Abyssale.
+- 75 : vision nocturne.
+- 100 : esquive et robustesse.
+- 125 : immunité Wither, protection contre les dégâts de chute et Singularité.
+- 150 : régénération.
+- 175 : bonus de dégâts.
+- 200 : aura et Éclipse du Néant.
 
-PALIERS (tous les 25 niveaux, cumulatifs)
- 25  Vol de vie 5 %
- 50  +2 coeurs, Fente Abyssale
- 75  Vision nocturne
-100  +5 % esquive, +2 robustesse
-125  Immunite Wither, pas de degats de chute, Singularite
-150  Regeneration
-175  +25 % de degats
-200  Aura du neant + ULTIME
+COMPÉTENCES
+Les touches par défaut sont Z, X, C et V ; elles restent modifiables dans Options > Contrôles.
+Les niveaux de déblocage et les temps de recharge sont définis dans VoidSkills.java.
 
 EPIC FIGHT
-- Fichier : src/main/resources/data/voidscythe/capabilities/weapons/void_scythe.json
-  (associe la faux au moveset "longsword" d'Epic Fight). Si ca ne se charge pas,
-  verifier le format sur la doc d'Epic Fight ou utiliser le mod CompatLink.
+- Compatibilité visée : Epic Fight 20.15.5.
+- Capability : src/main/resources/data/voidscythe/capabilities/weapons/void_scythe.json
+- Catégorie déclarée actuellement : greatsword.
+- Epic Fight est optionnel dans mods.toml.
+- La pose de maintien et les animations personnalisées doivent être intégrées au rig Epic Fight ; les transformations du modèle d'inventaire ne suffisent pas.
 
-POSTURE LAME VERS LE BAS
-- Reglee dans assets/voidscythe/models/item/void_scythe.json (bloc "display").
-  Ajuste "rotation" / "translation" / "scale" si besoin.
+POSE DE MAINTIEN ATTENDUE
+La faux doit être tenue derrière le personnage, manche orienté vers l'arrière et lame vers le haut. Toute modification du modèle ou de son orientation doit préserver cette exigence et être validée en jeu.
+
+ANIMATIONS
+Voir docs/animations/README.md et docs/animations/antitheus-adaptation.md.
+Les animations personnalisées ne sont pas considérées comme intégrées tant que leurs ressources runtime ne sont pas présentes et testées sur Epic Fight 20.15.5.
+
+DOCUMENTATION
+Le README.md à la racine décrit l'organisation du dépôt. Les sources 3D, références, diagnostics et archives sont dans docs/.
