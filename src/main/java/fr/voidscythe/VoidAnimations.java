@@ -19,9 +19,6 @@ import yesman.epicfight.gameasset.Armatures;
  */
 @Mod.EventBusSubscriber(modid = VoidMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class VoidAnimations {
-    private static final MultiOBBCollider SCYTHE_COLLIDER =
-            new MultiOBBCollider(3, 0.30, 1.05, 0.75, 0.0, -0.55, -1.45);
-
     private VoidAnimations() {}
 
     @SubscribeEvent
@@ -75,7 +72,7 @@ public final class VoidAnimations {
                 end,
                 InteractionHand.MAIN_HAND,
                 Armatures.BIPED.get().searchJointByName("Tool_R"),
-                SCYTHE_COLLIDER
+                new MultiOBBCollider(3, 0.30, 1.05, 0.75, 0.0, -0.55, -1.45)
         );
     }
 }
