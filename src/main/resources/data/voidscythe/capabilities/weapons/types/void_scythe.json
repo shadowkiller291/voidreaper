@@ -36,6 +36,7 @@
     ]
   },
   "innate_skills": {
+    "common": "voidscythe:echo_du_vide",
     "two_hand": "voidscythe:echo_du_vide"
   },
   "usable_in_offhand": false

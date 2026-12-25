@@ -22,6 +22,7 @@ public class VoidMod {
     public VoidMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
+        EchoDuVide.install(bus);
         ModNetwork.register();
     }
 }
