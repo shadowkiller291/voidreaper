@@ -1,7 +1,9 @@
-name: Build Voidreaper
+name: Build VoidReaper
 
 on:
   push:
+    branches:
+      - rebuild/organization-docs
   workflow_dispatch:
 
 permissions:
@@ -11,62 +13,51 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout workspace
+        uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Download reference mods (read-only)
-        run: |
-          mkdir -p work/mods work/report work/extracted/wom work/extracted/epicfight
-          curl -fL --retry 3 "https://raw.githubusercontent.com/shadowkiller291/voidreaper/shadowkiller291-patch-1/WeaponsOfMiracles-2.0.171-mc1.20.1-forge.jar" -o work/mods/wom.jar
-          curl -fL --retry 3 "https://raw.githubusercontent.com/shadowkiller291/voidreaper/shadowkiller291-patch-1/epic-fight-20.15.5-mc1.20.1-forge.jar" -o work/mods/epicfight.jar
-          sha256sum work/mods/*.jar | tee work/report/checksums.txt
-          jar tf work/mods/wom.jar > work/report/wom-contents.txt
-          jar tf work/mods/epicfight.jar > work/report/epicfight-contents.txt
-      - name: Extract Antitheus animation resources
-        run: |
-          unzip -q -o work/mods/wom.jar -d work/extracted/wom
-          unzip -q -o work/mods/epicfight.jar -d work/extracted/epicfight
-          find work/extracted/wom -type f | grep -Ei 'antitheus|womanimations|animmodels/animations' | sort > work/report/wom-animation-files.txt || true
-          for pattern in '*antitheus*.json' '*antitheus*.png' '*antitheus*.obj'; do
-            find work/extracted/wom -type f -iname "$pattern" -print | while read f; do
-              mkdir -p "work/report/assets/$(dirname "${f#work/extracted/wom/}")"
-              cp "$f" "work/report/assets/${f#work/extracted/wom/}"
-            done
-          done
-          find work/extracted/wom -type f -name 'WOMAnimations.class' -print0 | while IFS= read -r -d '' f; do
-            javap -p -c "$f" > work/report/WOMAnimations-javap.txt 2>&1 || true
-          done
-          grep -Ei 'animmodel|animation|Animator|LivingMotion|AttackAnimation|Joint|Armature|Layer' work/report/epicfight-contents.txt > work/report/epicfight-animation-classes.txt || true
-          find work/extracted/epicfight -type f | grep -Ei 'animmodel|animation.*(json|class)|Animator|LivingMotion|Armature' | head -n 500 > work/report/epicfight-animation-files.txt || true
-      - name: Upload reference inspection report
-        uses: actions/upload-artifact@v4
-        with:
-          name: voidreaper-animation-reference-inspection
-          path: work/report/
-          if-no-files-found: error
-          retention-days: 7
-      - name: Publish read-only reference mod binaries for local analysis
-        uses: actions/upload-artifact@v4
-        with:
-          name: voidreaper-reference-mod-binaries
-          path: work/mods/*.jar
-          if-no-files-found: error
-          retention-days: 2
-      - name: Installer Java 17
+
+      - name: Install Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Preparer gradlew
+
+      - name: Download read-only mod references
+        run: |
+          mkdir -p work/mods libs
+          curl -fL --retry 3 "https://raw.githubusercontent.com/shadowkiller291/voidreaper/shadowkiller291-patch-1/WeaponsOfMiracles-2.0.171-mc1.20.1-forge.jar" -o work/mods/wom.jar
+          curl -fL --retry 3 "https://raw.githubusercontent.com/shadowkiller291/voidreaper/shadowkiller291-patch-1/epic-fight-20.15.5-mc1.20.1-forge.jar" -o libs/epic-fight-20.15.5-mc1.20.1-forge.jar
+          sha256sum work/mods/wom.jar libs/epic-fight-20.15.5-mc1.20.1-forge.jar
+
+      - name: Generate original VoidReaper animation resources
+        run: python3 tools/generate_void_animations.py --wom-jar work/mods/wom.jar
+
+      - name: Commit generated runtime animation resources
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/resources/assets/voidscythe/animmodels/animations
+          if ! git diff --cached --quiet; then
+            git commit -m "Add original VoidReaper Epic Fight animation resources"
+            git push
+          fi
+
+      - name: Prepare Gradle
         run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-      - name: Compiler le mod
+
+      - name: Validate resources and compile mod
         run: ./gradlew build --stacktrace
-      - name: Creer le jar final (si besoin)
+
+      - name: Create production jar
         run: ./gradlew renameJar --stacktrace || true
-      - name: Publier les jars
+
+      - name: Publish build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: voidreaper-mod
           path: build/libs/*.jar
+          if-no-files-found: error
