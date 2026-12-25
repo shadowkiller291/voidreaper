@@ -45,6 +45,10 @@ def load_reference_pose(jar_path):
 def matrix_for(joint, pose, rest):
     m = [rest[joint][i:i+4] for i in range(0, 16, 4)]
     rx, ry, rz = pose.get(joint, (0.0, 0.0, 0.0))
+    # BIPED local Y is the vertical axis, so body yaw values authored in the
+    # third pose slot are remapped to local Y before composing the matrices.
+    if joint in ("Root", "Torso", "Chest", "Head"):
+        rx, ry, rz = rx, ry + rz, 0.0
     # Small inverse-kinematics correction: bring the left hand onto the shaft
     # while keeping the main-hand grip at the rear carry point.
     if joint == "Shoulder_L":
