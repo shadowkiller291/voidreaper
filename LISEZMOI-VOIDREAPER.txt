@@ -1,42 +1,55 @@
-VOIDREAPER, FAUCHEUSE DU NEANT (Faux "Void") - mod FORGE 1.20.1 (Forge 47.x)
-===========================================
+VOIDREAPER - GUIDE DU PROJET
+Minecraft 1.20.1 - Forge 47.4.32 - Java 17
+============================================================
 
-COMPILER / LANCER (le projet est deja pret, MDK Forge 1.20.1 47.4.32)
-1. Java 17 installe (java -version).
-2. Dans ce dossier, ouvrir un terminal :
-   - Tester dans le jeu :  gradlew runClient   (Mac/Linux : ./gradlew runClient)
-   - Fabriquer le mod   :  gradlew build
-3. Le mod final est dans build/libs : prendre le .jar SANS "-unobfuscated"
-   dans le nom (voidscythe-1.0.0.jar). S'il n'existe pas, lancer : gradlew renameJar
-4. Le mettre dans .minecraft/mods avec Forge 1.20.1 (Epic Fight 20.x optionnel).
+COMPILER
+Depuis la racine du dépôt :
+  Windows : gradlew.bat clean build
+  Linux/macOS : ./gradlew clean build
+
+Le résultat est généré dans build/libs/. Utiliser le JAR remappé sans
+le suffixe "-unobfuscated" lorsqu'il est produit.
 
 OBTENIR LA FAUX
-- /voidscythe (op niveau 2). Un seul exemplaire par monde.
-- Pour tester les paliers :  /xp add @s 200 levels
+  /voidscythe (permission opérateur niveau 2).
+  Un seul exemplaire est attribué par monde.
+  /voidlevel <1-200> permet de régler le niveau pour les tests (opérateur).
 
-COMPETENCES (touches modifiables dans Options > Controles > "Faux Void")
-- Z  Ronde des Ames        (niv. 1)
-- X  Fente Abyssale        (niv. 50)
-- C  Singularite           (niv. 125)
-- V  ECLIPSE DU NEANT, ultime (niv. 200, recharge 60 s)
-- Clic droit maintenu : garde (degats recus -50 %)
-- Accroupi : invisible
+COMPETENCES
+  Z : Ronde des Âmes (niveau 1)
+  X : Fente Abyssale (niveau 50)
+  C : Singularité (niveau 125)
+  V : Éclipse du Néant (niveau 200)
+  Clic droit maintenu : posture de garde
+  Accroupi avec la faux sélectionnée : invisibilité
 
-PALIERS (tous les 25 niveaux, cumulatifs)
- 25  Vol de vie 5 %
- 50  +2 coeurs, Fente Abyssale
- 75  Vision nocturne
-100  +5 % esquive, +2 robustesse
-125  Immunite Wither, pas de degats de chute, Singularite
-150  Regeneration
-175  +25 % de degats
-200  Aura du neant + ULTIME
+PALIERS
+  25  Vol de vie 5 %
+  50  +2 cœurs, Fente Abyssale
+  75  Vision nocturne
+  100 +5 % esquive, +2 robustesse
+  125 Immunité Wither, suppression des dégâts de chute, Singularité
+  150 Régénération
+  175 +25 % dégâts
+  200 Aura de terreur et ultime
 
 EPIC FIGHT
-- Fichier : src/main/resources/data/voidscythe/capabilities/weapons/void_scythe.json
-  (associe la faux au moveset "longsword" d'Epic Fight). Si ca ne se charge pas,
-  verifier le format sur la doc d'Epic Fight ou utiliser le mod CompatLink.
+  Configuration : src/main/resources/data/voidscythe/capabilities/weapons/void_scythe.json
+  Catégorie actuellement déclarée : greatsword.
+  Les combos configurés sont les combos standards twohand_greatsword d'Epic Fight.
+  L'intégration dépend de la version exacte d'Epic Fight installée.
 
-POSTURE LAME VERS LE BAS
-- Reglee dans assets/voidscythe/models/item/void_scythe.json (bloc "display").
-  Ajuste "rotation" / "translation" / "scale" si besoin.
+ANIMATIONS ET POSE
+  Les animations personnalisées ne sont pas encore fournies dans le dépôt.
+  Le dossier assets/voidscythe/animmodels/animations est un emplacement réservé.
+  La pose souhaitée pour la faux en main Epic Fight est : arme orientée vers
+  l'arrière du personnage, lame dirigée vers le haut.
+  Les transformations de models/item/void_scythe.json ne règlent que les
+  affichages de l'objet dans Minecraft vanilla ; elles ne remplacent pas
+  une pose de tenue Epic Fight.
+
+STRUCTURE
+  src/main/java/             Code Java du mod
+  src/main/resources/        Ressources, modèles, textures et configurations
+  docs/                      Documentation de référence
+  reference/                 Sources de travail et archives non chargées en jeu

@@ -1,34 +1,33 @@
-name: Build Voidreaper
+name: Build VoidReaper
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Installer Java 17
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Preparer gradlew
-        run: |
-          sed -i 's/\r$//' gradlew
-          chmod +x gradlew
-      - name: Compiler le mod
-        run: ./gradlew build --stacktrace
-      - name: Creer le jar final (si besoin)
-        run: ./gradlew renameJar --stacktrace || true
-      - name: Publier les jars
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+      - name: Validate and build
+        run: ./gradlew clean build --no-daemon --stacktrace
+      - name: Publish mod JARs
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: voidreaper-mod
           path: build/libs/*.jar
+          if-no-files-found: error
