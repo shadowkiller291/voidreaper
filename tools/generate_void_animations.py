@@ -45,6 +45,10 @@ def load_reference_pose(jar_path):
 def matrix_for(joint, pose, rest):
     m = [rest[joint][i:i+4] for i in range(0, 16, 4)]
     rx, ry, rz = pose.get(joint, (0.0, 0.0, 0.0))
+    # The Void Scythe OBJ blade occupies the negative local-Z end. Flip the
+    # Tool_R attachment around local Y so that end points upward in the rear guard.
+    if joint == "Tool_R":
+        ry += 180.0
     m = matmul(matmul(matmul(m, rotation("z", rz)), rotation("y", ry)), rotation("x", rx))
     if joint == "Root":
         dx, dy, dz = pose.get("@root", (0.0, 0.0, 0.0))
