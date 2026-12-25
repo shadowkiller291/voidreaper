@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: voidreaper-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,7 +45,7 @@ jobs:
           git add src/main/resources/assets/voidscythe/animmodels/animations
           if ! git diff --cached --quiet; then
             git commit -m "Add original VoidReaper Epic Fight animation resources"
-            git push
+            git push origin HEAD:refs/heads/${GITHUB_REF_NAME}
           fi
 
       - name: Prepare Gradle
