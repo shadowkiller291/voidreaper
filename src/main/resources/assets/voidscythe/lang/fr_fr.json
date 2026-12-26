@@ -10,5 +10,5 @@
   "void_eclipse.skill.des": "Éclipse du Néant : un enchaînement en trois temps qui s'achève par une charge dévastatrice.",
   "skill.voidscythe.void_eclipse": "Éclipse du Néant",
   "skill.voidscythe.echo_du_vide": "Écho du Vide",
-  "skill.voidscythe.echo_du_vide.tooltip": "Chaque activation dépense une charge et déclenche le coup suivant. Enchaîne une attaque d’Antitheus, la griffe d’Agony, puis la guillotine d’Antitheus."
+  "skill.voidscythe.echo_du_vide.tooltip": "Une charge déclenche trois frappes. Un balayage, un revers éclair puis une guillotine avant le retour en posture."
 }
