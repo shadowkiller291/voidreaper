@@ -2,13 +2,13 @@
   "name": "echo_du_vide",
   "sequential_list": [
     {
-      "animation": "wom:biped/combat/antitheus_agression"
+      "animation": "voidscythe:biped/skill/echo_sweep"
     },
     {
-      "animation": "wom:biped/combat/agony_clawstrike"
+      "animation": "voidscythe:biped/skill/echo_flash"
     },
     {
-      "animation": "wom:biped/combat/antitheus_guillotine"
+      "animation": "voidscythe:biped/skill/echo_requiem"
     }
   ]
 }

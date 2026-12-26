@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Consumer;
 
 /** Optional Epic Fight 20.15 / EDP 2.5 integration, without bundling either mod. */
 final class EchoDuVide {
@@ -37,11 +38,60 @@ final class EchoDuVide {
             return;
         }
         try {
+            var animations = Class.forName(EF + "api.animation.AnimationManager$AnimationRegistryEvent").asSubclass(Event.class);
+            bus.addListener(EventPriority.NORMAL, false, animations, EchoDuVide::registerAnimations);
             var event = Class.forName(EF + "api.forgeevent.SkillBuildEvent").asSubclass(Event.class);
             bus.addListener(EventPriority.LOWEST, false, event, EchoDuVide::registerIfMissing);
         } catch (ReflectiveOperationException | LinkageError ex) {
             LOG.error("Cannot listen for Epic Fight skill registration", ex);
         }
+    }
+
+    // New AttackAnimation instances load only the source motion asset, never WoM callbacks.
+    private static void registerAnimations(Event event) {
+        try {
+            Consumer<Object> task = builder -> {
+                try {
+                    addMotion(builder, "echo_sweep", "antitheus_agression", 0.18f, 0.30f, 0.65f, 1.65f);
+                    addMotion(builder, "echo_flash", "agony_clawstrike", 0.10f, 0.20f, 0.48f, 1.45f);
+                    addMotion(builder, "echo_requiem", "antitheus_guillotine", 0.22f, 0.42f, 0.80f, 1.75f);
+                } catch (ReflectiveOperationException ex) {
+                    throw new IllegalStateException("Cannot construct isolated Echo animations", ex);
+                }
+            };
+            event.getClass().getMethod("newBuilder", String.class, Consumer.class)
+                    .invoke(event, VoidMod.MOD_ID, task);
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("Cannot register Echo animations", ex);
+        }
+    }
+
+    private static void addMotion(Object builder, String name, String source,
+                                  float antic, float pre, float contact, float recovery)
+            throws ReflectiveOperationException {
+        var accessorType = Class.forName(EF + "api.animation.AnimationManager$AnimationAccessor");
+        var assetType = Class.forName(EF + "api.asset.AssetAccessor");
+        var jointType = Class.forName(EF + "api.animation.Joint");
+        var colliderType = Class.forName(EF + "api.collider.Collider");
+        var attackType = Class.forName(EF + "api.animation.types.AttackAnimation");
+        var armature = Class.forName(EF + "gameasset.Armatures").getField("BIPED").get(null);
+        var constructor = attackType.getConstructor(float.class, float.class, float.class,
+                float.class, float.class, colliderType, jointType, accessorType, assetType);
+        Function<Object, Object> factory = accessor -> {
+            try {
+                Object rig = assetType.getMethod("get").invoke(armature);
+                Object joint = rig.getClass().getField("toolR").get(rig);
+                Object attack = constructor.newInstance(0.10f, antic, pre, contact, recovery,
+                        null, joint, accessor, armature);
+                attackType.getMethod("setResourceLocation", String.class, String.class)
+                        .invoke(attack, "wom", "biped/combat/" + source);
+                return attack;
+            } catch (ReflectiveOperationException ex) {
+                throw new IllegalStateException("Cannot create " + name, ex);
+            }
+        };
+        builder.getClass().getMethod("nextAccessor", String.class, Function.class)
+                .invoke(builder, "biped/skill/" + name, factory);
     }
 
     private static void registerIfMissing(Event event) {
@@ -85,7 +135,7 @@ final class EchoDuVide {
                     .invoke(event, VoidMod.MOD_ID);
             worker.getClass().getMethod("build", String.class, Function.class, Class.forName(EF + "skill.SkillBuilder"))
                     .invoke(worker, NAME, factory, builder);
-            LOG.info("Registered {} with three WoM attacks via SkillBuildEvent", ID);
+            LOG.info("Registered {} with three isolated attacks via SkillBuildEvent", ID);
         } catch (Exception | LinkageError ex) {
             LOG.error("Could not register the three stages of {}", ID, ex);
         }
