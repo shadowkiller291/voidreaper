@@ -117,7 +117,7 @@ final class EchoDuVide {
         var rig = Class.forName(EF + "gameasset.Armatures").getField("BIPED").get(null);
         Function<Object, Object> factory = accessor -> {
             try {
-                return ctor.newInstance(path.endsWith("guard") ? .09f : .16f, true, accessor, rig);
+                return ctor.newInstance(path.endsWith("guard") ? .15f : .16f, true, accessor, rig);
             } catch (ReflectiveOperationException ex) {
                 throw new IllegalStateException(path, ex);
             }
@@ -186,12 +186,12 @@ final class EchoDuVide {
                     Array.set(phases, i/3, make.newInstance(start, hits[i], hits[i+1], hits[i+2], end, hand, null));
                 }
                 sixTargets(phases);
-                Object attack = ctor.newInstance(blend, accessor, rig, phases);
+                Object attack = ctor.newInstance(blend / 1.10f, accessor, rig, phases);
                 type.getMethod("setResourceLocation", String.class, String.class).invoke(attack, VoidMod.MOD_ID, path);
                 var property = Class.forName(EF + "api.animation.property.AnimationProperty");
                 Object basis = Class.forName(property.getName() + "$AttackAnimationProperty")
                         .getField("BASIS_ATTACK_SPEED").get(null);
-                type.getMethod("addPropertyUnsafe", property, Object.class).invoke(attack, basis, speed);
+                type.getMethod("addPropertyUnsafe", property, Object.class).invoke(attack, basis, speed / 1.10f);
                 return attack;
             } catch (ReflectiveOperationException ex) {
                 throw new IllegalStateException(path, ex);

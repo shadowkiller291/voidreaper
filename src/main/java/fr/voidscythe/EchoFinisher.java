@@ -81,7 +81,7 @@ final class EchoFinisher {
             return skill != null && ID.equals(String.valueOf(id.invoke(skill)));
         }
 
-        void listen(Object patchObject, State state) throws ReflectiveOperationException {
+        void listen(ServerPlayer owner, Object patchObject, State state) throws ReflectiveOperationException {
             Consumer<Object> onCast = event -> {
                 try {
                     Object equipped = castSlot.invoke(event);
@@ -93,7 +93,55 @@ final class EchoFinisher {
                     LOG.error("Cannot read Echo cast", ex);
                 }
             };
-            subscribe.invoke(getListener.invoke(patchObject), cast, KEY, onCast);
+            Object bus = getListener.invoke(patchObject);
+            subscribe.invoke(bus, cast, KEY, onCast);
+            listenForHits(owner, patchObject, bus);
+        }
+
+        // Epic Fight 20.15.5 adds attack damage at priority 10. Only mask
+        // the basic flag around that callback, never change actual damage.
+        void listenForHits(ServerPlayer owner, Object patchObject, Object bus)
+                throws ReflectiveOperationException {
+            Object damage = eventType.getField("DEAL_DAMAGE_EVENT_DAMAGE").get(null);
+            Class<?> hit = type("world.entity.eventlistener.DealDamageEvent$Damage");
+            Class<?> source = type("world.damagesource.EpicFightDamageSource");
+            Method damageSource = hit.getMethod("getDamageSource");
+            Method amount = hit.getMethod("getAttackDamage");
+            Method basic = source.getMethod("isBasicAttack");
+            Method mark = source.getMethod("setBasicAttack", boolean.class);
+            Method resource = container.getMethod("getResource");
+            Method full = container.getMethod("isFull");
+            Method charge = type("skill.Skill").getMethod("setConsumptionSynchronize", container, float.class);
+            Method add = listener.getMethod("addEventListener", eventType, UUID.class, Consumer.class, int.class);
+            Map<Object,Object> pending = new java.util.IdentityHashMap<>();
+            Consumer<Object> before = event -> {
+                if (!(owner.getMainHandItem().getItem() instanceof VoidScytheItem)) return;
+                try {
+                    Object src = damageSource.invoke(event);
+                    Object slotNow = getSlot.invoke(patchObject, innate);
+                    if (src == null || !(boolean) basic.invoke(src) || slotNow == null || !isEcho(slotNow)) return;
+                    mark.invoke(src, false);
+                    pending.put(event, src);
+                } catch (ReflectiveOperationException ex) {
+                    LOG.error("Echo hit filter unavailable", ex);
+                }
+            };
+            Consumer<Object> after = event -> {
+                Object src = pending.remove(event);
+                if (src == null) return;
+                try {
+                    mark.invoke(src, true);
+                    Object slotNow = getSlot.invoke(patchObject, innate);
+                    if (!((float) amount.invoke(event) > 0) || slotNow == null || !isEcho(slotNow)
+                            || (boolean) disabled.invoke(slotNow) || (boolean) full.invoke(slotNow)) return;
+                    // Reaching the configured threshold increments the stack and resets the gauge.
+                    charge.invoke(getSkill.invoke(slotNow), slotNow, (float) resource.invoke(slotNow) + 1f);
+                } catch (ReflectiveOperationException ex) {
+                    LOG.error("Cannot synchronize Echo hit", ex);
+                }
+            };
+            add.invoke(bus, damage, UUID.fromString("f2f145cd-b366-4ac7-a318-f40b95820109"), after, 9);
+            add.invoke(bus, damage, UUID.fromString("f2f145cd-b366-4ac7-a318-f40b95820111"), before, 11);
         }
 
         // Use the weapon's own binding. A bare setSkill would leave canExecute
@@ -121,7 +169,7 @@ final class EchoFinisher {
             Object slotNow = getSlot.invoke(patchObject, innate);
             if (slotNow == null || getSkill.invoke(slotNow) != expected || (boolean) disabled.invoke(slotNow))
                 return "emplacement inactif";
-            LOG.info("VoidReaper 1.1.3: {} equipped and synchronized via {}", ID, cap.getClass().getName());
+            LOG.info("VoidReaper 1.1.4: {} equipped and synchronized via {}", ID, cap.getClass().getName());
             return null;
         }
 
@@ -131,7 +179,7 @@ final class EchoFinisher {
             State state = STATES.get(p);
             if (state == null) {
                 state = new State();
-                listen(patchObject, state);
+                listen(p, patchObject, state);
                 STATES.put(p, state);
             }
             Object equipped = getSlot.invoke(patchObject, innate);
@@ -145,7 +193,7 @@ final class EchoFinisher {
                 if (error != null) {
                     state.retry = 19;
                     if (!state.reportError) {
-                        LOG.warn("VoidReaper 1.1.3: " + error);
+                        LOG.warn("VoidReaper 1.1.4: " + error);
                         p.displayClientMessage(Component.literal("Écho du Vide • " + error), true);
                         state.reportError = true;
                     }
