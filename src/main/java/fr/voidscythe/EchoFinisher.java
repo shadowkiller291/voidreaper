@@ -96,8 +96,8 @@ final class EchoFinisher {
             if (equipped == null || !isEcho(equipped)) {
                 state.remaining = 0;
                 if (!state.reportError && p.tickCount % 40 == 0) {
-                    LOG.warn("VoidReaper 1.1.0: Echo missing from equipped innate slot");
-                    p.displayClientMessage(Component.literal("VoidReaper 1.1.0 • Écho du Vide non équipé"), true);
+                    LOG.warn("VoidReaper 1.1.1: Echo missing from equipped innate slot");
+                    p.displayClientMessage(Component.literal("VoidReaper 1.1.1 • Écho du Vide non équipé"), true);
                     state.reportError = true;
                 }
                 return;

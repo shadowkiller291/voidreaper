@@ -48,7 +48,9 @@ jobs:
                   data='data/voidscythe/'
                   weapon=json.loads(z.read(data+'capabilities/weapons/types/void_scythe.json'))
                   assert weapon['innate_skills']['two_hand']=='voidscythe:echo_du_vide'
-                  assert json.loads(z.read(data+'skill_parameters/echo_du_vide.json'))['max_stacks']==10
+                  assert json.loads(z.read(data+'skill_parameters/echo_du_vide.json'))=={'max_stacks':10,'consumption':30}
+                  attrs=json.loads(z.read(data+'capabilities/weapons/void_scythe.json'))['attributes']
+                  assert all(attrs[style]['max_strikes']==6 for style in ('common','two_hand'))
                   import hashlib
                   assert hashlib.sha256(z.read(root+'skill/echo_du_vide.json')).hexdigest()=='a0521c81486ebdf6a5da5ea7a37aa19601638133991ff3a31d06513121d6bb68'
                   living=weapon['livingmotion_modifier']['two_hand']
@@ -62,9 +64,12 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.1.0"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.1.1"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
+                  tool=next(t for t in reversal if t['name']=='Tool_R')
+                  assert len(tool['time'])==len(tool['transform'])==113
+                  assert all(x<y for x,y in zip(tool['time'],tool['time'][1:]))
                   for track in reversal:
                       assert track['transform'][0]==track['transform'][-1]==pose[track['name']]
                   for key in weapon['combos']['two_hand']:
