@@ -87,7 +87,7 @@ final class EchoFinisher {
                     Object equipped = castSlot.invoke(event);
                     if (!isEcho(equipped)) return;
                     state.playing = false;
-                    state.remaining = (int) getStack.invoke(equipped) == 10 ? 46 : 0;
+                    state.remaining = (int) getStack.invoke(equipped) == 10 ? 78 : 0;
                 } catch (ReflectiveOperationException ex) {
                     state.remaining = 0;
                     LOG.error("Cannot read Echo cast", ex);
@@ -149,7 +149,7 @@ final class EchoFinisher {
         String sync(ServerPlayer p, Object patchObject) throws ReflectiveOperationException {
             Object expected = registered.invoke(null, ID);
             if (expected == null) return "compétence absente du registre";
-            if (lookup.invoke(null, VoidMod.MOD_ID + ":biped/skill/echo_du_vide") == null)
+            if (lookup.invoke(null, VoidMod.MOD_ID + ":biped/skill/echo_agony") == null)
                 return "animation introuvable";
             ItemStack held = p.getMainHandItem();
             Object cap = capabilityOf.invoke(null, held);
@@ -169,7 +169,7 @@ final class EchoFinisher {
             Object slotNow = getSlot.invoke(patchObject, innate);
             if (slotNow == null || getSkill.invoke(slotNow) != expected || (boolean) disabled.invoke(slotNow))
                 return "emplacement inactif";
-            LOG.info("VoidReaper 1.1.4: {} equipped and synchronized via {}", ID, cap.getClass().getName());
+            LOG.info("VoidReaper 1.1.5: {} equipped and synchronized via {}", ID, cap.getClass().getName());
             return null;
         }
 
@@ -193,7 +193,7 @@ final class EchoFinisher {
                 if (error != null) {
                     state.retry = 19;
                     if (!state.reportError) {
-                        LOG.warn("VoidReaper 1.1.4: " + error);
+                        LOG.warn("VoidReaper 1.1.5: " + error);
                         p.displayClientMessage(Component.literal("Écho du Vide • " + error), true);
                         state.reportError = true;
                     }
@@ -212,16 +212,16 @@ final class EchoFinisher {
             }
             if (state.remaining <= 0) return;
             state.remaining--;
-            Object echo = lookup.invoke(null, VoidMod.MOD_ID + ":biped/skill/echo_du_vide");
+            Object echo = lookup.invoke(null, VoidMod.MOD_ID + ":biped/skill/echo_agony");
             if (echo == null) return;
             Object track = playback.invoke(animator.invoke(patchObject), echo);
             if (track == null || current.invoke(track) != echo) {
                 // A short link animation can precede the attack. Never finish an interrupted cast.
-                if (state.playing || state.remaining < 39) state.remaining = 0;
+                if (state.playing || state.remaining < 71) state.remaining = 0;
                 return;
             }
             state.playing = true;
-            if ((float) elapsed.invoke(track) < 1.78f) return;
+            if ((float) elapsed.invoke(track) < 3.38f) return;
             state.remaining = 0;
             Object flip = lookup.invoke(null, VoidMod.MOD_ID + ":biped/skill/echo_reversal");
             if (flip != null) reserve.invoke(patchObject, flip);

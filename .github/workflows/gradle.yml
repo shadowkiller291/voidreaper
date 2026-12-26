@@ -55,7 +55,16 @@ jobs:
                   assert weapon['innate_skills']=={'common':'voidscythe:echo_du_vide','two_hand':'voidscythe:echo_du_vide'}
                   assert json.loads(z.read(data+'skill_parameters/echo_du_vide.json'))=={'max_stacks':10,'consumption':20}
                   fallback=json.loads(z.read(data+'weapon_innate_skills/echo_du_vide.json'))
-                  assert fallback['animation']=='voidscythe:biped/skill/echo_du_vide'
+                  assert fallback['animation']=='voidscythe:biped/skill/echo_agony'
+                  active=json.loads(z.read(root+'skill/echo_agony.json'))['animation']
+                  assert {j['name'] for j in active}==set(pose)
+                  for j in active:
+                      assert len(j['time'])==len(j['transform'])==145 and j['time'][-1]==3.6
+                      assert all(x<y for x,y in zip(j['time'],j['time'][1:]))
+                      assert j['transform'][0]==j['transform'][-1]
+                  assert len(json.loads(z.read(root+'skill/data/echo_agony.json'))['trail_effects'])==6
+                  for cls in ('EchoDuVide','EchoFinisher$Api'):
+                      assert b'biped/skill/echo_agony' in z.read('fr/voidscythe/'+cls+'.class')
                   assert fallback['max_stacks']==10 and fallback['consumption']==20
                   assert 'assets/'+fallback['icon'].replace(':','/') in z.namelist()
                   assert b'changeWeaponInnateSkill' in z.read('fr/voidscythe/EchoFinisher$Api.class')
@@ -64,12 +73,12 @@ jobs:
                   import hashlib
                   assert hashlib.sha256(z.read(root+'skill/echo_du_vide.json')).hexdigest()=='a0521c81486ebdf6a5da5ea7a37aa19601638133991ff3a31d06513121d6bb68'
                   living=weapon['livingmotion_modifier']['two_hand']
-                  for key in ('idle','block'):
+                  for key in ('idle','walk','run','chase','block'):
                       path=living[key].split(':',1)[1]
                       tracks=json.loads(z.read(a+'animmodels/animations/'+path+'.json'))['animation']
                       tool=next(t for t in tracks if t['name']=='Tool_R')
                       assert tool['transform'][0]==tool['transform'][-1]
-                  assert len(tool['time'])==33 and tool['time'][-1]==0.6
+                  assert len(tool['time'])==33 and tool['time'][-1]==0.15
                   assert len({tuple(m) for m in tool['transform']})==32
                   api=z.read('fr/voidscythe/EchoFinisher$Api.class')
                   assert b'DEAL_DAMAGE_EVENT_DAMAGE' in api and b'setConsumptionSynchronize' in api
@@ -78,7 +87,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.1.4"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.1.5"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')

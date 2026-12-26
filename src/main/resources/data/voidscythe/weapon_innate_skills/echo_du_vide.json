@@ -1,7 +1,7 @@
 {
   "name": "Écho du Vide",
-  "description": "20 touches par charge. Trois frappes. À 10 charges, le combo se termine par une retournée.",
-  "animation": "voidscythe:biped/skill/echo_du_vide",
+  "description": "20 touches par charge. Quatre mouvements d’Agony. À 10 charges, le combo se termine par une retournée.",
+  "animation": "voidscythe:biped/skill/echo_agony",
   "icon": "voidscythe:textures/gui/skills/weapon_innate/echo_du_vide.png",
   "consumption": 20,
   "max_stacks": 10,

@@ -1,0 +1,42 @@
+{
+  "layer": "BASE_LAYER",
+  "priority": "HIGHEST",
+  "trail_effects": [
+    {
+      "start_time": 0.11,
+      "end_time": 0.31,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    },
+    {
+      "start_time": 0.68,
+      "end_time": 1.03,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    },
+    {
+      "start_time": 1.3,
+      "end_time": 1.89,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    },
+    {
+      "start_time": 1.98,
+      "end_time": 2.04,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    },
+    {
+      "start_time": 2.08,
+      "end_time": 2.15,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    },
+    {
+      "start_time": 2.33,
+      "end_time": 3.29,
+      "joint": "Tool_R",
+      "item_skin_hand": "main_hand"
+    }
+  ]
+}

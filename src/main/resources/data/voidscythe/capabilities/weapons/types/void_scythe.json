@@ -22,9 +22,9 @@
   "livingmotion_modifier": {
     "two_hand": {
       "idle": "voidscythe:biped/living/agony_hold",
-      "walk": "wom:biped/living/agony_walk",
-      "run": "wom:biped/living/agony_run",
-      "chase": "wom:biped/living/agony_run",
+      "walk": "voidscythe:biped/living/void_walk",
+      "run": "voidscythe:biped/living/void_run",
+      "chase": "voidscythe:biped/living/void_run",
       "swim": "epicfight:biped/living/hold_spear",
       "block": "voidscythe:biped/skill/void_guard"
     }

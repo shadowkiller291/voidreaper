@@ -23,7 +23,7 @@ final class EchoDuVide {
     private static final String EF = "yesman.epicfight.";
     private static final String ANIMATION_NAMESPACE = VoidMod.MOD_ID;
     private static final String COUNTER = "biped/skill/void_counter";
-    private static final String MOTION = "biped/skill/" + NAME;
+    private static final String MOTION = "biped/skill/echo_agony";
 
     private EchoDuVide() {}
 
@@ -66,7 +66,7 @@ final class EchoDuVide {
             var timeline = Class.forName(EF + "api.animation.AnimationPlayer");
             if (playback == null || timeline.getMethod("getAnimation").invoke(playback) != motion) return;
             float time = (float) timeline.getMethod("getElapsedTime").invoke(playback);
-            if (time < .16f || time > .88f) return;
+            if (time < .10f || time > 1.05f) return;
             var center = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(1.55));
             var delta = center.subtract(target.position()).multiply(1, 0, 1);
             var impulse = delta.scale(Math.min(.27, .42 / Math.max(.01, delta.length())));
@@ -217,23 +217,25 @@ final class EchoDuVide {
                 Object rig = assetType.getMethod("get").invoke(armature);
                 Object joint = rig.getClass().getField("toolR").get(rig);
                 boolean finisher = path.equals("biped/skill/echo_reversal");
-                Object phases = Array.newInstance(phase, counter || finisher ? 1 : 3);
+                Object phases = Array.newInstance(phase, counter || finisher ? 1 : 6);
                 if (counter) {
                     Array.set(phases, 0, createPhase.newInstance(0f, .08f, .14f, .32f, .71f, Float.MAX_VALUE, joint, null));
                 } else if (finisher) {
                     Array.set(phases, 0, createPhase.newInstance(0f, .52f, .68f, .90f, 1.32f, Float.MAX_VALUE, joint, null));
                 } else {
-                    // Absolute seconds: start, anticipation, hit start/end, recovery, phase end.
-                    // Null collider selects the equipped scythe's collider.
-                    Array.set(phases, 0, createPhase.newInstance(0f, .12f, .18f, .39f, .48f, .50f, joint, null));
-                    Array.set(phases, 1, createPhase.newInstance(.50f, .54f, .59f, .79f, .88f, .90f, joint, null));
-                    Array.set(phases, 2, createPhase.newInstance(.90f, 1.13f, 1.22f, 1.47f, 1.94f, Float.MAX_VALUE, joint, null));
+                    // Agony I–IV. The last attack has three separate contacts.
+                    Array.set(phases, 0, createPhase.newInstance(0f, 0.08f, 0.11f, 0.31f, 0.36f, 0.38f, joint, null));
+                    Array.set(phases, 1, createPhase.newInstance(0.38f, 0.55f, 0.68f, 1.03f, 1.06f, 1.08f, joint, null));
+                    Array.set(phases, 2, createPhase.newInstance(1.08f, 1.2f, 1.3f, 1.89f, 1.93f, 1.95f, joint, null));
+                    Array.set(phases, 3, createPhase.newInstance(1.95f, 1.96f, 1.98f, 2.04f, 2.05f, 2.06f, joint, null));
+                    Array.set(phases, 4, createPhase.newInstance(2.06f, 2.07f, 2.08f, 2.15f, 2.18f, 2.2f, joint, null));
+                    Array.set(phases, 5, createPhase.newInstance(2.2f, 2.26f, 2.33f, 3.29f, 3.52f, Float.MAX_VALUE, joint, null));
                 }
                 if (!counter) sixTargets(phases);
                 Object attack = constructor.newInstance(.08f, accessor, armature, phases);
                 attackType.getMethod("setResourceLocation", String.class, String.class)
                         .invoke(attack, VoidMod.MOD_ID, path);
-                // Keep all three contact windows independent of attack-speed bonuses.
+                // Keep all contact windows independent of attack-speed bonuses.
                 var property = Class.forName(EF + "api.animation.property.AnimationProperty");
                 Object speed = Class.forName(property.getName() + "$AttackAnimationProperty")
                         .getField("ATTACK_SPEED_FACTOR").get(null);
@@ -270,7 +272,7 @@ final class EchoDuVide {
                     .invoke(event, VoidMod.MOD_ID);
             worker.getClass().getMethod("build", String.class, Function.class, Class.forName(EF + "skill.SkillBuilder"))
                     .invoke(worker, NAME, factory, builder);
-            LOG.info("Registered {} with one three-phase attack via SkillBuildEvent", ID);
+            LOG.info("Registered {} with one six-phase attack via SkillBuildEvent", ID);
         } catch (Exception | LinkageError ex) {
             LOG.error("Could not register the three stages of {}", ID, ex);
         }
