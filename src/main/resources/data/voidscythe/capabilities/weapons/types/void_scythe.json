@@ -8,7 +8,7 @@
       0.75
     ],
     "center": [
-      0.0,
+      0,
       -0.55,
       -1.45
     ]
@@ -21,18 +21,25 @@
   },
   "livingmotion_modifier": {
     "two_hand": {
-      "idle": "voidscythe:biped/living/void_idle",
-      "walk": "voidscythe:biped/living/void_walk",
-      "run": "voidscythe:biped/living/void_run",
-      "block": "voidscythe:biped/skill/void_guard"
+      "idle": "wom:biped/living/agony_idle",
+      "walk": "wom:biped/living/agony_walk",
+      "run": "wom:biped/living/agony_run",
+      "chase": "wom:biped/living/agony_run",
+      "swim": "epicfight:biped/living/hold_spear",
+      "block": "wom:biped/skill/agony_guard"
     }
   },
   "combos": {
     "two_hand": [
-      "epicfight:biped/combat/greatsword_auto1",
-      "epicfight:biped/combat/greatsword_auto2",
-      "epicfight:biped/combat/greatsword_dash",
-      "epicfight:biped/combat/greatsword_airslash"
+      "wom:biped/combat/agony_auto_1",
+      "wom:biped/combat/agony_auto_2",
+      "wom:biped/combat/agony_auto_3",
+      "wom:biped/combat/agony_auto_4",
+      "wom:biped/combat/agony_clawstrike",
+      "wom:biped/combat/agony_airslash"
+    ],
+    "mount": [
+      "epicfight:biped/combat/spear_mount_attack"
     ]
   },
   "innate_skills": {
