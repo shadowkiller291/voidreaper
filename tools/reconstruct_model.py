@@ -35,9 +35,16 @@ links=bsdf.inputs['Base Color'].links
 assert links and links[0].from_node.type=='TEX_IMAGE'
 im=links[0].from_node.image
 a=p/'src/main/resources/assets/voidscythe'
-im.filepath_raw=str(a/'textures/item/void_scythe_reconstructed.png')
-im.file_format='PNG'
-im.save()
+# A packed glTF image can retain JPEG bytes when simply saved under a PNG name.
+# Encode the pixels explicitly, without the Filmic/AgX display transform.
+texture=a/'textures/item/void_scythe_reconstructed.png'
+scene=bpy.context.scene
+scene.view_settings.view_transform='Standard'
+scene.render.image_settings.file_format='PNG'
+scene.render.image_settings.color_mode='RGBA'
+scene.render.image_settings.color_depth='8'
+im.save_render(str(texture), scene=scene)
+assert texture.read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
 bpy.ops.export_scene.gltf(filepath=str(p/'VoidReaper-reconstruction.glb'),export_format='GLB',use_selection=True)
 obj=a/'models/item/obj/void_scythe.obj'
 # Blender (x,y,z) -> Forge (-y,x,-z), reflection.
