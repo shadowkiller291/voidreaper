@@ -85,6 +85,14 @@ final class EchoDuVide {
                     addPose(builder, "biped/living/void_walk", true);
                     addPose(builder, "biped/living/void_run", true);
                     addPose(builder, "biped/skill/void_guard", false);
+                    addPose(builder, "biped/living/agony_hold", false);
+                    // Isolated Epic Fight attacks use WoM motion files, never Demon Mark callbacks.
+                    basic(builder, "auto_1", .15f, 1.9f, .35f,.55f,.69f, .70f,.90f,.90f);
+                    basic(builder, "auto_2", .15f, 1.7f, .15f,.45f,.45f);
+                    basic(builder, "auto_3", .15f, 1.9f, .15f,.35f,.50f, .55f,.70f,.75f);
+                    basic(builder, "auto_4", .15f, 1.7f, .50f,.75f,.90f);
+                    basic(builder, "agression", .05f, 1.9f, .20f,.35f,.59f, .60f,.65f,.85f);
+                    basic(builder, "guillotine", .05f, 1.9f, .50f,.75f,.79f, .80f,1f,1.10f);
                     addMotion(builder, MOTION, false);
                     addMotion(builder, COUNTER, true);
                 } catch (ReflectiveOperationException ex) {
@@ -144,6 +152,52 @@ final class EchoDuVide {
         }
     }
 
+    private static void sixTargets(Object phases) throws ReflectiveOperationException {
+        var key = Class.forName(EF + "api.animation.property.AnimationProperty$AttackPhaseProperty");
+        Object max = key.getField("MAX_STRIKES_MODIFIER").get(null);
+        Object six = Class.forName(EF + "api.utils.math.ValueModifier")
+                .getMethod("setter", float.class).invoke(null, 6f);
+        var add = phases.getClass().getComponentType().getMethod("addProperty", key, Object.class);
+        for (int i = 0; i < Array.getLength(phases); i++) add.invoke(Array.get(phases, i), max, six);
+    }
+
+    // Each group is contact start, contact end, recovery in seconds.
+    private static void basic(Object builder, String suffix, float blend, float speed, float... hits)
+            throws ReflectiveOperationException {
+        String path = "biped/combat/antitheus_" + suffix;
+        var accessorType = Class.forName(EF + "api.animation.AnimationManager$AnimationAccessor");
+        var assetType = Class.forName(EF + "api.asset.AssetAccessor");
+        var rig = Class.forName(EF + "gameasset.Armatures").getField("BIPED").get(null);
+        var phase = Class.forName(EF + "api.animation.types.AttackAnimation$Phase");
+        var make = phase.getConstructor(float.class, float.class, float.class, float.class, float.class,
+                Class.forName(EF + "api.animation.Joint"), Class.forName(EF + "api.collider.Collider"));
+        var type = Class.forName(EF + "api.animation.types.BasicAttackAnimation");
+        var ctor = type.getConstructor(float.class, accessorType, assetType, phase.arrayType());
+        Function<Object, Object> factory = accessor -> {
+            try {
+                Object skeleton = assetType.getMethod("get").invoke(rig);
+                Object hand = skeleton.getClass().getField("toolR").get(skeleton);
+                Object phases = Array.newInstance(phase, hits.length / 3);
+                for (int i = 0; i < hits.length; i += 3) {
+                    float start = i == 0 ? 0f : hits[i-1];
+                    float end = i+3 == hits.length ? Float.MAX_VALUE : hits[i+2];
+                    Array.set(phases, i/3, make.newInstance(start, hits[i], hits[i+1], hits[i+2], end, hand, null));
+                }
+                sixTargets(phases);
+                Object attack = ctor.newInstance(blend, accessor, rig, phases);
+                type.getMethod("setResourceLocation", String.class, String.class).invoke(attack, "wom", path);
+                var property = Class.forName(EF + "api.animation.property.AnimationProperty");
+                Object basis = Class.forName(property.getName() + "$AttackAnimationProperty")
+                        .getField("BASIS_ATTACK_SPEED").get(null);
+                type.getMethod("addPropertyUnsafe", property, Object.class).invoke(attack, basis, speed);
+                return attack;
+            } catch (ReflectiveOperationException ex) {
+                throw new IllegalStateException(path, ex);
+            }
+        };
+        builder.getClass().getMethod("nextAccessor", String.class, Function.class).invoke(builder, path, factory);
+    }
+
     private static void addMotion(Object builder, String path, boolean counter)
             throws ReflectiveOperationException {
         var accessorType = Class.forName(EF + "api.animation.AnimationManager$AnimationAccessor");
@@ -170,6 +224,7 @@ final class EchoDuVide {
                     Array.set(phases, 1, createPhase.newInstance(.50f, .54f, .59f, .79f, .88f, .90f, joint, null));
                     Array.set(phases, 2, createPhase.newInstance(.90f, 1.13f, 1.22f, 1.47f, 1.94f, Float.MAX_VALUE, joint, null));
                 }
+                if (!counter) sixTargets(phases);
                 Object attack = constructor.newInstance(.08f, accessor, armature, phases);
                 attackType.getMethod("setResourceLocation", String.class, String.class)
                         .invoke(attack, VoidMod.MOD_ID, path);

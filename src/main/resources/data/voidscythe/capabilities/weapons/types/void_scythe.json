@@ -21,22 +21,22 @@
   },
   "livingmotion_modifier": {
     "two_hand": {
-      "idle": "wom:biped/living/agony_idle",
+      "idle": "voidscythe:biped/living/agony_hold",
       "walk": "wom:biped/living/agony_walk",
       "run": "wom:biped/living/agony_run",
       "chase": "wom:biped/living/agony_run",
       "swim": "epicfight:biped/living/hold_spear",
-      "block": "wom:biped/skill/agony_guard"
+      "block": "voidscythe:biped/skill/void_guard"
     }
   },
   "combos": {
     "two_hand": [
-      "wom:biped/combat/agony_auto_1",
-      "wom:biped/combat/agony_auto_2",
-      "wom:biped/combat/agony_auto_3",
-      "wom:biped/combat/agony_auto_4",
-      "wom:biped/combat/agony_clawstrike",
-      "wom:biped/combat/agony_airslash"
+      "voidscythe:biped/combat/antitheus_auto_1",
+      "voidscythe:biped/combat/antitheus_auto_2",
+      "voidscythe:biped/combat/antitheus_auto_3",
+      "voidscythe:biped/combat/antitheus_auto_4",
+      "voidscythe:biped/combat/antitheus_agression",
+      "voidscythe:biped/combat/antitheus_guillotine"
     ],
     "mount": [
       "epicfight:biped/combat/spear_mount_attack"
