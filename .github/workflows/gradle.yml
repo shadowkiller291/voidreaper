@@ -48,7 +48,17 @@ jobs:
                   data='data/voidscythe/'
                   weapon=json.loads(z.read(data+'capabilities/weapons/types/void_scythe.json'))
                   assert weapon['innate_skills']['two_hand']=='voidscythe:echo_du_vide'
-                  assert json.loads(z.read(data+'skill_parameters/echo_du_vide.json'))['max_stacks']==1
+                  assert json.loads(z.read(data+'skill_parameters/echo_du_vide.json'))['max_stacks']==10
+                  import hashlib
+                  assert hashlib.sha256(z.read(root+'skill/echo_du_vide.json')).hexdigest()=='a0521c81486ebdf6a5da5ea7a37aa19601638133991ff3a31d06513121d6bb68'
+                  living=weapon['livingmotion_modifier']['two_hand']
+                  for key in ('idle','block'):
+                      path=living[key].split(':',1)[1]
+                      tracks=json.loads(z.read(a+'animmodels/animations/'+path+'.json'))['animation']
+                      tool=next(t for t in tracks if t['name']=='Tool_R')
+                      assert tool['transform'][0]==tool['transform'][-1]
+                  assert len(weapon['combos']['two_hand'])==6
+                  assert b'MAX_STRIKES_MODIFIER' in z.read('fr/voidscythe/EchoDuVide.class')
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
