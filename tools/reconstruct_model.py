@@ -1,39 +1,53 @@
-import numpy as np, trimesh
-from pathlib import Path
-from PIL import Image
-p=Path.cwd()
-scene=trimesh.load(p/'model.glb',force='scene',process=False)
-mesh=scene.to_geometry()
-assert isinstance(mesh,trimesh.Trimesh)
-v=mesh.vertices.copy()
-f=mesh.faces.copy()
-uv=np.asarray(mesh.visual.uv)
-assert len(uv)==len(v)
-assert len(f)==317466, len(f)
-# Preserve every original blade vertex and triangle. Extend only the lower shaft.
-# The original glTF is upright, with its blade at positive Y.
-cut=0.0
-v[:,1]+=np.minimum(v[:,1]-cut,0)*0.25
-mesh.vertices=v
-material=mesh.visual.material
-im=getattr(material,'baseColorTexture',None)
-if im is None: im=getattr(material,'image',None)
-assert isinstance(im,Image.Image)
-mesh.export(p/'VoidReaper-reconstruction.glb')
-# glTF (x,y,z) -> Forge (z,x,-y), reflection requires reversed winding.
-v=v[:,[2,0,1]]*np.array([1,1,-1])*1.9
-f=f[:,::-1]
-m=trimesh.Trimesh(vertices=v,faces=f,process=False)
+import bpy, pathlib, math
+from mathutils import Vector
+p=pathlib.Path.cwd()
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete(use_global=False)
+bpy.ops.import_scene.gltf(filepath=str(p/'model.glb'))
+meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
+assert len(meshes)==1
+o=meshes[0]
+bpy.ops.object.select_all(action='DESELECT')
+o.select_set(True)
+bpy.context.view_layer.objects.active=o
+bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+m=o.data
+m.calc_loop_triangles()
+assert len(m.loop_triangles)==317466
+# Blender imports glTF Y-up as Z-up. Extend lower shaft only.
+for v in m.vertices:
+    v.co.z+=min(v.co.z,0)*0.25
+# Quadric collapse, not silhouette reconstruction.
+d=o.modifiers.new('15k geometry','DECIMATE')
+d.ratio=14990/len(m.loop_triangles)
+d.use_collapse_triangulate=True
+bpy.ops.object.modifier_apply(modifier=d.name)
+m=o.data
+for poly in m.polygons:poly.use_smooth=True
+m.calc_loop_triangles()
+assert 14000<=len(m.loop_triangles)<=15000,len(m.loop_triangles)
+uv=m.uv_layers.active
+assert uv is not None
+mat=o.active_material
+nodes=mat.node_tree.nodes
+bsdf=next(n for n in nodes if n.type=='BSDF_PRINCIPLED')
+links=bsdf.inputs['Base Color'].links
+assert links and links[0].from_node.type=='TEX_IMAGE'
+im=links[0].from_node.image
 a=p/'src/main/resources/assets/voidscythe'
+im.filepath_raw=str(a/'textures/item/void_scythe_reconstructed.png')
+im.file_format='PNG'
+im.save()
+bpy.ops.export_scene.gltf(filepath=str(p/'VoidReaper-reconstruction.glb'),export_format='GLB',use_selection=True)
 obj=a/'models/item/obj/void_scythe.obj'
-with obj.open('w') as o:
-    o.write('# Original GLB geometry preserved; lower shaft extended\\nmtllib void_scythe.mtl\\no void_scythe\\n'.replace('\\n','\n'))
-    for q in v:o.write('v %.7f %.7f %.7f\n'%tuple(q))
-    for q in uv:o.write('vt %.7f %.7f\n'%tuple(q))
-    for q in m.vertex_normals:o.write('vn %.7f %.7f %.7f\n'%tuple(q))
-    o.write('usemtl scythe\ns 1\n')
-    for face in f:
-        o.write('f '+' '.join(f'{j+1}/{j+1}/{j+1}' for j in face)+'\n')
+# Blender (x,y,z) -> Forge (-y,x,-z), reflection.
+with obj.open('w') as f:
+    f.write('# Original mesh, quadric decimation to 15k\nmtllib void_scythe.mtl\no void_scythe\n')
+    for v in m.vertices:f.write('v %.7f %.7f %.7f\n'%(-v.co.y*1.9,v.co.x*1.9,-v.co.z*1.9))
+    for u in uv.data:f.write('vt %.7f %.7f\n'%tuple(u.uv))
+    for v in m.vertices:f.write('vn %.7f %.7f %.7f\n'%(-v.normal.y,v.normal.x,-v.normal.z))
+    f.write('usemtl scythe\ns 1\n')
+    for t in m.loop_triangles:
+        f.write('f '+' '.join(f'{v+1}/{l+1}/{v+1}' for v,l in reversed(list(zip(t.vertices,t.loops))))+'\n')
 (obj.parent/'void_scythe.mtl').write_text('newmtl scythe\nKd 1 1 1\nd 1\nillum 1\nmap_Kd voidscythe:item/void_scythe_reconstructed\n')
-im.convert('RGBA').save(a/'textures/item/void_scythe_reconstructed.png')
-print('Original triangles preserved:',len(f),'bounds:',m.bounds)
+print('Verified triangle count:',len(m.loop_triangles))
