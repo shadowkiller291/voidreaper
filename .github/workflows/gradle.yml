@@ -25,15 +25,32 @@ jobs:
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
           ./gradlew build --stacktrace
-      - name: Verify packaged mesh and texture
+      - name: Verify packaged mesh, texture and Echo animation
         run: |
           python - <<'PY'
-          import zipfile, pathlib
+          import zipfile, pathlib, json, math
           a='assets/voidscythe/'
           jars=list(pathlib.Path('build/libs').glob('*.jar'))
           assert jars
           for j in jars:
               with zipfile.ZipFile(j) as z:
+                  root=a+'animmodels/animations/biped/'
+                  idle=json.loads(z.read(root+'living/void_idle.json'))['animation']
+                  pose={track['name']:track['transform'][0] for track in idle}
+                  echo=json.loads(z.read(root+'skill/echo_du_vide.json'))['animation']
+                  assert len(echo)==len(pose) and {track['name'] for track in echo}==set(pose)
+                  for track in echo:
+                      times, frames = track['time'], track['transform']
+                      assert len(times)==len(frames) and times[0]==0 and times[-1]==2
+                      assert all(x<y for x,y in zip(times,times[1:]))
+                      assert frames[0]==frames[-1]==pose[track['name']]
+                      assert all(len(m)==16 and all(map(math.isfinite,m)) for m in frames)
+                  data='data/voidscythe/'
+                  weapon=json.loads(z.read(data+'capabilities/weapons/types/void_scythe.json'))
+                  assert weapon['innate_skills']['two_hand']=='voidscythe:echo_du_vide'
+                  assert json.loads(z.read(data+'skill_parameters/echo_du_vide.json'))['max_stacks']==1
+                  assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
+                  assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
                   assert 14000 <= sum(l.startswith(b'f ') for l in obj.splitlines()) <= 15000
                   assert b'void_scythe_reconstructed' in z.read(a+'models/item/obj/void_scythe.mtl')

@@ -21,6 +21,9 @@ final class EchoDuVide {
     private static final String NAME = "echo_du_vide";
     private static final String ID = VoidMod.MOD_ID + ":" + NAME;
     private static final String EF = "yesman.epicfight.";
+    // EDP already registers the living poses under voidscythe. Epic Fight permits
+    // only one builder per namespace, even for disjoint animation paths.
+    private static final String ANIMATION_NAMESPACE = VoidMod.MOD_ID + "_echo";
     private static final String MOTION = "biped/skill/" + NAME;
 
     private EchoDuVide() {}
@@ -48,7 +51,7 @@ final class EchoDuVide {
                 }
             };
             event.getClass().getMethod("newBuilder", String.class, Consumer.class)
-                    .invoke(event, VoidMod.MOD_ID, task);
+                    .invoke(event, ANIMATION_NAMESPACE, task);
         } catch (ReflectiveOperationException ex) {
             throw new IllegalStateException("Cannot register Echo animations", ex);
         }
@@ -76,7 +79,15 @@ final class EchoDuVide {
                 Array.set(phases, 0, createPhase.newInstance(0f, .14f, .21f, .42f, .48f, .50f, joint, null));
                 Array.set(phases, 1, createPhase.newInstance(.50f, .56f, .60f, .81f, .88f, .90f, joint, null));
                 Array.set(phases, 2, createPhase.newInstance(.90f, 1.14f, 1.24f, 1.48f, 1.94f, Float.MAX_VALUE, joint, null));
-                return constructor.newInstance(.08f, accessor, armature, phases);
+                Object attack = constructor.newInstance(.08f, accessor, armature, phases);
+                attackType.getMethod("setResourceLocation", String.class, String.class)
+                        .invoke(attack, VoidMod.MOD_ID, MOTION);
+                // Keep all three contact windows independent of attack-speed bonuses.
+                var property = Class.forName(EF + "api.animation.property.AnimationProperty");
+                Object speed = Class.forName(property.getName() + "$AttackAnimationProperty")
+                        .getField("ATTACK_SPEED_FACTOR").get(null);
+                attackType.getMethod("addPropertyUnsafe", property, Object.class).invoke(attack, speed, 0f);
+                return attack;
             } catch (ReflectiveOperationException ex) {
                 throw new IllegalStateException("Cannot create " + MOTION, ex);
             }
@@ -90,7 +101,7 @@ final class EchoDuVide {
             var manager = Class.forName(EF + "api.animation.AnimationManager");
             var accessor = Class.forName(manager.getName() + "$AnimationAccessor");
             Object animation = Objects.requireNonNull(manager.getMethod("byKey", String.class)
-                    .invoke(null, VoidMod.MOD_ID + ":" + MOTION), MOTION);
+                    .invoke(null, ANIMATION_NAMESPACE + ":" + MOTION), MOTION);
             var type = Class.forName(EF + "skill.weaponinnate.SimpleWeaponInnateSkill");
             var builder = type.getMethod("createSimpleWeaponInnateBuilder").invoke(null);
             var builderType = builder.getClass();
