@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import org.slf4j.Logger;
 
@@ -31,6 +33,9 @@ final class EchoFinisher {
         int remaining;
         boolean playing;
         boolean reportError;
+        int retry;
+        boolean synced;
+        int cooldown;
     }
 
     private static final class Api {
@@ -49,6 +54,14 @@ final class EchoFinisher {
         final Method patch = type("world.capabilities.EpicFightCapabilities").getMethod("getEntityPatch", Entity.class, Class.class);
         final Method getSlot = player.getMethod("getSkill", slot);
         final Method getSkill = container.getMethod("getSkill");
+        final Class<?> capability = type("world.capabilities.item.CapabilityItem");
+        final Class<?> patchType = type("world.capabilities.entitypatch.player.PlayerPatch");
+        final Method registered = type("api.data.reloader.SkillManager").getMethod("getSkill", String.class);
+        final Method capabilityOf = type("world.capabilities.EpicFightCapabilities")
+                .getMethod("getItemStackCapability", ItemStack.class);
+        final Method bound = capability.getMethod("getInnateSkill", patchType, ItemStack.class);
+        final Method equip = capability.getMethod("changeWeaponInnateSkill", patchType, ItemStack.class);
+        final Method disabled = container.getMethod("isDisabled");
         final Method getStack = container.getMethod("getStack");
         final Method id = type("skill.Skill").getMethod("getRegistryName");
         final Method max = type("skill.Skill").getMethod("getMaxStack");
@@ -83,6 +96,35 @@ final class EchoFinisher {
             subscribe.invoke(getListener.invoke(patchObject), cast, KEY, onCast);
         }
 
+        // Use the weapon's own binding. A bare setSkill would leave canExecute
+        // and basic-attack charge gain broken, and would not notify the client.
+        String sync(ServerPlayer p, Object patchObject) throws ReflectiveOperationException {
+            Object expected = registered.invoke(null, ID);
+            if (expected == null) return "compétence absente du registre";
+            if (lookup.invoke(null, VoidMod.MOD_ID + ":biped/skill/echo_du_vide") == null)
+                return "animation introuvable";
+            ItemStack held = p.getMainHandItem();
+            Object cap = capabilityOf.invoke(null, held);
+            if (bound.invoke(cap, patchObject, held) != expected) {
+                // Older stacks may retain a capability acquired before a datapack reload.
+                ItemStack refreshed = held.copy();
+                Object freshCap = capabilityOf.invoke(null, refreshed);
+                if (bound.invoke(freshCap, patchObject, refreshed) != expected)
+                    return "liaison de la faux absente (" + cap.getClass().getSimpleName() + ")";
+                if (!ItemStack.matches(held, refreshed) || p.getMainHandItem() != held)
+                    return "objet en cours de changement";
+                p.setItemInHand(InteractionHand.MAIN_HAND, refreshed);
+                held = refreshed;
+                cap = freshCap;
+            }
+            equip.invoke(cap, patchObject, held);
+            Object slotNow = getSlot.invoke(patchObject, innate);
+            if (slotNow == null || getSkill.invoke(slotNow) != expected || (boolean) disabled.invoke(slotNow))
+                return "emplacement inactif";
+            LOG.info("VoidReaper 1.1.2: {} equipped and synchronized via {}", ID, cap.getClass().getName());
+            return null;
+        }
+
         void update(ServerPlayer p) throws ReflectiveOperationException {
             Object patchObject = patch.invoke(null, p, player);
             if (patchObject == null) return;
@@ -93,14 +135,24 @@ final class EchoFinisher {
                 STATES.put(p, state);
             }
             Object equipped = getSlot.invoke(patchObject, innate);
-            if (equipped == null || !isEcho(equipped)) {
+            if (!state.synced || equipped == null || !isEcho(equipped) || (boolean) disabled.invoke(equipped)) {
                 state.remaining = 0;
-                if (!state.reportError && p.tickCount % 40 == 0) {
-                    LOG.warn("VoidReaper 1.1.1: Echo missing from equipped innate slot");
-                    p.displayClientMessage(Component.literal("VoidReaper 1.1.1 • Écho du Vide non équipé"), true);
-                    state.reportError = true;
+                if (state.retry > 0) {
+                    state.retry--;
+                    return;
                 }
-                return;
+                String error = sync(p, patchObject);
+                if (error != null) {
+                    state.retry = 19;
+                    if (!state.reportError) {
+                        LOG.warn("VoidReaper 1.1.2: " + error);
+                        p.displayClientMessage(Component.literal("Écho du Vide • " + error), true);
+                        state.reportError = true;
+                    }
+                    return;
+                }
+                state.synced = true;
+                equipped = getSlot.invoke(patchObject, innate);
             }
             state.reportError = false;
             int stacks = (int) getStack.invoke(equipped);
@@ -135,15 +187,29 @@ final class EchoFinisher {
             if (state != null) {
                 state.remaining = 0;
                 state.count = -1;
+                state.synced = false;
+                state.retry = 0;
+                state.reportError = false;
             }
             return;
         }
         try {
+            State previous = STATES.get(p);
+            if (previous != null && previous.cooldown > 0) {
+                previous.cooldown--;
+                return;
+            }
             if (api == null) api = new Api();
             api.update(p);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
-            unavailable = true;
-            LOG.error("Cannot enable Echo finisher with this Epic Fight API", ex);
+            State state = STATES.get(p);
+            if (api == null) unavailable = true;
+            if (state != null) {
+                state.cooldown = 100;
+                state.remaining = 0;
+                state.synced = false;
+            }
+            LOG.error("Cannot synchronize Echo with Epic Fight", ex);
         }
     }
 }

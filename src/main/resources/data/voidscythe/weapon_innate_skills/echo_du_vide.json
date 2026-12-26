@@ -1,0 +1,9 @@
+{
+  "name": "Écho du Vide",
+  "description": "Trois frappes. À 10 charges, le combo se termine par une retournée.",
+  "animation": "voidscythe:biped/skill/echo_du_vide",
+  "icon": "voidscythe:textures/gui/skills/weapon_innate/echo_du_vide.png",
+  "consumption": 30,
+  "max_stacks": 10,
+  "max_strikes": 6
+}

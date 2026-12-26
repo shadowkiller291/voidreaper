@@ -154,7 +154,7 @@ public class VoidScytheItem extends SwordItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         int lvl = getLevel(stack);
         int tier = getTier(lvl);
-        tip.add(Component.literal("VoidReaper 1.1.1 • Écho du Vide").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tip.add(Component.literal("VoidReaper 1.1.2 • Écho du Vide").withStyle(ChatFormatting.LIGHT_PURPLE));
         tip.add(Component.literal("6 cibles • 10 charges • Retournée à 10/10").withStyle(ChatFormatting.AQUA));
         tip.add(Component.literal("✦ Arme Universelle • Exemplaire Unique ✦").withStyle(ChatFormatting.AQUA));
         tip.add(Component.literal("Niveau " + lvl + " / " + MAX_LEVEL + "  —  Palier " + tier + " / " + MAX_TIER).withStyle(ChatFormatting.GOLD));
