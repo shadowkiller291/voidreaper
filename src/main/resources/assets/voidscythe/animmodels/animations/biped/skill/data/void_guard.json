@@ -1,1 +1,14 @@
-{"layer": "COMPOSITE_LAYER", "priority": "MIDDLE", "masks": [{"livingmotion": "ALL", "type": "root_upper_joints"}, {"livingmotion": "IDLE", "type": "none"}, {"livingmotion": "SWIM", "type": "arms"}]}
+{
+  "layer": "COMPOSITE_LAYER",
+  "priority": "HIGH",
+  "masks": [
+    {
+      "livingmotion": "ALL",
+      "type": "root_upper_joints"
+    },
+    {
+      "livingmotion": "IDLE",
+      "type": "none"
+    }
+  ]
+}

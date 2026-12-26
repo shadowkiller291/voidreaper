@@ -1,7 +1,0 @@
-{
-  "type": "epicfight_edp:static",
-  "transition_time": 0.18,
-  "is_repeat": true,
-  "animation": "biped/living/void_idle",
-  "armature": "epicfight:entity/biped"
-}

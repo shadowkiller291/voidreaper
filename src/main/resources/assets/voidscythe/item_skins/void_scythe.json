@@ -7,16 +7,16 @@
     ],
     "begin_pos": [
       0,
-      -0.15,
-      -1.9
+      0,
+      -1.62
     ],
     "end_pos": [
       0,
-      -1.65,
-      -0.75
+      -1.26,
+      -0.47
     ],
-    "lifetime": 20,
-    "interpolations": 24,
+    "lifetime": 5,
+    "interpolations": 10,
     "texture_path": "voidscythe:textures/particle/void_scythe/weapon_trail/basic.png",
     "particle_type": "epicfight:swing_trail"
   },
@@ -26,7 +26,7 @@
       "Tool_R": {
         "translation": [
           0.00625,
-          0.75625,
+          0.398,
           -0.11875
         ],
         "rotation": [
@@ -41,5 +41,6 @@
         ]
       }
     }
-  }
+  },
+  "alwaysInHand": true
 }

@@ -21,9 +21,8 @@ final class EchoDuVide {
     private static final String NAME = "echo_du_vide";
     private static final String ID = VoidMod.MOD_ID + ":" + NAME;
     private static final String EF = "yesman.epicfight.";
-    // EDP already registers the living poses under voidscythe. Epic Fight permits
-    // only one builder per namespace, even for disjoint animation paths.
-    private static final String ANIMATION_NAMESPACE = VoidMod.MOD_ID + "_echo";
+    private static final String ANIMATION_NAMESPACE = VoidMod.MOD_ID;
+    private static final String COUNTER = "biped/skill/void_counter";
     private static final String MOTION = "biped/skill/" + NAME;
 
     private EchoDuVide() {}
@@ -31,6 +30,8 @@ final class EchoDuVide {
     static void install(IEventBus bus) {
         if (!ModList.get().isLoaded("epicfight")) return;
         MinecraftForge.EVENT_BUS.addListener(EchoDuVide::checkBinding);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false,
+                net.minecraftforge.event.entity.living.LivingAttackEvent.class, EchoDuVide::counter);
         try {
             var animations = Class.forName(EF + "api.animation.AnimationManager$AnimationRegistryEvent").asSubclass(Event.class);
             bus.addListener(EventPriority.NORMAL, false, animations, EchoDuVide::registerAnimations);
@@ -45,7 +46,12 @@ final class EchoDuVide {
         try {
             Consumer<Object> task = builder -> {
                 try {
-                    addMotion(builder);
+                    addPose(builder, "biped/living/void_idle", false);
+                    addPose(builder, "biped/living/void_walk", true);
+                    addPose(builder, "biped/living/void_run", true);
+                    addPose(builder, "biped/skill/void_guard", false);
+                    addMotion(builder, MOTION, false);
+                    addMotion(builder, COUNTER, true);
                 } catch (ReflectiveOperationException ex) {
                     throw new IllegalStateException("Cannot construct isolated Echo animations", ex);
                 }
@@ -57,7 +63,53 @@ final class EchoDuVide {
         }
     }
 
-    private static void addMotion(Object builder)
+    private static void addPose(Object builder, String path, boolean moving)
+            throws ReflectiveOperationException {
+        var type = Class.forName(EF + "api.animation.types." + (moving ? "MovementAnimation" : "StaticAnimation"));
+        var ctor = type.getConstructor(float.class, boolean.class,
+                Class.forName(EF + "api.animation.AnimationManager$AnimationAccessor"),
+                Class.forName(EF + "api.asset.AssetAccessor"));
+        var rig = Class.forName(EF + "gameasset.Armatures").getField("BIPED").get(null);
+        Function<Object, Object> factory = accessor -> {
+            try {
+                return ctor.newInstance(path.endsWith("guard") ? .09f : .16f, true, accessor, rig);
+            } catch (ReflectiveOperationException ex) {
+                throw new IllegalStateException(path, ex);
+            }
+        };
+        builder.getClass().getMethod("nextAccessor", String.class, Function.class).invoke(builder, path, factory);
+    }
+
+    private static void counter(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+                || !player.isUsingItem() || player.getTicksUsingItem() > 7
+                || player.getUsedItemHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !(player.getUseItem().getItem() instanceof VoidScytheItem)
+                || player.getCooldowns().isOnCooldown(VoidMod.VOID_SCYTHE.get())
+                || event.getAmount() <= 0 || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)
+                || !(event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity attacker)
+                || attacker != event.getSource().getEntity() || player.distanceToSqr(attacker) > 16
+                || player.getLookAngle().dot(attacker.position().subtract(player.position()).normalize()) < .35) return;
+        try {
+            var playerType = Class.forName(EF + "world.capabilities.entitypatch.player.ServerPlayerPatch");
+            Object patch = Class.forName(EF + "world.capabilities.EpicFightCapabilities")
+                    .getMethod("getEntityPatch", net.minecraft.world.entity.Entity.class, Class.class)
+                    .invoke(null, player, playerType);
+            if (patch == null || !Boolean.TRUE.equals(playerType.getMethod("isEpicFightMode").invoke(patch))) return;
+            Object motion = Class.forName(EF + "api.animation.AnimationManager").getMethod("byKey", String.class)
+                    .invoke(null, ANIMATION_NAMESPACE + ":" + COUNTER);
+            if (motion == null) return;
+            playerType.getMethod("playAnimationSynchronized", Class.forName(EF + "api.asset.AssetAccessor"), float.class)
+                    .invoke(patch, motion, 0f);
+            player.stopUsingItem();
+            player.getCooldowns().addCooldown(VoidMod.VOID_SCYTHE.get(), 16);
+            event.setCanceled(true);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            LOG.error("Unable to start Void counter", ex);
+        }
+    }
+
+    private static void addMotion(Object builder, String path, boolean counter)
             throws ReflectiveOperationException {
         var accessorType = Class.forName(EF + "api.animation.AnimationManager$AnimationAccessor");
         var assetType = Class.forName(EF + "api.asset.AssetAccessor");
@@ -73,15 +125,19 @@ final class EchoDuVide {
             try {
                 Object rig = assetType.getMethod("get").invoke(armature);
                 Object joint = rig.getClass().getField("toolR").get(rig);
-                Object phases = Array.newInstance(phase, 3);
-                // Absolute seconds: start, anticipation, hit start/end, recovery, phase end.
-                // Null collider selects the equipped scythe's collider.
-                Array.set(phases, 0, createPhase.newInstance(0f, .14f, .21f, .42f, .48f, .50f, joint, null));
-                Array.set(phases, 1, createPhase.newInstance(.50f, .56f, .60f, .81f, .88f, .90f, joint, null));
-                Array.set(phases, 2, createPhase.newInstance(.90f, 1.14f, 1.24f, 1.48f, 1.94f, Float.MAX_VALUE, joint, null));
+                Object phases = Array.newInstance(phase, counter ? 1 : 3);
+                if (counter) {
+                    Array.set(phases, 0, createPhase.newInstance(0f, .08f, .14f, .32f, .71f, Float.MAX_VALUE, joint, null));
+                } else {
+                    // Absolute seconds: start, anticipation, hit start/end, recovery, phase end.
+                    // Null collider selects the equipped scythe's collider.
+                    Array.set(phases, 0, createPhase.newInstance(0f, .14f, .21f, .42f, .48f, .50f, joint, null));
+                    Array.set(phases, 1, createPhase.newInstance(.50f, .56f, .60f, .81f, .88f, .90f, joint, null));
+                    Array.set(phases, 2, createPhase.newInstance(.90f, 1.14f, 1.24f, 1.48f, 1.94f, Float.MAX_VALUE, joint, null));
+                }
                 Object attack = constructor.newInstance(.08f, accessor, armature, phases);
                 attackType.getMethod("setResourceLocation", String.class, String.class)
-                        .invoke(attack, VoidMod.MOD_ID, MOTION);
+                        .invoke(attack, VoidMod.MOD_ID, path);
                 // Keep all three contact windows independent of attack-speed bonuses.
                 var property = Class.forName(EF + "api.animation.property.AnimationProperty");
                 Object speed = Class.forName(property.getName() + "$AttackAnimationProperty")
@@ -89,11 +145,11 @@ final class EchoDuVide {
                 attackType.getMethod("addPropertyUnsafe", property, Object.class).invoke(attack, speed, 0f);
                 return attack;
             } catch (ReflectiveOperationException ex) {
-                throw new IllegalStateException("Cannot create " + MOTION, ex);
+                throw new IllegalStateException("Cannot create " + path, ex);
             }
         };
         builder.getClass().getMethod("nextAccessor", String.class, Function.class)
-                .invoke(builder, MOTION, factory);
+                .invoke(builder, path, factory);
     }
 
     private static void registerSkill(Event event) {
