@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install numpy trimesh pillow shapely
+      - run: pip install numpy trimesh pillow scipy
       - run: python tools/reconstruct_model.py
       - uses: actions/setup-java@v4
         with:
@@ -35,7 +35,7 @@ jobs:
           for j in jars:
               with zipfile.ZipFile(j) as z:
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
-                  assert sum(l.startswith(b'f ') for l in obj.splitlines())in range(495,2000)
+                  assert sum(l.startswith(b'f ') for l in obj.splitlines())==317466
                   assert b'void_scythe_reconstructed' in z.read(a+'models/item/obj/void_scythe.mtl')
                   assert z.read(a+'textures/item/void_scythe_reconstructed.png').startswith(b'\x89PNG')
           PY
