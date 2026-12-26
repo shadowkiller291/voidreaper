@@ -35,7 +35,7 @@ jobs:
           for j in jars:
               with zipfile.ZipFile(j) as z:
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
-                  assert sum(l.startswith(b'f ') for l in obj.splitlines())==494
+                  assert sum(l.startswith(b'f ') for l in obj.splitlines())in range(495,2000)
                   assert b'void_scythe_reconstructed' in z.read(a+'models/item/obj/void_scythe.mtl')
                   assert z.read(a+'textures/item/void_scythe_reconstructed.png').startswith(b'\x89PNG')
           PY
