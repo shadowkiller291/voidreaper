@@ -9,7 +9,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0,8)'
     id 'net.minecraftforge.renamer' version '1.1.8+'
 }
-version = '1.0.0'
+version = mod_version
 group = 'fr.voidscythe'
 base.archivesName = 'voidscythe'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)

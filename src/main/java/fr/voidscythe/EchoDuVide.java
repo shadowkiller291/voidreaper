@@ -30,6 +30,7 @@ final class EchoDuVide {
     static void install(IEventBus bus) {
         if (!ModList.get().isLoaded("epicfight")) return;
         MinecraftForge.EVENT_BUS.addListener(EchoDuVide::checkBinding);
+        MinecraftForge.EVENT_BUS.addListener(EchoFinisher::tick);
         MinecraftForge.EVENT_BUS.addListener(EchoDuVide::onEchoHit);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false,
                 net.minecraftforge.event.entity.living.LivingAttackEvent.class, EchoDuVide::counter);
@@ -86,7 +87,7 @@ final class EchoDuVide {
                     addPose(builder, "biped/living/void_run", true);
                     addPose(builder, "biped/skill/void_guard", false);
                     addPose(builder, "biped/living/agony_hold", false);
-                    // Isolated Epic Fight attacks use WoM motion files, never Demon Mark callbacks.
+                    // Isolated Epic Fight attacks use retargeted local motion files, never Demon Mark callbacks.
                     basic(builder, "auto_1", .15f, 1.9f, .35f,.55f,.69f, .70f,.90f,.90f);
                     basic(builder, "auto_2", .15f, 1.7f, .15f,.45f,.45f);
                     basic(builder, "auto_3", .15f, 1.9f, .15f,.35f,.50f, .55f,.70f,.75f);
@@ -95,6 +96,7 @@ final class EchoDuVide {
                     basic(builder, "guillotine", .05f, 1.9f, .50f,.75f,.79f, .80f,1f,1.10f);
                     addMotion(builder, MOTION, false);
                     addMotion(builder, COUNTER, true);
+                    addMotion(builder, "biped/skill/echo_reversal", false);
                 } catch (ReflectiveOperationException ex) {
                     throw new IllegalStateException("Cannot construct isolated Echo animations", ex);
                 }
@@ -185,7 +187,7 @@ final class EchoDuVide {
                 }
                 sixTargets(phases);
                 Object attack = ctor.newInstance(blend, accessor, rig, phases);
-                type.getMethod("setResourceLocation", String.class, String.class).invoke(attack, "wom", path);
+                type.getMethod("setResourceLocation", String.class, String.class).invoke(attack, VoidMod.MOD_ID, path);
                 var property = Class.forName(EF + "api.animation.property.AnimationProperty");
                 Object basis = Class.forName(property.getName() + "$AttackAnimationProperty")
                         .getField("BASIS_ATTACK_SPEED").get(null);
@@ -214,9 +216,12 @@ final class EchoDuVide {
             try {
                 Object rig = assetType.getMethod("get").invoke(armature);
                 Object joint = rig.getClass().getField("toolR").get(rig);
-                Object phases = Array.newInstance(phase, counter ? 1 : 3);
+                boolean finisher = path.equals("biped/skill/echo_reversal");
+                Object phases = Array.newInstance(phase, counter || finisher ? 1 : 3);
                 if (counter) {
                     Array.set(phases, 0, createPhase.newInstance(0f, .08f, .14f, .32f, .71f, Float.MAX_VALUE, joint, null));
+                } else if (finisher) {
+                    Array.set(phases, 0, createPhase.newInstance(0f, .52f, .68f, .90f, 1.32f, Float.MAX_VALUE, joint, null));
                 } else {
                     // Absolute seconds: start, anticipation, hit start/end, recovery, phase end.
                     // Null collider selects the equipped scythe's collider.

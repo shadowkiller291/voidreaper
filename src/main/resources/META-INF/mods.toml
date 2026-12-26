@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="voidscythe"
-version="1.0.0"
+version="${mod_version}"
 displayName="Faux Void"
 description='''
 La Faux "Void" : une arme unique forgée à partir du néant.

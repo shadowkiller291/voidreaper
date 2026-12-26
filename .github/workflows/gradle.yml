@@ -61,6 +61,14 @@ jobs:
                   assert b'MAX_STRIKES_MODIFIER' in z.read('fr/voidscythe/EchoDuVide.class')
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
+                  assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
+                  assert b'version="1.1.0"' in z.read('META-INF/mods.toml')
+                  reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
+                  assert len(reversal)==len(pose)
+                  for track in reversal:
+                      assert track['transform'][0]==track['transform'][-1]==pose[track['name']]
+                  for key in weapon['combos']['two_hand']:
+                      assert a+'animmodels/animations/'+key.split(':')[1]+'.json' in z.namelist()
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
                   assert 14000 <= sum(l.startswith(b'f ') for l in obj.splitlines()) <= 15000
                   assert b'void_scythe_reconstructed' in z.read(a+'models/item/obj/void_scythe.mtl')
@@ -69,7 +77,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: voidreaper-mod
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-unobfuscated.jar
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: voidreaper-approved-model

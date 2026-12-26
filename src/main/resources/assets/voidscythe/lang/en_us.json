@@ -10,5 +10,5 @@
   "void_eclipse.skill.des": "Eclipse of the Void: a three-stage greatscythe sequence ending in a crushing dash strike.",
   "skill.voidscythe.void_eclipse": "Eclipse of the Void",
   "skill.voidscythe.echo_du_vide": "Écho du Vide",
-  "skill.voidscythe.echo_du_vide.tooltip": "Each full gauge grants one charge, up to 10. Spend one charge per use. Each strike hits up to 6 targets. The first two hits draw in monsters."
+  "skill.voidscythe.echo_du_vide.tooltip": "Each full gauge grants one charge, up to 10. Each strike can hit six targets. At 10/10, a flip finishes the combo. The whole attack costs one charge."
 }
