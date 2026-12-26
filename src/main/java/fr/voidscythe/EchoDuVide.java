@@ -30,6 +30,7 @@ final class EchoDuVide {
     static void install(IEventBus bus) {
         if (!ModList.get().isLoaded("epicfight")) return;
         MinecraftForge.EVENT_BUS.addListener(EchoDuVide::checkBinding);
+        MinecraftForge.EVENT_BUS.addListener(EchoDuVide::onEchoHit);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false,
                 net.minecraftforge.event.entity.living.LivingAttackEvent.class, EchoDuVide::counter);
         try {
@@ -39,6 +40,40 @@ final class EchoDuVide {
             bus.addListener(EventPriority.LOWEST, false, event, EchoDuVide::registerSkill);
         } catch (ReflectiveOperationException | LinkageError ex) {
             LOG.error("Cannot listen for Epic Fight skill registration", ex);
+        }
+    }
+
+    // Only enemies struck by Echo are drawn into the following slash.
+    private static void onEchoHit(net.minecraftforge.event.entity.living.LivingDamageEvent event) {
+        if (!(event.getSource().getDirectEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+                || !(player.getMainHandItem().getItem() instanceof VoidScytheItem)
+                || !(event.getEntity() instanceof net.minecraft.world.entity.monster.Monster target)
+                || event.getAmount() <= 0 || target.distanceToSqr(player) > 25) return;
+        try {
+            var playerType = Class.forName(EF + "world.capabilities.entitypatch.player.ServerPlayerPatch");
+            Object patch = Class.forName(EF + "world.capabilities.EpicFightCapabilities")
+                    .getMethod("getEntityPatch", net.minecraft.world.entity.Entity.class, Class.class)
+                    .invoke(null, player, playerType);
+            if (patch == null) return;
+            Object motion = Class.forName(EF + "api.animation.AnimationManager").getMethod("byKey", String.class)
+                    .invoke(null, ANIMATION_NAMESPACE + ":" + MOTION);
+            if (motion == null) return;
+            Object animator = playerType.getMethod("getAnimator").invoke(patch);
+            Object playback = Class.forName(EF + "api.animation.Animator")
+                    .getMethod("getPlayerFor", Class.forName(EF + "api.asset.AssetAccessor"))
+                    .invoke(animator, motion);
+            var timeline = Class.forName(EF + "api.animation.AnimationPlayer");
+            if (playback == null || timeline.getMethod("getAnimation").invoke(playback) != motion) return;
+            float time = (float) timeline.getMethod("getElapsedTime").invoke(playback);
+            if (time < .16f || time > .88f) return;
+            var center = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(1.55));
+            var delta = center.subtract(target.position()).multiply(1, 0, 1);
+            var impulse = delta.scale(Math.min(.27, .42 / Math.max(.01, delta.length())));
+            target.push(impulse.x, time < .5f ? .18 : .04, impulse.z);
+            player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL,
+                    target.getX(), target.getY() + .8, target.getZ(), 10, .32, .35, .32, .04);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            LOG.debug("Echo pull unavailable", ex);
         }
     }
 
@@ -131,9 +166,9 @@ final class EchoDuVide {
                 } else {
                     // Absolute seconds: start, anticipation, hit start/end, recovery, phase end.
                     // Null collider selects the equipped scythe's collider.
-                    Array.set(phases, 0, createPhase.newInstance(0f, .14f, .21f, .42f, .48f, .50f, joint, null));
-                    Array.set(phases, 1, createPhase.newInstance(.50f, .56f, .60f, .81f, .88f, .90f, joint, null));
-                    Array.set(phases, 2, createPhase.newInstance(.90f, 1.14f, 1.24f, 1.48f, 1.94f, Float.MAX_VALUE, joint, null));
+                    Array.set(phases, 0, createPhase.newInstance(0f, .12f, .18f, .39f, .48f, .50f, joint, null));
+                    Array.set(phases, 1, createPhase.newInstance(.50f, .54f, .59f, .79f, .88f, .90f, joint, null));
+                    Array.set(phases, 2, createPhase.newInstance(.90f, 1.13f, 1.22f, 1.47f, 1.94f, Float.MAX_VALUE, joint, null));
                 }
                 Object attack = constructor.newInstance(.08f, accessor, armature, phases);
                 attackType.getMethod("setResourceLocation", String.class, String.class)

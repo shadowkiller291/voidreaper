@@ -10,5 +10,5 @@
   "void_eclipse.skill.des": "Éclipse du Néant : un enchaînement en trois temps qui s'achève par une charge dévastatrice.",
   "skill.voidscythe.void_eclipse": "Éclipse du Néant",
   "skill.voidscythe.echo_du_vide": "Écho du Vide",
-  "skill.voidscythe.echo_du_vide.tooltip": "Une charge déclenche trois frappes. Un balayage, un revers éclair puis une guillotine avant le retour en posture."
+  "skill.voidscythe.echo_du_vide.tooltip": "Une charge déclenche une frappe ascendante, un balayage tournant et une plongée. Les deux premiers coups attirent les monstres touchés."
 }
