@@ -88,7 +88,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.1"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.2"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')
@@ -108,7 +108,12 @@ jobs:
                       clip=json.loads(z.read(root+'skill/'+name+'.json'))['animation']
                       assert {t['name'] for t in clip}==set(pose)
                       for track in clip:
-                          assert track['transform'][0]==track['transform'][-1]
+                          if name=='eclipse_cast' and track['name']=='Root':
+                              assert 5.5 < track['transform'][-1][7]-track['transform'][0][7] < 5.7
+                              assert max(m[11] for m in track['transform']) > 1.8
+                              assert all(y[7]>=x[7]-.00001 for x,y in zip(track['transform'],track['transform'][1:]))
+                          else:
+                              assert track['transform'][0]==track['transform'][-1]
                           assert all(x<y for x,y in zip(track['time'],track['time'][1:]))
                           assert all(len(m)==16 and all(map(math.isfinite,m)) for m in track['transform'])
                   for img in ('void_scythe','void_scythe_eclipse'):

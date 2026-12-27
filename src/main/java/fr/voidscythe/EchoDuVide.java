@@ -87,8 +87,7 @@ final class EchoDuVide {
             var delta = center.subtract(target.position()).multiply(1, 0, 1);
             var impulse = delta.scale(Math.min(.27, .42 / Math.max(.01, delta.length())));
             target.push(impulse.x, time < .5f ? .18 : .04, impulse.z);
-            player.serverLevel().sendParticles(VoidVisuals.spark(),
-                    target.getX(), target.getY() + .8, target.getZ(), 3, .18, .18, .18, .02);
+
         } catch (ReflectiveOperationException | LinkageError ex) {
             LOG.debug("Echo pull unavailable", ex);
         }
@@ -117,12 +116,12 @@ final class EchoDuVide {
                     basic(builder, "auto_4", .15f, 1.7f, .50f,.75f,.90f);
                     basic(builder, "agression", .05f, 1.9f, .20f,.35f,.59f, .60f,.65f,.85f);
                     basic(builder, "guillotine", .05f, 1.9f, .50f,.75f,.79f, .80f,1f,1.10f);
-                    basic(builder, "eclipse_1", .12f, 1.85f, .18f,.52f,.68f);
-                    basic(builder, "eclipse_2", .12f, 1.85f, .20f,.57f,.73f);
-                    basic(builder, "eclipse_3", .12f, 1.85f, .24f,.70f,.88f);
-                    basic(builder, "eclipse_4", .12f, 1.85f, .17f,.43f,.55f, .65f,.90f,1.05f);
-                    basic(builder, "eclipse_dash", .07f, 1.85f, .19f,.57f,.70f);
-                    basic(builder, "eclipse_air", .07f, 1.85f, .24f,.63f,.78f);
+                    basic(builder, "eclipse_1", .12f, 1.85f, .37f,.64f,.77f);
+                    basic(builder, "eclipse_2", .12f, 1.85f, .44f,.72f,.83f);
+                    basic(builder, "eclipse_3", .12f, 1.85f, .61f,.91f,1.02f);
+                    basic(builder, "eclipse_4", .12f, 1.85f, .18f,.40f,.54f, .76f,1.04f,1.15f);
+                    basic(builder, "eclipse_dash", .07f, 1.85f, .40f,.67f,.77f);
+                    basic(builder, "eclipse_air", .07f, 1.85f, .43f,.74f,.85f);
                     for (String name : new String[]{"ronde", "fente", "singularite", "eclipse_cast"}) technique(builder, name);
                     addMotion(builder, MOTION, false);
                     addMotion(builder, COUNTER, true);
@@ -154,7 +153,9 @@ final class EchoDuVide {
                 var action = Class.forName(property.getName() + "$ActionAnimationProperty");
                 var add = type.getMethod("addPropertyUnsafe", property, Object.class);
                 add.invoke(animation, action.getField("STOP_MOVEMENT").get(null), !name.equals("fente"));
-                add.invoke(animation, action.getField("REMOVE_DELTA_MOVEMENT").get(null), false);
+                boolean eclipse = name.equals("eclipse_cast");
+                add.invoke(animation, action.getField("REMOVE_DELTA_MOVEMENT").get(null), eclipse);
+                if (eclipse) add.invoke(animation, action.getField("MOVE_VERTICAL").get(null), true);
                 return animation;
             } catch (ReflectiveOperationException ex) { throw new IllegalStateException(path, ex); }
         };
@@ -266,6 +267,12 @@ final class EchoDuVide {
                 Object basis = Class.forName(property.getName() + "$AttackAnimationProperty")
                         .getField("BASIS_ATTACK_SPEED").get(null);
                 type.getMethod("addPropertyUnsafe", property, Object.class).invoke(attack, basis, speed / 1.10f);
+                if (suffix.startsWith("eclipse_") && !suffix.equals("eclipse_air")) {
+                    var action = Class.forName(property.getName() + "$ActionAnimationProperty");
+                    var add = type.getMethod("addPropertyUnsafe", property, Object.class);
+                    add.invoke(attack, action.getField("MOVE_VERTICAL").get(null), true);
+                    add.invoke(attack, action.getField("REMOVE_DELTA_MOVEMENT").get(null), true);
+                }
                 return attack;
             } catch (ReflectiveOperationException ex) {
                 throw new IllegalStateException(path, ex);

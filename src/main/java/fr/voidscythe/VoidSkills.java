@@ -64,14 +64,15 @@ public final class VoidSkills {
         cd[skill] = now + COOLDOWN_TICKS[skill];
         BUSY.put(p.getUUID(), now + ANIMATION_TICKS[skill]);
         p.stopUsingItem();
-        if (!EchoDuVide.playTechnique(p, MOTIONS[skill])) p.swing(InteractionHand.MAIN_HAND, true);
+        boolean animated = EchoDuVide.playTechnique(p, MOTIONS[skill]);
+        if (!animated) p.swing(InteractionHand.MAIN_HAND, true);
         p.displayClientMessage(Component.literal(NAMES[skill]).withStyle(ChatFormatting.AQUA), true);
 
         switch (skill) {
             case 0 -> tourbillon(p);
             case 1 -> fente(p);
             case 2 -> trouNoir(p);
-            default -> ultime(p);
+            default -> ultime(p, animated);
         }
     }
 
@@ -170,23 +171,26 @@ public final class VoidSkills {
 
     // ---------- 4. Fin du Néant — ULTIME (niv. 200) ----------
 
-    private static void ultime(ServerPlayer p) {
+    private static void ultime(ServerPlayer p, boolean animated) {
         ServerLevel lv = p.serverLevel();
-        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 6, true, false));
+        // The Epic Fight clip provides real, collision-aware displacement.
+        // Vanilla fallback gets one forward impulse instead of a stationary cast.
+        if (!animated) {
+            Vec3 f=p.getLookAngle().multiply(1,0,1).normalize();
+            p.setDeltaMovement(f.x*.95,.25,f.z*.95);
+            p.hurtMarked=true;
+        }
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 70, 4, true, false));
         lv.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 2.0f, 0.5f);
         p.displayClientMessage(Component.literal("✦ ÉCLIPSE DU NÉANT ✦").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), true);
 
-        // Phase 1 : le néant converge vers le joueur (2 s)
-        for (int i = 0; i < 40; i++) {
-            final int k = i;
-            Scheduler.later(i + 1, () -> {
+        // A handful of timed effects follow the moving blade: two aerial cuts, then impact.
+        for (int tick : new int[]{8, 15, 23, 32, 38}) {
+            Scheduler.later(tick, () -> {
                 if (!canContinue(p, lv)) return;
-                double r = 9.0 * (1 - k / 40.0) + 0.5;
-                if (k % 4 == 0) {
-                    VoidVisuals.ring(lv,p.position(),r,.18,k*.29,32);
-                    VoidVisuals.vortex(lv,p.position().add(0,1.2,0),k,Math.min(3,r));
-                }
+                Vec3 dir=p.getLookAngle().multiply(1,0,1).normalize();
+                if (tick==15 || tick==32) VoidVisuals.rift(p,dir,tick&~1);
+                else VoidVisuals.ring(lv,p.position(),1.7,.16,0,12);
             });
         }
 
@@ -197,7 +201,7 @@ public final class VoidSkills {
             float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 5.0f;
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2.0f, 0.5f);
             lv.playSound(null, p.blockPosition(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 2.0f, 0.6f);
-            lv.sendParticles(VoidVisuals.spark(),c.x,c.y+1,c.z,14,.8,.8,.8,.04);
+            lv.sendParticles(VoidVisuals.spark(),c.x,c.y+.65,c.z,8,.55,.42,.55,.04);
             VoidVisuals.ring(lv,c,5.5,.15,0,24);
             for (LivingEntity e : targets(p, c, 14.0)) {
                 hurt(p, e, dmg);
@@ -206,12 +210,12 @@ public final class VoidSkills {
                 e.hurtMarked = true;
             }
             EclipseForm.activate(p);
-            for (int j = 1; j <= 14; j++) {
-                final int rr = j;
-                Scheduler.later(j, () -> {
+            // Three expanding shockwaves replace 17 overlapping translucent rings.
+            for (int stage=1; stage<=3; stage++) {
+                int n=stage;
+                Scheduler.later(n*3, () -> {
                     if (!canContinue(p, lv)) return;
-                    VoidVisuals.ring(lv,c,rr,.2,rr*.21,32);
-                    if (rr%4==0) VoidVisuals.ring(lv,c,rr*.7,.4,rr*.16,24);
+                    VoidVisuals.ring(lv,c,n==1?6:n==2?10:14,.10+n*.025,0,24);
                 });
             }
         });
