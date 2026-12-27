@@ -1,0 +1,50 @@
+{
+  "category": "greatsword",
+  "collider": {
+    "number": 3,
+    "size": [
+      0.3,
+      1.05,
+      0.75
+    ],
+    "center": [
+      0.0,
+      -0.55,
+      -1.45
+    ]
+  },
+  "hit_sound": "epicfight:entity.hit.blade",
+  "swing_sound": "epicfight:entity.weapon.whoosh",
+  "styles": {
+    "default": "two_hand",
+    "cases": []
+  },
+  "livingmotion_modifier": {
+    "two_hand": {
+      "idle": "voidscythe:biped/living/agony_hold",
+      "walk": "voidscythe:biped/living/void_walk",
+      "run": "voidscythe:biped/living/void_run",
+      "chase": "voidscythe:biped/living/void_run",
+      "swim": "epicfight:biped/living/hold_spear",
+      "block": "voidscythe:biped/skill/void_guard"
+    }
+  },
+  "combos": {
+    "two_hand": [
+      "voidscythe:biped/combat/eclipse_1",
+      "voidscythe:biped/combat/eclipse_2",
+      "voidscythe:biped/combat/eclipse_3",
+      "voidscythe:biped/combat/eclipse_4",
+      "voidscythe:biped/combat/eclipse_dash",
+      "voidscythe:biped/combat/eclipse_air"
+    ],
+    "mount": [
+      "epicfight:biped/combat/spear_mount_attack"
+    ]
+  },
+  "innate_skills": {
+    "common": "voidscythe:echo_du_vide",
+    "two_hand": "voidscythe:echo_du_vide"
+  },
+  "usable_in_offhand": false
+}

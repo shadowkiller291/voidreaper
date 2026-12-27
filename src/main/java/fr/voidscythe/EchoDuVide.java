@@ -25,6 +25,7 @@ final class EchoDuVide {
     private static final String COUNTER = "biped/skill/void_counter";
     private static final String MOTION = "biped/skill/echo_agony";
 
+    private static final java.util.WeakHashMap<net.minecraft.server.level.ServerPlayer, Long> IMPACTS = new java.util.WeakHashMap<>();
     private EchoDuVide() {}
 
     static void install(IEventBus bus) {
@@ -64,7 +65,22 @@ final class EchoDuVide {
                     .getMethod("getPlayerFor", Class.forName(EF + "api.asset.AssetAccessor"))
                     .invoke(animator, motion);
             var timeline = Class.forName(EF + "api.animation.AnimationPlayer");
-            if (playback == null || timeline.getMethod("getAnimation").invoke(playback) != motion) return;
+            if (playback == null || timeline.getMethod("getAnimation").invoke(playback) != motion) {
+                Object reversal = Class.forName(EF + "api.animation.AnimationManager").getMethod("byKey", String.class)
+                        .invoke(null, ANIMATION_NAMESPACE + ":biped/skill/echo_reversal");
+                if (reversal != null) {
+                    Object reverseTrack = Class.forName(EF + "api.animation.Animator")
+                            .getMethod("getPlayerFor", Class.forName(EF + "api.asset.AssetAccessor"))
+                            .invoke(animator, reversal);
+                    if (reverseTrack != null && timeline.getMethod("getAnimation").invoke(reverseTrack) == reversal
+                            && allowImpact(player)) {
+                        VoidVisuals.ring(player.serverLevel(), target.position(), 2.2, .15, 0, 28);
+                        VoidVisuals.rift(player, player.getLookAngle().multiply(1,0,1).normalize(), player.tickCount);
+                    }
+                }
+                return;
+            }
+            if (allowImpact(player)) VoidVisuals.vortex(player.serverLevel(), target.position().add(0, .9, 0), player.tickCount, 1.1);
             float time = (float) timeline.getMethod("getElapsedTime").invoke(playback);
             if (time < .10f || time > 1.05f) return;
             var center = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(1.55));
@@ -76,6 +92,13 @@ final class EchoDuVide {
         } catch (ReflectiveOperationException | LinkageError ex) {
             LOG.debug("Echo pull unavailable", ex);
         }
+    }
+
+    private static boolean allowImpact(net.minecraft.server.level.ServerPlayer player) {
+        long now = player.serverLevel().getGameTime();
+        if (IMPACTS.getOrDefault(player, -100L) + 3 > now) return false;
+        IMPACTS.put(player, now);
+        return true;
     }
 
     private static void registerAnimations(Event event) {
@@ -94,6 +117,13 @@ final class EchoDuVide {
                     basic(builder, "auto_4", .15f, 1.7f, .50f,.75f,.90f);
                     basic(builder, "agression", .05f, 1.9f, .20f,.35f,.59f, .60f,.65f,.85f);
                     basic(builder, "guillotine", .05f, 1.9f, .50f,.75f,.79f, .80f,1f,1.10f);
+                    basic(builder, "eclipse_1", .10f, 1.65f, .22f,.47f,.65f);
+                    basic(builder, "eclipse_2", .10f, 1.65f, .25f,.53f,.70f);
+                    basic(builder, "eclipse_3", .10f, 1.65f, .46f,.78f,.87f);
+                    basic(builder, "eclipse_4", .10f, 1.65f, .22f,.50f,.53f, .55f,.73f,.85f);
+                    basic(builder, "eclipse_dash", .05f, 1.65f, .22f,.54f,.66f);
+                    basic(builder, "eclipse_air", .05f, 1.65f, .32f,.62f,.72f);
+                    for (String name : new String[]{"ronde", "fente", "singularite", "eclipse_cast"}) technique(builder, name);
                     addMotion(builder, MOTION, false);
                     addMotion(builder, COUNTER, true);
                     addMotion(builder, "biped/skill/echo_reversal", false);
@@ -105,6 +135,49 @@ final class EchoDuVide {
                     .invoke(event, ANIMATION_NAMESPACE, task);
         } catch (ReflectiveOperationException ex) {
             throw new IllegalStateException("Cannot register Echo animations", ex);
+        }
+    }
+
+    // These are visual action animations. VoidSkills owns the damage and timing.
+    private static void technique(Object builder, String name) throws ReflectiveOperationException {
+        String path = "biped/skill/" + name;
+        var type = Class.forName(EF + "api.animation.types.ActionAnimation");
+        var ctor = type.getConstructor(float.class,
+                Class.forName(EF + "api.animation.AnimationManager$AnimationAccessor"),
+                Class.forName(EF + "api.asset.AssetAccessor"));
+        var rig = Class.forName(EF + "gameasset.Armatures").getField("BIPED").get(null);
+        Function<Object, Object> factory = accessor -> {
+            try {
+                Object animation = ctor.newInstance(.06f, accessor, rig);
+                type.getMethod("setResourceLocation", String.class, String.class).invoke(animation, VoidMod.MOD_ID, path);
+                var property = Class.forName(EF + "api.animation.property.AnimationProperty");
+                var action = Class.forName(property.getName() + "$ActionAnimationProperty");
+                var add = type.getMethod("addPropertyUnsafe", property, Object.class);
+                add.invoke(animation, action.getField("STOP_MOVEMENT").get(null), !name.equals("fente"));
+                add.invoke(animation, action.getField("REMOVE_DELTA_MOVEMENT").get(null), false);
+                return animation;
+            } catch (ReflectiveOperationException ex) { throw new IllegalStateException(path, ex); }
+        };
+        builder.getClass().getMethod("nextAccessor", String.class, Function.class).invoke(builder, path, factory);
+    }
+
+    static boolean playTechnique(net.minecraft.server.level.ServerPlayer player, String name) {
+        if (!ModList.get().isLoaded("epicfight")) return false;
+        try {
+            var playerType = Class.forName(EF + "world.capabilities.entitypatch.player.ServerPlayerPatch");
+            Object patch = Class.forName(EF + "world.capabilities.EpicFightCapabilities")
+                    .getMethod("getEntityPatch", net.minecraft.world.entity.Entity.class, Class.class)
+                    .invoke(null, player, playerType);
+            if (patch == null || !Boolean.TRUE.equals(playerType.getMethod("isEpicFightMode").invoke(patch))) return false;
+            Object motion = Class.forName(EF + "api.animation.AnimationManager").getMethod("byKey", String.class)
+                    .invoke(null, ANIMATION_NAMESPACE + ":biped/skill/" + name);
+            if (motion == null) return false;
+            playerType.getMethod("playAnimationSynchronized", Class.forName(EF + "api.asset.AssetAccessor"), float.class)
+                    .invoke(patch, motion, 0f);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
+            LOG.warn("Cannot play technique {}", name, error);
+            return false;
         }
     }
 
@@ -146,6 +219,7 @@ final class EchoDuVide {
             if (motion == null) return;
             playerType.getMethod("playAnimationSynchronized", Class.forName(EF + "api.asset.AssetAccessor"), float.class)
                     .invoke(patch, motion, 0f);
+            VoidVisuals.ring(player.serverLevel(), player.position(), 1.4, .45, 0, 20);
             player.stopUsingItem();
             player.getCooldowns().addCooldown(VoidMod.VOID_SCYTHE.get(), 16);
             event.setCanceled(true);
@@ -166,7 +240,7 @@ final class EchoDuVide {
     // Each group is contact start, contact end, recovery in seconds.
     private static void basic(Object builder, String suffix, float blend, float speed, float... hits)
             throws ReflectiveOperationException {
-        String path = "biped/combat/antitheus_" + suffix;
+        String path = "biped/combat/" + (suffix.startsWith("eclipse_") ? suffix : "antitheus_" + suffix);
         var accessorType = Class.forName(EF + "api.animation.AnimationManager$AnimationAccessor");
         var assetType = Class.forName(EF + "api.asset.AssetAccessor");
         var rig = Class.forName(EF + "gameasset.Armatures").getField("BIPED").get(null);
@@ -299,3 +373,4 @@ final class EchoDuVide {
         }
     }
 }
+

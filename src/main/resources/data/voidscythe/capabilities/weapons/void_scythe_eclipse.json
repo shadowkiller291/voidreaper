@@ -1,0 +1,15 @@
+{
+  "type": "voidscythe:void_scythe_eclipse",
+  "attributes": {
+    "common": {
+      "armor_negation": 24.0,
+      "impact": 3.0,
+      "max_strikes": 6
+    },
+    "two_hand": {
+      "armor_negation": 24.0,
+      "impact": 3.0,
+      "max_strikes": 6
+    }
+  }
+}

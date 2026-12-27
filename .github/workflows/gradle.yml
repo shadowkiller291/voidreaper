@@ -87,7 +87,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.1.5"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.0"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')
@@ -97,6 +97,22 @@ jobs:
                       assert track['transform'][0]==track['transform'][-1]==pose[track['name']]
                   for key in weapon['combos']['two_hand']:
                       assert a+'animmodels/animations/'+key.split(':')[1]+'.json' in z.namelist()
+                  form=json.loads(z.read(data+'capabilities/weapons/types/void_scythe_eclipse.json'))
+                  assert form['innate_skills']==weapon['innate_skills']
+                  assert len(form['combos']['two_hand'])==6 and set(form['combos']['two_hand']).isdisjoint(weapon['combos']['two_hand'])
+                  for key in form['combos']['two_hand']:
+                      clip=json.loads(z.read(a+'animmodels/animations/'+key.split(':')[1]+'.json'))['animation']
+                      assert {t['name'] for t in clip}==set(pose)
+                  for name in ('ronde','fente','singularite','eclipse_cast'):
+                      clip=json.loads(z.read(root+'skill/'+name+'.json'))['animation']
+                      assert {t['name'] for t in clip}==set(pose)
+                      for track in clip:
+                          assert track['transform'][0]==track['transform'][-1]
+                          assert all(x<y for x,y in zip(track['time'],track['time'][1:]))
+                          assert all(len(m)==16 and all(map(math.isfinite,m)) for m in track['transform'])
+                  for img in ('void_scythe','void_scythe_eclipse'):
+                      assert z.read(a+'textures/item/'+img+'.png').startswith(b'\x89PNG')
+                  assert 'fr/voidscythe/EclipseForm.class' in z.namelist()
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
                   assert 14000 <= sum(l.startswith(b'f ') for l in obj.splitlines()) <= 15000
                   assert b'void_scythe_reconstructed' in z.read(a+'models/item/obj/void_scythe.mtl')
@@ -121,3 +137,4 @@ jobs:
           git add VoidReaper-reconstruction.glb src/main/resources/assets/voidscythe/models/item/obj/void_scythe.obj src/main/resources/assets/voidscythe/models/item/obj/void_scythe.mtl src/main/resources/assets/voidscythe/textures/item/void_scythe_reconstructed.png
           git diff --cached --quiet || git commit -m "Integrate approved reconstructed VoidReaper assets"
           git push origin HEAD:main
+

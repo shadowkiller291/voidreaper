@@ -19,6 +19,9 @@ public class VoidMod {
     public static final RegistryObject<Item> VOID_SCYTHE = ITEMS.register("void_scythe",
             () -> new VoidScytheItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<Item> ECLIPSE_SCYTHE = ITEMS.register("void_scythe_eclipse",
+            () -> new VoidScytheItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+
     public VoidMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
@@ -26,3 +29,4 @@ public class VoidMod {
         ModNetwork.register();
     }
 }
+

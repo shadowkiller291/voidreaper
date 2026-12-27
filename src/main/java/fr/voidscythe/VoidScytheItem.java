@@ -53,6 +53,10 @@ public class VoidScytheItem extends SwordItem {
             "Souverain du Néant : aura de terreur • débloque Éclipse du Néant"
     };
 
+    private static final UUID ECLIPSE_POWER = UUID.fromString("7c1f6b0e-3a52-4d0e-9a4b-0d3c51a0a007");
+    private static final UUID ECLIPSE_SPEED = UUID.fromString("7c1f6b0e-3a52-4d0e-9a4b-0d3c51a0a008");
+    private static final UUID ECLIPSE_ATTACK = UUID.fromString("7c1f6b0e-3a52-4d0e-9a4b-0d3c51a0a009");
+
     public VoidScytheItem(Properties props) {
         super(Tiers.NETHERITE, 0, -2.8f, props);
     }
@@ -90,12 +94,18 @@ public class VoidScytheItem extends SwordItem {
         if (tier >= 2) b.put(Attributes.MAX_HEALTH, new AttributeModifier(HEALTH_ID, "Void vitality", 4.0, AttributeModifier.Operation.ADDITION));
         if (tier >= 4) b.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(TOUGH_ID, "Void toughness", 2.0, AttributeModifier.Operation.ADDITION));
         if (tier >= 7) b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(POWER_ID, "Void power", 0.25, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        if (EclipseForm.isForm(stack)) {
+            b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(ECLIPSE_POWER, "Eclipse power", .25, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            b.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(ECLIPSE_SPEED, "Eclipse agility", .15, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            b.put(Attributes.ATTACK_SPEED, new AttributeModifier(ECLIPSE_ATTACK, "Eclipse haste", .20, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
         return b.build();
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide || !(entity instanceof ServerPlayer p)) return;
+        if (EclipseForm.restoreIfNeeded(p, stack)) return;
         VoidState st = VoidState.get(p.getServer());
         int lvl = Math.max(1, Math.min(MAX_LEVEL, st.level));
         long need = VoidLeveling.xpToNext(lvl);
@@ -154,7 +164,8 @@ public class VoidScytheItem extends SwordItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         int lvl = getLevel(stack);
         int tier = getTier(lvl);
-        tip.add(Component.literal("VoidReaper 1.1.4 • Écho du Vide").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tip.add(Component.literal("VoidReaper 1.2.0 • Écho du Vide").withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (EclipseForm.isForm(stack)) tip.add(Component.literal("Éclipse • +25 % dégâts • +15 % vitesse • +20 % vitesse d’attaque").withStyle(ChatFormatting.LIGHT_PURPLE));
         tip.add(Component.literal("6 cibles • 20 touches par charge • 10 charges • Retournée à 10/10").withStyle(ChatFormatting.AQUA));
         tip.add(Component.literal("✦ Arme Universelle • Exemplaire Unique ✦").withStyle(ChatFormatting.AQUA));
         tip.add(Component.literal("Niveau " + lvl + " / " + MAX_LEVEL + "  —  Palier " + tier + " / " + MAX_TIER).withStyle(ChatFormatting.GOLD));
@@ -179,7 +190,7 @@ public class VoidScytheItem extends SwordItem {
         tip.add(Component.literal(" ▸ Ronde des Âmes  [niv. 1]").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal(" ▸ Fente Abyssale  [niv. 50]").withStyle(lvl >= 50 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         tip.add(Component.literal(" ▸ Singularité  [niv. 125]").withStyle(lvl >= 125 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
-        tip.add(Component.literal(" ▸ ÉCLIPSE DU NÉANT  [niv. 200]").withStyle(lvl >= 200 ? ChatFormatting.DARK_RED : ChatFormatting.DARK_GRAY, ChatFormatting.BOLD));
+        tip.add(Component.literal(" ▸ ÉCLIPSE DU NÉANT  [niv. 200] • forme 15 s").withStyle(lvl >= 200 ? ChatFormatting.DARK_RED : ChatFormatting.DARK_GRAY, ChatFormatting.BOLD));
         tip.add(Component.literal(" Combos souris : D,G Ronde • G,G,D Fente • D,D,G Singularité • G,D,G,D Éclipse").withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.empty());
         tip.add(Component.literal("✧ Éveils (tous les 25 niveaux)").withStyle(ChatFormatting.GOLD));
@@ -192,3 +203,4 @@ public class VoidScytheItem extends SwordItem {
         tip.add(Component.literal("Nul ne peut la dérober. Nul ne peut la perdre.").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }
 }
+

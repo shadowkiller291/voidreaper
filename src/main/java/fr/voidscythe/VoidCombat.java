@@ -144,33 +144,8 @@ public final class VoidCombat {
     // Aura de néant : animation "entre les attaques"
     // ------------------------------------------------------------------
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || !holding(p)) return;
-        if (p.tickCount % 2 != 0) return;
-
-        ServerLevel lv = p.serverLevel();
-        State s = STATES.get(p.getUUID());
-        boolean combat = s != null && lv.getGameTime() < s.combatUntil;
-
-        double t = p.tickCount * 0.25;
-        int orbs = combat ? 3 : 1;
-        double r = combat ? 1.0 : 0.8;
-        for (int i = 0; i < orbs; i++) {
-            double a = t + i * (2 * Math.PI / orbs);
-            double y = p.getY() + 0.9 + Math.sin(t * 0.7 + i) * 0.5;
-            lv.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    p.getX() + Math.cos(a) * r, y, p.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
-        }
-        if (combat) {
-            lv.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 1, p.getZ(), 2, 0.4, 0.6, 0.4, 0.05);
-        }
-        if (p.isSprinting()) {
-            lv.sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 0.1, p.getZ(), 3, 0.2, 0.05, 0.2, 0.01);
-        }
-    }
-
-    @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         STATES.remove(e.getEntity().getUUID());
     }
 }
+

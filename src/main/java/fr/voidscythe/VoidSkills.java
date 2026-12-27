@@ -31,6 +31,9 @@ import java.util.UUID;
 /** Les 4 compétences de la faux : effets (particules, sons, dégâts) exécutés côté serveur. */
 public final class VoidSkills {
     private static final Map<UUID, long[]> COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Long> BUSY = new HashMap<>();
+    private static final int[] ANIMATION_TICKS = {17, 13, 25, 49};
+    private static final String[] MOTIONS = {"ronde", "fente", "singularite", "eclipse_cast"};
     private static final int[] NEED_LEVEL = {1, 50, 125, 200};
     private static final int[] COOLDOWN_TICKS = {100, 120, 300, 1200};
     private static final String[] NAMES = {"Ronde des Âmes", "Fente Abyssale", "Singularité", "Éclipse du Néant"};
@@ -39,19 +42,22 @@ public final class VoidSkills {
 
     public static void clearPlayer(UUID playerId) {
         COOLDOWNS.remove(playerId);
+        BUSY.remove(playerId);
     }
 
     public static void cast(ServerPlayer p, int skill) {
         if (skill < 0 || skill > 3) return;
         ItemStack stack = p.getMainHandItem();
-        if (!(stack.getItem() instanceof VoidScytheItem)) return;
+        if (!p.isAlive() || !(stack.getItem() instanceof VoidScytheItem)) return;
+        if (skill == 3 && EclipseForm.isForm(stack)) return;
 
         int lvl = VoidScytheItem.getLevel(stack);
         if (lvl < NEED_LEVEL[skill]) {
             p.displayClientMessage(Component.literal(NAMES[skill] + " : scellée jusqu'au niveau " + NEED_LEVEL[skill]).withStyle(ChatFormatting.RED), true);
             return;
         }
-        long now = p.level().getGameTime();
+        long now = p.serverLevel().getServer().overworld().getGameTime();
+        if (now < BUSY.getOrDefault(p.getUUID(), 0L)) return;
         long[] cd = COOLDOWNS.computeIfAbsent(p.getUUID(), k -> new long[4]);
         if (now < cd[skill]) {
             long secs = (cd[skill] - now) / 20 + 1;
@@ -59,6 +65,9 @@ public final class VoidSkills {
             return;
         }
         cd[skill] = now + COOLDOWN_TICKS[skill];
+        BUSY.put(p.getUUID(), now + ANIMATION_TICKS[skill]);
+        p.stopUsingItem();
+        if (!EchoDuVide.playTechnique(p, MOTIONS[skill])) p.swing(InteractionHand.MAIN_HAND, true);
         p.displayClientMessage(Component.literal(NAMES[skill]).withStyle(ChatFormatting.AQUA), true);
 
         switch (skill) {
@@ -70,7 +79,9 @@ public final class VoidSkills {
     }
 
     private static boolean canContinue(ServerPlayer player, ServerLevel originalLevel) {
-        return player.isAlive() && player.serverLevel() == originalLevel;
+        return player.isAlive() && originalLevel.getServer().getPlayerList().getPlayer(player.getUUID()) == player
+                && player.serverLevel() == originalLevel
+                && player.getMainHandItem().getItem() instanceof VoidScytheItem;
     }
 
     // ---------- utilitaires ----------
@@ -103,16 +114,15 @@ public final class VoidSkills {
     private static void tourbillon(ServerPlayer p) {
         ServerLevel lv = p.serverLevel();
         float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8f;
-        p.swing(InteractionHand.MAIN_HAND, true);
         lv.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2f, 0.6f);
         for (int i = 0; i < 10; i++) {
             final int k = i;
             Scheduler.later(i + 1, () -> {
                 if (!canContinue(p, lv)) return;
-                ring(lv, p.position(), 4.0, k * 0.6, 22, ParticleTypes.SOUL_FIRE_FLAME);
+                VoidVisuals.ring(lv, p.position(), 1.3 + k * .30, .65 + .24*Math.sin(k*.5), k*.45, 28);
             });
         }
-        Scheduler.later(4, () -> {
+        Scheduler.later(6, () -> {
             if (!canContinue(p, lv)) return;
             for (LivingEntity e : targets(p, p.position(), 4.5)) {
                 hurt(p, e, dmg);
@@ -130,7 +140,6 @@ public final class VoidSkills {
         final Vec3 dir = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
         p.setDeltaMovement(dir.x * 2.2, 0.15, dir.z * 2.2);
         p.hurtMarked = true;
-        p.swing(InteractionHand.MAIN_HAND, true);
         lv.playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 0.5f);
 
         float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.5f;
@@ -138,8 +147,7 @@ public final class VoidSkills {
         for (int i = 1; i <= 8; i++) {
             Scheduler.later(i, () -> {
                 if (!canContinue(p, lv)) return;
-                lv.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, p.getX(), p.getY() + 1, p.getZ(), 14, 0.3, 0.4, 0.3, 0.05);
-                lv.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
+                VoidVisuals.rift(p, dir, p.tickCount);
                 for (LivingEntity e : targets(p, p.position(), 2.2)) {
                     if (hit.add(e.getUUID())) hurt(p, e, dmg);
                 }
@@ -153,7 +161,6 @@ public final class VoidSkills {
         ServerLevel lv = p.serverLevel();
         final Vec3 c = p.getEyePosition().add(p.getLookAngle().scale(8));
         float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5f;
-        p.swing(InteractionHand.MAIN_HAND, true);
         lv.playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6f, 1.6f);
 
         for (int i = 0; i <= 20; i++) {
@@ -161,12 +168,9 @@ public final class VoidSkills {
             Scheduler.later(i * 5 + 1, () -> {
                 if (!canContinue(p, lv)) return;
                 double r = 3.5 * (1 - k / 20.0) + 0.5;
-                for (int j = 0; j < 24; j++) {
-                    double a = k * 0.7 + j * (2 * Math.PI / 24);
-                    lv.sendParticles(ParticleTypes.SCULK_SOUL, c.x + Math.cos(a) * r, c.y, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0.05);
-                }
-                lv.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 15, 0.4, 0.4, 0.4, 0.02);
-                lv.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.3, 0.3, 0.3, 0.01);
+                VoidVisuals.vortex(lv, c, k*5, r);
+                VoidVisuals.ring(lv, c, r*.8, -.45, -k*.3, 18);
+                lv.sendParticles(VoidVisuals.DARK, c.x,c.y,c.z,6,.22,.22,.22,.01);
                 for (LivingEntity e : targets(p, c, 7.0)) {
                     Vec3 pull = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0)).normalize().scale(0.45);
                     e.setDeltaMovement(pull);
@@ -181,7 +185,6 @@ public final class VoidSkills {
 
     private static void ultime(ServerPlayer p) {
         ServerLevel lv = p.serverLevel();
-        p.swing(InteractionHand.MAIN_HAND, true);
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 6, true, false));
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 70, 4, true, false));
         lv.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 2.0f, 0.5f);
@@ -194,8 +197,10 @@ public final class VoidSkills {
             Scheduler.later(i + 1, () -> {
                 if (!canContinue(p, lv)) return;
                 double r = 9.0 * (1 - k / 40.0) + 0.5;
-                ring(lv, p.position(), r, k * 0.3, 36, ParticleTypes.SCULK_SOUL);
-                lv.sendParticles(ParticleTypes.SOUL, p.getX(), p.getY() + 1, p.getZ(), 10, 0.5, 1.0, 0.5, 0.6);
+                if (k % 2 == 0) {
+                    VoidVisuals.ring(lv,p.position(),r,.18,k*.29,32);
+                    VoidVisuals.vortex(lv,p.position().add(0,1.2,0),k,Math.min(3,r));
+                }
             });
         }
 
@@ -206,20 +211,24 @@ public final class VoidSkills {
             float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 5.0f;
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2.0f, 0.5f);
             lv.playSound(null, p.blockPosition(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 2.0f, 0.6f);
-            lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1, c.z, 1, 0, 0, 0, 0);
+            lv.sendParticles(VoidVisuals.LIGHT,c.x,c.y+1,c.z,28,.8,.8,.8,.04);
+            lv.sendParticles(ParticleTypes.REVERSE_PORTAL,c.x,c.y+1,c.z,32,1,1,1,.08);
             for (LivingEntity e : targets(p, c, 14.0)) {
                 hurt(p, e, dmg);
                 e.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 2), p);
                 e.setDeltaMovement(0, 1.1, 0);
                 e.hurtMarked = true;
             }
+            EclipseForm.activate(p);
             for (int j = 1; j <= 14; j++) {
                 final int rr = j;
                 Scheduler.later(j, () -> {
-                    ring(lv, c, rr, 0, Math.max(24, rr * 6), ParticleTypes.SOUL_FIRE_FLAME);
-                    ring(lv, c, rr, 0.1, Math.max(24, rr * 6), ParticleTypes.SMOKE);
+                    if (!canContinue(p, lv)) return;
+                    VoidVisuals.ring(lv,c,rr,.2,rr*.21,32);
+                    if (rr%2==0) VoidVisuals.ring(lv,c,rr*.7,1.05,rr*.16,24);
                 });
             }
         });
     }
 }
+
