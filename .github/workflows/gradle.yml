@@ -22,6 +22,43 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Test adaptive particle budget
+        run: |
+          mkdir -p /tmp/voidfx
+          cat >/tmp/voidfx/CheckBudget.java <<'JAVA'
+          package fr.voidscythe;
+          public final class CheckBudget {
+              public static void main(String[] args) {
+                  VoidFxBudget b=new VoidFxBudget();
+                  long t=1_000_000_000L;
+                  b.frame(t);
+                  for(int i=0;i<40;i++) assert b.spawn(0,9,0);
+                  assert !b.spawn(0,9,0);
+                  for(int i=0;i<12;i++) assert b.spawn(1,9,6);
+                  assert !b.spawn(1,9,6);
+                  b.tick(); assert b.spawn(0,9,0);
+                  for(int i=0;i<100;i++){t+=41_000_000L;b.frame(t);}
+                  assert b.tier()==2;
+                  b.tick(); for(int i=0;i<8;i++)assert b.spawn(0,9,0);
+                  assert !b.spawn(0,9,0);
+                  assert !b.spawn(0,169,0);
+                  assert b.spawn(1,169,6);
+                  for(int i=0;i<30;i++)assert b.draw(0,9,0);
+                  assert !b.draw(0,9,0);
+                  assert b.draw(1,9,6);
+                  assert b.lifetime(0)==3; assert b.lifetime(1)==6;
+                  t+=5_000_000_000L;b.frame(t); assert b.tier()==2;
+                  for(int i=0;i<300;i++){t+=10_000_000L;b.frame(t);}
+                  assert b.tier()==0;
+                  b.reset();assert b.tier()==0;
+                  assert b.spawn(0,9,0);
+                  assert !b.spawn(0,1.0,0);
+                  System.out.println("Adaptive frame budget: caps, independent priorities, distances, 2 grade downgrade, pause gap, recovery, reset OK");
+              }
+          }
+          JAVA
+          javac -d /tmp/voidfx src/main/java/fr/voidscythe/VoidFxBudget.java /tmp/voidfx/CheckBudget.java
+          java -ea -cp /tmp/voidfx fr.voidscythe.CheckBudget
       - run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
@@ -88,7 +125,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.2"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.3"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')
@@ -110,6 +147,7 @@ jobs:
                       for track in clip:
                           if name=='eclipse_cast' and track['name']=='Root':
                               assert 5.5 < track['transform'][-1][7]-track['transform'][0][7] < 5.7
+                              assert 2.0 < track['time'][-1] < 2.02
                               assert max(m[11] for m in track['transform']) > 1.8
                               assert all(y[7]>=x[7]-.00001 for x,y in zip(track['transform'],track['transform'][1:]))
                           else:
@@ -123,6 +161,10 @@ jobs:
                       assert json.loads(z.read(a+'particles/'+particle+'.json'))['textures']==['voidscythe:'+particle]
                       assert z.read(a+'textures/particle/'+particle+'.png').startswith(b'\x89PNG')
                   assert 'fr/voidscythe/ClientVoidParticles.class' in z.namelist()
+                  assert 'fr/voidscythe/ClientFxBudget.class' in z.namelist()
+                  assert 'fr/voidscythe/VoidFxBudget.class' in z.namelist()
+                  assert b'ClientFxBudget' in z.read('fr/voidscythe/ClientVoidParticles.class')
+                  assert b'PacketBudget' in z.read('fr/voidscythe/VoidVisuals.class')
                   assert json.loads(z.read(a+'models/item/void_scythe_eclipse.json'))['base']['materialLibraryOverride']=='void_scythe_eclipse.mtl'
                   assert b'void_scythe_eclipse_material' in z.read(a+'models/item/obj/void_scythe_eclipse.mtl')
                   assert z.read(a+'textures/item/void_scythe_eclipse_material.png').startswith(b'\x89PNG')

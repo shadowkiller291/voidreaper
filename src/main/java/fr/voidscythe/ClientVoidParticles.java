@@ -20,11 +20,11 @@ public final class ClientVoidParticles {
 
     @SubscribeEvent public static void register(RegisterParticleProvidersEvent e) {
         e.registerSpriteSet(VoidParticles.SPARK.get(), sprites -> (type, level,x,y,z,dx,dy,dz) ->
-                new Effect(level,x,y,z,dx,dy,dz,sprites,0));
+                ClientFxBudget.spawn(0,x,y,z,dx) ? new Effect(level,x,y,z,dx,dy,dz,sprites,0) : null);
         e.registerSpriteSet(VoidParticles.RING.get(), sprites -> (type, level,x,y,z,dx,dy,dz) ->
-                new Effect(level,x,y,z,dx,dy,dz,sprites,1));
+                ClientFxBudget.spawn(1,x,y,z,dx) ? new Effect(level,x,y,z,dx,dy,dz,sprites,1) : null);
         e.registerSpriteSet(VoidParticles.RIFT.get(), sprites -> (type, level,x,y,z,dx,dy,dz) ->
-                new Effect(level,x,y,z,dx,dy,dz,sprites,2));
+                ClientFxBudget.spawn(2,x,y,z,dx) ? new Effect(level,x,y,z,dx,dy,dz,sprites,2) : null);
     }
 
     private static final class Effect extends TextureSheetParticle {
@@ -35,7 +35,7 @@ public final class ClientVoidParticles {
             this.kind=kind;
             hasPhysics=false;
             gravity=0;
-            lifetime=kind==0?5:kind==1?8:5;
+            lifetime=ClientFxBudget.lifetime(kind);
             if(kind==0){
                 initial=.065f+random.nextFloat()*.035f;
                 xd=dx*.20;yd=dy*.20+.015;zd=dz*.20;
@@ -63,11 +63,9 @@ public final class ClientVoidParticles {
             double pz=Mth.lerp((double)partial,zo,z)-cam.z;
             double dist=px*px+py*py+pz*pz;
             // Keep nearby first-person view clear and skip distant tiny effects.
-            if(kind!=1 && (dist<1.6 || dist>28*28)) return;
+            if(!ClientFxBudget.draw(kind,dist,kind==1?initial:0)) return;
             if(kind!=1){super.render(consumer,camera,partial);return;}
             float r=getQuadSize(partial);
-            double maxDistance=32+r;
-            if(dist>maxDistance*maxDistance)return;
             // One camera-facing winding: no duplicate translucent quad or double blending.
             float a=(float)px,b=(float)py,c=(float)pz;
             if(py<=0){

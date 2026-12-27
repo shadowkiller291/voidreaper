@@ -17,21 +17,45 @@ public final class VoidVisuals {
     private static final WeakHashMap<ServerPlayer, Long> IMPACT = new WeakHashMap<>();
     private VoidVisuals() {}
 
+    // Server-side cap per dimension/tick, shared by every VoidReaper emitter.
+    // Large ability markers have a separate allowance; cosmetic sparks cannot consume it.
+    private static final WeakHashMap<ServerLevel, PacketBudget> PACKETS = new WeakHashMap<>();
+    private static final class PacketBudget {
+        long tick=Long.MIN_VALUE;
+        int sparks, large;
+    }
+    static void emit(ServerLevel level, SimpleParticleType type, double x,double y,double z,
+                     int count,double dx,double dy,double dz,double speed) {
+        PacketBudget budget=PACKETS.computeIfAbsent(level, key -> new PacketBudget());
+        long now=level.getGameTime();
+        if(budget.tick!=now){budget.tick=now;budget.sparks=budget.large=0;}
+        if(type==spark()){
+            int permitted=Math.min(Math.max(1,count),64-budget.sparks);
+            if(permitted<=0)return;
+            budget.sparks+=permitted;
+            count=permitted;
+        }else{
+            if(budget.large>=24)return;
+            budget.large++;
+        }
+        level.sendParticles(type,x,y,z,count,dx,dy,dz,speed);
+    }
+
     static void point(ServerLevel lv, double x, double y, double z, int i) {
-        lv.sendParticles(spark(),x,y,z,1,0,0,0,0);
+        emit(lv,spark(),x,y,z,1,0,0,0,0);
     }
     static void ring(ServerLevel lv, Vec3 c, double r, double y, double angle, int count) {
-        lv.sendParticles(VoidParticles.RING.get(),c.x,c.y+y,c.z,0,Math.min(14,r),0,0,1);
+        emit(lv,VoidParticles.RING.get(),c.x,c.y+y,c.z,0,Math.min(14,r),0,0,1);
     }
     static void rift(ServerPlayer p, Vec3 dir, int tick) {
         if (tick%2!=0) return;
         ServerLevel lv=p.serverLevel();
         Vec3 q=p.position().add(0,1.12,0).add(dir.scale(1.7));
-        lv.sendParticles(VoidParticles.RIFT.get(),q.x,q.y,q.z,0,.92,0,0,1);
+        emit(lv,VoidParticles.RIFT.get(),q.x,q.y,q.z,0,.92,0,0,1);
     }
     static void vortex(ServerLevel lv, Vec3 c, int tick, double r) {
         // One packet with three compact sprites, instead of five separate particle packets.
-        lv.sendParticles(spark(),c.x,c.y,c.z,3,Math.min(.6,r*.22),.12,Math.min(.6,r*.22),.015);
+        emit(lv,spark(),c.x,c.y,c.z,3,Math.min(.6,r*.22),.12,Math.min(.6,r*.22),.015);
     }
     @SubscribeEvent public static void onDamage(LivingDamageEvent e) {
         if (!(e.getSource().getDirectEntity() instanceof ServerPlayer p)
@@ -40,7 +64,7 @@ public final class VoidVisuals {
         if (IMPACT.getOrDefault(p,-100L)+3>now) return;
         IMPACT.put(p,now);
         var target=e.getEntity(); Vec3 c=target.position().add(0,target.getBbHeight()*.6,0);
-        p.serverLevel().sendParticles(spark(),c.x,c.y,c.z,3,.18,.16,.18,.04);
+        emit(p.serverLevel(),spark(),c.x,c.y,c.z,3,.18,.16,.18,.04);
     }
     @SubscribeEvent public static void onTick(TickEvent.PlayerTickEvent e) {
         if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)
@@ -64,6 +88,6 @@ public final class VoidVisuals {
             }
         }
         if(p.isSprinting() && p.tickCount%8==0)
-            lv.sendParticles(spark(),p.getX(),p.getY()+.15,p.getZ(),1,.2,.05,.2,.01);
+            emit(lv,spark(),p.getX(),p.getY()+.15,p.getZ(),1,.2,.05,.2,.01);
     }
 }

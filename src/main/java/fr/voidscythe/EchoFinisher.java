@@ -174,7 +174,7 @@ final class EchoFinisher {
             Object slotNow = getSlot.invoke(patchObject, innate);
             if (slotNow == null || getSkill.invoke(slotNow) != expected || (boolean) disabled.invoke(slotNow))
                 return "emplacement inactif";
-            LOG.info("VoidReaper 1.2.2: {} equipped and synchronized via {}", ID, cap.getClass().getName());
+            LOG.info("VoidReaper 1.2.3: {} equipped and synchronized via {}", ID, cap.getClass().getName());
             return null;
         }
 
@@ -198,7 +198,7 @@ final class EchoFinisher {
                 if (error != null) {
                     state.retry = 19;
                     if (!state.reportError) {
-                        LOG.warn("VoidReaper 1.2.2: " + error);
+                        LOG.warn("VoidReaper 1.2.3: " + error);
                         p.displayClientMessage(Component.literal("Écho du Vide • " + error), true);
                         state.reportError = true;
                     }

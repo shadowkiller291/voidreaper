@@ -100,9 +100,9 @@ public final class VoidCombat {
                 for (double r : new double[]{1.6, 2.2, 2.8}) {
                     double x = p.getX() - Math.sin(a) * r;
                     double z = p.getZ() + Math.cos(a) * r;
-                    lv.sendParticles(VoidVisuals.spark(), x, y, z, 1, 0, 0, 0, 0);
+                    VoidVisuals.emit(lv,VoidVisuals.spark(), x, y, z, 1, 0, 0, 0, 0);
                 }
-                lv.sendParticles(VoidParticles.RIFT.get(),
+                VoidVisuals.emit(lv,VoidParticles.RIFT.get(),
                         p.getX() - Math.sin(a) * 2.2, y, p.getZ() + Math.cos(a) * 2.2, 1, 0, 0, 0, 0);
             });
         }
@@ -115,7 +115,7 @@ public final class VoidCombat {
         final float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6f;
         Scheduler.later(3, () -> {
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.8f, 0.7f);
-            lv.sendParticles(VoidVisuals.spark(), c.x, c.y + 0.5, c.z, 1, 0, 0, 0, 0);
+            VoidVisuals.emit(lv,VoidVisuals.spark(), c.x, c.y + 0.5, c.z, 1, 0, 0, 0, 0);
             for (int j = 1; j <= 4; j++) {
                 final int rr = j;
                 Scheduler.later(j, () -> {

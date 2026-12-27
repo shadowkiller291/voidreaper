@@ -116,12 +116,12 @@ final class EchoDuVide {
                     basic(builder, "auto_4", .15f, 1.7f, .50f,.75f,.90f);
                     basic(builder, "agression", .05f, 1.9f, .20f,.35f,.59f, .60f,.65f,.85f);
                     basic(builder, "guillotine", .05f, 1.9f, .50f,.75f,.79f, .80f,1f,1.10f);
-                    basic(builder, "eclipse_1", .12f, 1.85f, .37f,.64f,.77f);
-                    basic(builder, "eclipse_2", .12f, 1.85f, .44f,.72f,.83f);
-                    basic(builder, "eclipse_3", .12f, 1.85f, .61f,.91f,1.02f);
-                    basic(builder, "eclipse_4", .12f, 1.85f, .18f,.40f,.54f, .76f,1.04f,1.15f);
-                    basic(builder, "eclipse_dash", .07f, 1.85f, .40f,.67f,.77f);
-                    basic(builder, "eclipse_air", .07f, 1.85f, .43f,.74f,.85f);
+                    basic(builder, "eclipse_1", .085f, 1.85f, 0.3034f, 0.5248f, 0.6314f);
+                    basic(builder, "eclipse_2", .085f, 1.85f, 0.3608f, 0.5904f, 0.6806f);
+                    basic(builder, "eclipse_3", .085f, 1.85f, 0.5002f, 0.7462f, 0.8364f);
+                    basic(builder, "eclipse_4", .085f, 1.85f, 0.1476f, 0.3280f, 0.4428f, 0.6232f, 0.8528f, 0.9430f);
+                    basic(builder, "eclipse_dash", .06f, 1.85f, 0.3280f, 0.5494f, 0.6314f);
+                    basic(builder, "eclipse_air", .06f, 1.85f, 0.3526f, 0.6068f, 0.6970f);
                     for (String name : new String[]{"ronde", "fente", "singularite", "eclipse_cast"}) technique(builder, name);
                     addMotion(builder, MOTION, false);
                     addMotion(builder, COUNTER, true);
@@ -147,7 +147,7 @@ final class EchoDuVide {
         var rig = Class.forName(EF + "gameasset.Armatures").getField("BIPED").get(null);
         Function<Object, Object> factory = accessor -> {
             try {
-                Object animation = ctor.newInstance(.06f, accessor, rig);
+                Object animation = ctor.newInstance(name.equals("eclipse_cast") ? .045f : .06f, accessor, rig);
                 type.getMethod("setResourceLocation", String.class, String.class).invoke(animation, VoidMod.MOD_ID, path);
                 var property = Class.forName(EF + "api.animation.property.AnimationProperty");
                 var action = Class.forName(property.getName() + "$ActionAnimationProperty");

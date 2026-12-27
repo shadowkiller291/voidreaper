@@ -29,7 +29,7 @@ import java.util.UUID;
 public final class VoidSkills {
     private static final Map<UUID, long[]> COOLDOWNS = new HashMap<>();
     private static final Map<UUID, Long> BUSY = new HashMap<>();
-    private static final int[] ANIMATION_TICKS = {18, 15, 25, 49};
+    private static final int[] ANIMATION_TICKS = {18, 15, 25, 41};
     private static final String[] MOTIONS = {"ronde", "fente", "singularite", "eclipse_cast"};
     private static final int[] NEED_LEVEL = {1, 50, 125, 200};
     private static final int[] COOLDOWN_TICKS = {100, 120, 300, 1200};
@@ -158,7 +158,7 @@ public final class VoidSkills {
                 double r = 3.5 * (1 - k / 20.0) + 0.5;
                 VoidVisuals.vortex(lv, c, k*5, r);
                 VoidVisuals.ring(lv, c, r*.8, -.45, -k*.3, 18);
-                lv.sendParticles(VoidVisuals.spark(), c.x,c.y,c.z,6,.22,.22,.22,.01);
+                VoidVisuals.emit(lv,VoidVisuals.spark(), c.x,c.y,c.z,6,.22,.22,.22,.01);
                 for (LivingEntity e : targets(p, c, 7.0)) {
                     Vec3 pull = c.subtract(e.position().add(0, e.getBbHeight() / 2, 0)).normalize().scale(0.45);
                     e.setDeltaMovement(pull);
@@ -185,23 +185,23 @@ public final class VoidSkills {
         p.displayClientMessage(Component.literal("✦ ÉCLIPSE DU NÉANT ✦").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD), true);
 
         // A handful of timed effects follow the moving blade: two aerial cuts, then impact.
-        for (int tick : new int[]{8, 15, 23, 32, 38}) {
+        for (int tick : new int[]{7, 12, 19, 26, 31}) {
             Scheduler.later(tick, () -> {
                 if (!canContinue(p, lv)) return;
                 Vec3 dir=p.getLookAngle().multiply(1,0,1).normalize();
-                if (tick==15 || tick==32) VoidVisuals.rift(p,dir,tick&~1);
+                if (tick==12 || tick==26) VoidVisuals.rift(p,dir,tick&~1);
                 else VoidVisuals.ring(lv,p.position(),1.7,.16,0,12);
             });
         }
 
         // Phase 2 : explosion de néant
-        Scheduler.later(42, () -> {
+        Scheduler.later(35, () -> {
             if (!canContinue(p, lv)) return;
             final Vec3 c = p.position();
             float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 5.0f;
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2.0f, 0.5f);
             lv.playSound(null, p.blockPosition(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 2.0f, 0.6f);
-            lv.sendParticles(VoidVisuals.spark(),c.x,c.y+.65,c.z,8,.55,.42,.55,.04);
+            VoidVisuals.emit(lv,VoidVisuals.spark(),c.x,c.y+.65,c.z,8,.55,.42,.55,.04);
             VoidVisuals.ring(lv,c,5.5,.15,0,24);
             for (LivingEntity e : targets(p, c, 14.0)) {
                 hurt(p, e, dmg);

@@ -86,7 +86,7 @@ public final class VoidEvents {
         if (p.getRandom().nextFloat() < chance) {
             e.setCanceled(true);
             p.displayClientMessage(Component.literal("✦ Pas de Spectre ✦"), true);
-            p.serverLevel().sendParticles(VoidVisuals.spark(), p.getX(), p.getY() + .65, p.getZ(), 6, .25, .3, .25, .04);
+            VoidVisuals.emit(p.serverLevel(),VoidVisuals.spark(), p.getX(), p.getY() + .65, p.getZ(), 6, .25, .3, .25, .04);
         }
     }
 
