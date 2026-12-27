@@ -87,8 +87,8 @@ final class EchoDuVide {
             var delta = center.subtract(target.position()).multiply(1, 0, 1);
             var impulse = delta.scale(Math.min(.27, .42 / Math.max(.01, delta.length())));
             target.push(impulse.x, time < .5f ? .18 : .04, impulse.z);
-            player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL,
-                    target.getX(), target.getY() + .8, target.getZ(), 10, .32, .35, .32, .04);
+            player.serverLevel().sendParticles(VoidVisuals.spark(),
+                    target.getX(), target.getY() + .8, target.getZ(), 3, .18, .18, .18, .02);
         } catch (ReflectiveOperationException | LinkageError ex) {
             LOG.debug("Echo pull unavailable", ex);
         }
@@ -117,12 +117,12 @@ final class EchoDuVide {
                     basic(builder, "auto_4", .15f, 1.7f, .50f,.75f,.90f);
                     basic(builder, "agression", .05f, 1.9f, .20f,.35f,.59f, .60f,.65f,.85f);
                     basic(builder, "guillotine", .05f, 1.9f, .50f,.75f,.79f, .80f,1f,1.10f);
-                    basic(builder, "eclipse_1", .10f, 1.65f, .22f,.47f,.65f);
-                    basic(builder, "eclipse_2", .10f, 1.65f, .25f,.53f,.70f);
-                    basic(builder, "eclipse_3", .10f, 1.65f, .46f,.78f,.87f);
-                    basic(builder, "eclipse_4", .10f, 1.65f, .22f,.50f,.53f, .55f,.73f,.85f);
-                    basic(builder, "eclipse_dash", .05f, 1.65f, .22f,.54f,.66f);
-                    basic(builder, "eclipse_air", .05f, 1.65f, .32f,.62f,.72f);
+                    basic(builder, "eclipse_1", .12f, 1.85f, .18f,.52f,.68f);
+                    basic(builder, "eclipse_2", .12f, 1.85f, .20f,.57f,.73f);
+                    basic(builder, "eclipse_3", .12f, 1.85f, .24f,.70f,.88f);
+                    basic(builder, "eclipse_4", .12f, 1.85f, .17f,.43f,.55f, .65f,.90f,1.05f);
+                    basic(builder, "eclipse_dash", .07f, 1.85f, .19f,.57f,.70f);
+                    basic(builder, "eclipse_air", .07f, 1.85f, .24f,.63f,.78f);
                     for (String name : new String[]{"ronde", "fente", "singularite", "eclipse_cast"}) technique(builder, name);
                     addMotion(builder, MOTION, false);
                     addMotion(builder, COUNTER, true);

@@ -17,6 +17,7 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
       - run: blender -b --python-exit-code 1 --python tools/reconstruct_model.py
+      - run: blender -b --python-exit-code 1 --python tools/grade_void_materials.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -87,7 +88,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.0"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.1"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')
@@ -113,6 +114,14 @@ jobs:
                   for img in ('void_scythe','void_scythe_eclipse'):
                       assert z.read(a+'textures/item/'+img+'.png').startswith(b'\x89PNG')
                   assert 'fr/voidscythe/EclipseForm.class' in z.namelist()
+                  for particle in ('void_ring','void_spark','void_rift'):
+                      assert json.loads(z.read(a+'particles/'+particle+'.json'))['textures']==['voidscythe:'+particle]
+                      assert z.read(a+'textures/particle/'+particle+'.png').startswith(b'\x89PNG')
+                  assert 'fr/voidscythe/ClientVoidParticles.class' in z.namelist()
+                  assert json.loads(z.read(a+'models/item/void_scythe_eclipse.json'))['base']['materialLibraryOverride']=='void_scythe_eclipse.mtl'
+                  assert b'void_scythe_eclipse_material' in z.read(a+'models/item/obj/void_scythe_eclipse.mtl')
+                  assert z.read(a+'textures/item/void_scythe_eclipse_material.png').startswith(b'\x89PNG')
+                  assert z.read(a+'textures/item/void_scythe_reconstructed.png')!=z.read(a+'textures/item/void_scythe_eclipse_material.png')
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
                   assert 14000 <= sum(l.startswith(b'f ') for l in obj.splitlines()) <= 15000
                   assert b'void_scythe_reconstructed' in z.read(a+'models/item/obj/void_scythe.mtl')
@@ -134,7 +143,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add VoidReaper-reconstruction.glb src/main/resources/assets/voidscythe/models/item/obj/void_scythe.obj src/main/resources/assets/voidscythe/models/item/obj/void_scythe.mtl src/main/resources/assets/voidscythe/textures/item/void_scythe_reconstructed.png
+          git add VoidReaper-reconstruction.glb src/main/resources/assets/voidscythe/models/item/obj/void_scythe.obj src/main/resources/assets/voidscythe/models/item/obj/void_scythe.mtl src/main/resources/assets/voidscythe/textures/item/void_scythe_reconstructed.png src/main/resources/assets/voidscythe/textures/item/void_scythe_eclipse_material.png src/main/resources/assets/voidscythe/models/item/obj/void_scythe_eclipse.mtl
           git diff --cached --quiet || git commit -m "Integrate approved reconstructed VoidReaper assets"
           git push origin HEAD:main
 

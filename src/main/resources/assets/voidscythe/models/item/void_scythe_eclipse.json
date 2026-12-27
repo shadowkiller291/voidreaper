@@ -4,7 +4,7 @@
     "loader": "forge:obj",
     "model": "voidscythe:models/item/obj/void_scythe.obj",
     "flip-v": true,
-    "materialLibraryOverride": "void_scythe.mtl",
+    "materialLibraryOverride": "void_scythe_eclipse.mtl",
     "display": {
       "thirdperson_righthand": {
         "translation": [

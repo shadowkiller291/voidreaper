@@ -100,9 +100,9 @@ public final class VoidCombat {
                 for (double r : new double[]{1.6, 2.2, 2.8}) {
                     double x = p.getX() - Math.sin(a) * r;
                     double z = p.getZ() + Math.cos(a) * r;
-                    lv.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z, 1, 0, 0, 0, 0);
+                    lv.sendParticles(VoidVisuals.spark(), x, y, z, 1, 0, 0, 0, 0);
                 }
-                lv.sendParticles(ParticleTypes.SWEEP_ATTACK,
+                lv.sendParticles(VoidParticles.RIFT.get(),
                         p.getX() - Math.sin(a) * 2.2, y, p.getZ() + Math.cos(a) * 2.2, 1, 0, 0, 0, 0);
             });
         }
@@ -115,17 +115,11 @@ public final class VoidCombat {
         final float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6f;
         Scheduler.later(3, () -> {
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.8f, 0.7f);
-            lv.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.5, c.z, 1, 0, 0, 0, 0);
+            lv.sendParticles(VoidVisuals.spark(), c.x, c.y + 0.5, c.z, 1, 0, 0, 0, 0);
             for (int j = 1; j <= 4; j++) {
                 final int rr = j;
                 Scheduler.later(j, () -> {
-                    for (int n = 0; n < 24; n++) {
-                        double a = n * 2 * Math.PI / 24;
-                        double x = c.x + Math.cos(a) * rr;
-                        double z = c.z + Math.sin(a) * rr;
-                        lv.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, c.y + 0.2, z, 1, 0, 0.1, 0, 0.02);
-                        lv.sendParticles(ParticleTypes.SMOKE, x, c.y + 0.2, z, 1, 0, 0.1, 0, 0.02);
-                    }
+                    VoidVisuals.ring(lv,c,rr,.2,0,24);
                 });
             }
             AABB box = new AABB(c.x - 3.5, c.y - 2, c.z - 3.5, c.x + 3.5, c.y + 3, c.z + 3.5);
