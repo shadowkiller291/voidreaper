@@ -98,3 +98,7 @@ tasks.register('checkAstralPerformance', JavaExec) {
     mainClass = 'fr.voidscythe.performance.PerformanceCheck'
 }
 tasks.named('check') { dependsOn tasks.named('checkAstralPerformance') }
+// The standalone self-test is executed by checkAstralPerformance, not JUnit.
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
+}
