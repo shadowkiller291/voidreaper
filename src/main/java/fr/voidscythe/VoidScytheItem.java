@@ -63,7 +63,7 @@ public class VoidScytheItem extends SwordItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable(this.getDescriptionId(stack)).withStyle(ChatFormatting.BLUE, ChatFormatting.BOLD);
+        return Component.translatable(this.getDescriptionId(stack)).withStyle(style -> style.withColor(0xD6B0FF).withBold(true));
     }
 
     public static int getLevel(ItemStack stack) {
@@ -160,47 +160,63 @@ public class VoidScytheItem extends SwordItem {
         return oldStack.getItem() != newStack.getItem();
     }
 
+    private static net.minecraft.network.chat.MutableComponent cosmicRule() {
+        int[] colors = {0x3D264F, 0x8050BA, 0xBB91EE, 0xEEE0FF, 0xBB91EE, 0x8050BA, 0x3D264F};
+        String[] parts = {"· ⋆ ──", "── ✧ ──", "── ", "◈", " ──", "── ✧ ──", "── ⋆ ·"};
+        var line = Component.empty();
+        for (int i=0;i<parts.length;i++) {
+            final int color=colors[i];
+            line.append(Component.literal(parts[i]).withStyle(style -> style.withColor(color)));
+        }
+        return line;
+    }
+
+    private static Component cosmicText(String text, int color, boolean italic) {
+        return Component.literal(text).withStyle(style -> style.withColor(color).withItalic(italic));
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         int lvl = getLevel(stack);
         int tier = getTier(lvl);
-        tip.add(Component.literal("VoidReaper 1.2.3 • Écho du Vide").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tip.add(Component.translatable("tooltip.voidscythe.subtitle").withStyle(style -> style.withColor(0xB99AE7).withItalic(true)));
+        tip.add(cosmicText("無極深淵  ·  ASTRAL PARADOX", 0xA083D2, false));
+        tip.add(cosmicRule());
         if (EclipseForm.isForm(stack)) tip.add(Component.literal("Éclipse • +25 % dégâts • +15 % vitesse • +20 % vitesse d’attaque").withStyle(ChatFormatting.LIGHT_PURPLE));
-        tip.add(Component.literal("6 cibles • 20 touches par charge • 10 charges • Retournée à 10/10").withStyle(ChatFormatting.AQUA));
-        tip.add(Component.literal("✦ Arme Universelle • Exemplaire Unique ✦").withStyle(ChatFormatting.AQUA));
+        tip.add(cosmicText("Écho du Vide • 6 cibles • 20 touches / charge", 0xC5A3FF, false));
+        tip.add(cosmicText("10 charges max • Retournée à 10/10", 0x9775D6, false));
+        tip.add(cosmicText("✦ Arme universelle • Exemplaire unique ✦", 0xCDB5FF, false));
         tip.add(Component.literal("Niveau " + lvl + " / " + MAX_LEVEL + "  —  Palier " + tier + " / " + MAX_TIER).withStyle(ChatFormatting.GOLD));
         CompoundTag tg = stack.getTag();
         if (lvl < MAX_LEVEL && tg != null) {
             tip.add(Component.literal("Âmes absorbées : " + tg.getLong("VoidXp") + " / " + tg.getLong("VoidNext")).withStyle(ChatFormatting.DARK_AQUA));
         }
         tip.add(Component.empty());
-        tip.add(Component.literal("« Un seul exemplaire... une seule vérité.").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
-        tip.add(Component.literal("  Le néant est son origine... et peut-être sa fin. »").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
-        tip.add(Component.empty());
-        tip.add(Component.literal("Forgée dans le néant, nourrie des ténèbres,").withStyle(ChatFormatting.GRAY));
-        tip.add(Component.literal("elle grandit à chaque âme que son maître fauche.").withStyle(ChatFormatting.GRAY));
-        tip.add(Component.empty());
-        tip.add(Component.literal("⚔ Pouvoirs").withStyle(ChatFormatting.GOLD));
+        tip.add(Component.translatable("tooltip.voidscythe.lore1").withStyle(style -> style.withColor(0xD7BDFF).withItalic(true)));
+        tip.add(Component.translatable("tooltip.voidscythe.lore2").withStyle(style -> style.withColor(0xA891CD).withItalic(true)));
+        tip.add(cosmicRule());
+        tip.add(cosmicText("✦ Pouvoirs", 0xD4B4FF, false));
         tip.add(Component.literal(" ▸ Morsure du Néant : le Wither ronge chaque cible").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal(" ▸ Pas de Spectre : 10 % d'esquive").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal(" ▸ Voile d'Ombre : accroupi, vous disparaissez").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal(" ▸ Garde de l'Abîme : clic droit, -50 % de dégâts").withStyle(ChatFormatting.GRAY));
         tip.add(Component.empty());
-        tip.add(Component.literal("☠ Techniques (Z / X / C / V)").withStyle(ChatFormatting.GOLD));
+        tip.add(cosmicText("✧ Techniques (Z / X / C / V)", 0xD4B4FF, false));
         tip.add(Component.literal(" ▸ Ronde des Âmes  [niv. 1]").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal(" ▸ Fente Abyssale  [niv. 50]").withStyle(lvl >= 50 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         tip.add(Component.literal(" ▸ Singularité  [niv. 125]").withStyle(lvl >= 125 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         tip.add(Component.literal(" ▸ ÉCLIPSE DU NÉANT  [niv. 200] • forme 15 s").withStyle(lvl >= 200 ? ChatFormatting.DARK_RED : ChatFormatting.DARK_GRAY, ChatFormatting.BOLD));
         tip.add(Component.literal(" Combos souris : D,G Ronde • G,G,D Fente • D,D,G Singularité • G,D,G,D Éclipse").withStyle(ChatFormatting.DARK_GRAY));
         tip.add(Component.empty());
-        tip.add(Component.literal("✧ Éveils (tous les 25 niveaux)").withStyle(ChatFormatting.GOLD));
+        tip.add(cosmicText("⋆ Éveils (tous les 25 niveaux)", 0xD4B4FF, false));
         for (int t = 1; t <= MAX_TIER; t++) {
             boolean ok = tier >= t;
             tip.add(Component.literal(" " + (ok ? "✔" : "✘") + " " + (t * TIER_STEP) + " — " + TIER_TEXT[t - 1])
                     .withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
         }
         tip.add(Component.empty());
-        tip.add(Component.literal("Nul ne peut la dérober. Nul ne peut la perdre.").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        tip.add(cosmicRule());
+        tip.add(cosmicText("Nul ne peut la dérober. Nul ne peut la perdre.", 0x9B83B6, true));
     }
 }
 

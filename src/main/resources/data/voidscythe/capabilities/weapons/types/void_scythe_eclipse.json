@@ -31,12 +31,12 @@
   },
   "combos": {
     "two_hand": [
-      "voidscythe:biped/combat/eclipse_1",
-      "voidscythe:biped/combat/eclipse_2",
-      "voidscythe:biped/combat/eclipse_3",
-      "voidscythe:biped/combat/eclipse_4",
-      "voidscythe:biped/combat/eclipse_dash",
-      "voidscythe:biped/combat/eclipse_air"
+      "wom:biped/combat/agony_auto_1",
+      "wom:biped/combat/agony_auto_2",
+      "wom:biped/combat/agony_auto_3",
+      "wom:biped/combat/agony_auto_4",
+      "wom:biped/combat/agony_clawstrike",
+      "wom:biped/combat/agony_airslash"
     ],
     "mount": [
       "epicfight:biped/combat/spear_mount_attack"

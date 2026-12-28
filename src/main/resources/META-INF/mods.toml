@@ -5,11 +5,11 @@ license="All Rights Reserved"
 [[mods]]
 modId="voidscythe"
 version="${mod_version}"
-displayName="Faux Void"
+displayName="${mod_name}"
 description='''
-La Faux "Void" : une arme unique forgée à partir du néant.
+Astral Paradox — Mukyoku Shin’en, The Boundless Abyss.
 Évolue avec le niveau du joueur, paliers tous les 25 niveaux, compétences et ultime au niveau 200.
-Compatible Epic Fight (optionnel).
+Combat Epic Fight et Weapons of Miracles : la forme Éclipse utilise les attaques d’Agony.
 '''
 
 [[dependencies.voidscythe]]
@@ -28,7 +28,7 @@ side="BOTH"
 
 [[dependencies.voidscythe]]
 modId="epicfight"
-mandatory=false
+mandatory=true
 versionRange="[20.15.5,)"
 ordering="AFTER"
 side="BOTH"
@@ -37,5 +37,12 @@ side="BOTH"
 modId="epicfight_edp"
 mandatory=false
 versionRange="[2.5.6,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.voidscythe]]
+modId="wom"
+mandatory=true
+versionRange="[2.0.171,)"
 ordering="AFTER"
 side="BOTH"

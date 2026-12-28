@@ -24,7 +24,7 @@ public final class VoidCommands {
                             st.level = n;
                             st.xp = 0;
                             st.setDirty();
-                            ctx.getSource().sendSuccess(() -> Component.literal("Niveau de la Voidreaper : " + n), true);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Niveau de Mukyoku Shin'en : " + n), true);
                             return Command.SINGLE_SUCCESS;
                         })));
     }

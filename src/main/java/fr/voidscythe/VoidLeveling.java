@@ -63,7 +63,7 @@ public final class VoidLeveling {
                 : st.xp + " / " + xpToNext(st.level);
         p.displayClientMessage(Component.literal("+" + gain + " âme  •  " + bar).withStyle(ChatFormatting.BLUE), true);
         if (up) {
-            p.sendSystemMessage(Component.literal("✦ La Voidreaper atteint le NIVEAU " + st.level + " ✦")
+            p.sendSystemMessage(Component.literal("✦ Mukyoku Shin'en atteint le NIVEAU " + st.level + " ✦")
                     .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
             p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 0.6f);
         }

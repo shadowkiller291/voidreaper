@@ -151,7 +151,7 @@ public final class VoidEvents {
                         }
                         return Command.SINGLE_SUCCESS;
                     }
-                    ctx.getSource().sendFailure(Component.literal("Il n'existe qu'une seule Voidreaper. Le néant ne se partage pas."));
+                    ctx.getSource().sendFailure(Component.literal("Il n'existe qu'une seule Mukyoku Shin'en. Le néant ne se partage pas."));
                     return 0;
                 }));
     }

@@ -1,7 +1,12 @@
-name: Build Voidreaper
+name: Build Astral Paradox
 on:
   push:
   workflow_dispatch:
+    inputs:
+      rebuild_model:
+        description: Rebuild the approved mesh and materials (only for model work)
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -15,9 +20,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
-      - run: blender -b --python-exit-code 1 --python tools/reconstruct_model.py
-      - run: blender -b --python-exit-code 1 --python tools/grade_void_materials.py
+      - if: github.event_name == 'workflow_dispatch' && inputs.rebuild_model
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
+      - if: github.event_name == 'workflow_dispatch' && inputs.rebuild_model
+        run: blender -b --python-exit-code 1 --python tools/reconstruct_model.py
+      - if: github.event_name == 'workflow_dispatch' && inputs.rebuild_model
+        run: blender -b --python-exit-code 1 --python tools/grade_void_materials.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -125,7 +133,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.3"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.4"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')
@@ -138,9 +146,18 @@ jobs:
                   form=json.loads(z.read(data+'capabilities/weapons/types/void_scythe_eclipse.json'))
                   assert form['innate_skills']==weapon['innate_skills']
                   assert len(form['combos']['two_hand'])==6 and set(form['combos']['two_hand']).isdisjoint(weapon['combos']['two_hand'])
-                  for key in form['combos']['two_hand']:
-                      clip=json.loads(z.read(a+'animmodels/animations/'+key.split(':')[1]+'.json'))['animation']
-                      assert {t['name'] for t in clip}==set(pose)
+                  # WoM owns these animations. Use registered external resources, never package its assets.
+                  assert form['combos']['two_hand']==['wom:biped/combat/agony_'+n for n in ('auto_1','auto_2','auto_3','auto_4','clawstrike','airslash')]
+                  assert not any(n.startswith('assets/wom/') or n.startswith('reascer/wom/') for n in z.namelist())
+                  assert b'displayName="Astral Paradox"' in z.read('META-INF/mods.toml')
+                  assert b'modId="wom"\nmandatory=true' in z.read('META-INF/mods.toml')
+                  for lang in ('fr_fr','en_us'):
+                      texts=json.loads(z.read(a+'lang/'+lang+'.json'))
+                      assert texts['item.voidscythe.void_scythe']=="Mukyoku Shin'en"
+                      assert texts['item.voidscythe.void_scythe_eclipse'].startswith("Mukyoku Shin'en")
+                      assert texts['key.categories.voidscythe']=='Astral Paradox'
+                      assert texts['tooltip.voidscythe.subtitle']=='The Boundless Abyss'
+                  assert 'fr/voidscythe/ClientTooltipTheme.class' in z.namelist()
                   for name in ('ronde','fente','singularite','eclipse_cast'):
                       clip=json.loads(z.read(root+'skill/'+name+'.json'))['animation']
                       assert {t['name'] for t in clip}==set(pose)
@@ -176,17 +193,17 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: voidreaper-mod
+          name: astral-paradox-mod
           path: |
             build/libs/*.jar
             !build/libs/*-unobfuscated.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: voidreaper-approved-model
+          name: astral-paradox-approved-model
           path: VoidReaper-reconstruction.glb
       - name: Commit verified assets
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.rebuild_model
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

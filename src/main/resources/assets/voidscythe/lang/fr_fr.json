@@ -1,6 +1,6 @@
 {
-  "item.voidscythe.void_scythe": "Voidreaper, Faucheuse du Néant",
-  "key.categories.voidscythe": "Voidreaper",
+  "item.voidscythe.void_scythe": "Mukyoku Shin'en",
+  "key.categories.voidscythe": "Astral Paradox",
   "key.voidscythe.skill0": "Ronde des Âmes",
   "key.voidscythe.skill1": "Fente Abyssale",
   "key.voidscythe.skill2": "Singularité",
@@ -11,5 +11,8 @@
   "skill.voidscythe.void_eclipse": "Éclipse du Néant",
   "skill.voidscythe.echo_du_vide": "Écho du Vide",
   "skill.voidscythe.echo_du_vide.tooltip": "Une charge toutes les 20 touches au clic gauche, jusqu’à 10. Chaque frappe touche jusqu’à six cibles. À 10/10, une retournée termine le combo. Coût total : une charge.",
-  "item.voidscythe.void_scythe_eclipse": "Voidreaper, Forme Éclipse"
+  "item.voidscythe.void_scythe_eclipse": "Mukyoku Shin'en · Éclipse",
+  "tooltip.voidscythe.subtitle": "The Boundless Abyss",
+  "tooltip.voidscythe.lore1": "Beyond space. Beyond time.",
+  "tooltip.voidscythe.lore2": "Only those who fear not the Void may wield it."
 }

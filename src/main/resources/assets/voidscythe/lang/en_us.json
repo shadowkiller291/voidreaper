@@ -1,6 +1,6 @@
 {
-  "item.voidscythe.void_scythe": "Voidreaper, Scythe of the Void",
-  "key.categories.voidscythe": "Voidreaper",
+  "item.voidscythe.void_scythe": "Mukyoku Shin'en",
+  "key.categories.voidscythe": "Astral Paradox",
   "key.voidscythe.skill0": "Round of Souls",
   "key.voidscythe.skill1": "Abyssal Lunge",
   "key.voidscythe.skill2": "Singularity",
@@ -11,5 +11,8 @@
   "skill.voidscythe.void_eclipse": "Eclipse of the Void",
   "skill.voidscythe.echo_du_vide": "Écho du Vide",
   "skill.voidscythe.echo_du_vide.tooltip": "Every 20 basic hits grant one charge, up to 10. Each strike can hit six targets. At 10/10, a flip finishes the combo. The whole attack costs one charge.",
-  "item.voidscythe.void_scythe_eclipse": "Voidreaper, Eclipse Form"
+  "item.voidscythe.void_scythe_eclipse": "Mukyoku Shin'en · Eclipse",
+  "tooltip.voidscythe.subtitle": "The Boundless Abyss",
+  "tooltip.voidscythe.lore1": "Beyond space. Beyond time.",
+  "tooltip.voidscythe.lore2": "Only those who fear not the Void may wield it."
 }
