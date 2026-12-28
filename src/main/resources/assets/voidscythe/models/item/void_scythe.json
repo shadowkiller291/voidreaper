@@ -40,7 +40,8 @@
           0.45
         ]
       }
-    }
+    },
+    "render_type": "minecraft:solid"
   },
   "perspectives": {
     "ground": {

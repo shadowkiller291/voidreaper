@@ -2,13 +2,8 @@ name: Build Astral Paradox
 on:
   push:
   workflow_dispatch:
-    inputs:
-      rebuild_model:
-        description: Rebuild the approved mesh and materials (only for model work)
-        type: boolean
-        default: false
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: voidreaper-build-main
   cancel-in-progress: true
@@ -20,12 +15,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - if: github.event_name == 'workflow_dispatch' && inputs.rebuild_model
-        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
-      - if: github.event_name == 'workflow_dispatch' && inputs.rebuild_model
-        run: blender -b --python-exit-code 1 --python tools/reconstruct_model.py
-      - if: github.event_name == 'workflow_dispatch' && inputs.rebuild_model
-        run: blender -b --python-exit-code 1 --python tools/grade_void_materials.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -156,7 +145,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.6"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.7"' in z.read('META-INF/mods.toml')
                   assert 'fr/voidscythe/performance/PerformanceManager.class' in z.namelist()
                   assert 'fr/voidscythe/performance/ClientPerformance.class' in z.namelist()
                   assert b'api.modrinth.com' in z.read('fr/voidscythe/performance/PerformanceManager.class')
@@ -223,7 +212,31 @@ jobs:
                   assert z.read(a+'textures/item/void_scythe_eclipse_material.png').startswith(b'\x89PNG')
                   assert z.read(a+'textures/item/void_scythe_reconstructed.png')!=z.read(a+'textures/item/void_scythe_eclipse_material.png')
                   obj=z.read(a+'models/item/obj/void_scythe.obj')
-                  assert 14000 <= sum(l.startswith(b'f ') for l in obj.splitlines()) <= 15000
+                  faces=[l.split()[1:] for l in obj.splitlines() if l.startswith(b'f ')]
+                  assert 3800 <= len(faces) <= 4300
+                  assert len([l for l in obj.splitlines() if l.startswith(b'usemtl ')])==1
+                  counts=[sum(l.startswith(prefix) for l in obj.splitlines()) for prefix in (b'v ',b'vt ',b'vn ')]
+                  assert all(len(f)==3 for f in faces)
+                  for f in faces:
+                      for point in f:
+                          ids=list(map(int,point.split(b'/')))
+                          assert len(ids)==3 and all(0<i<=c for i,c in zip(ids,counts))
+                  vs=[list(map(float,l.split()[1:])) for l in obj.splitlines() if l.startswith(b'v ')]
+                  old_min=(-.1090515,-.947852,-1.8066979)
+                  old_max=(.1091812,.9589504,2.255038)
+                  for i in range(3):
+                      assert abs(min(v[i] for v in vs)-old_min[i])<.025
+                      assert abs(max(v[i] for v in vs)-old_max[i])<.025
+                  import struct
+                  for form in ('void_scythe','void_scythe_eclipse'):
+                      model=json.loads(z.read(a+'models/item/'+form+'.json'))
+                      assert model['base']['render_type']=='minecraft:solid'
+                      assert model['perspectives']['gui']['parent']=='item/generated'
+                  for tex in ('void_scythe_reconstructed','void_scythe_eclipse_material'):
+                      png=z.read(a+'textures/item/'+tex+'.png')
+                      assert png.startswith(b'\x89PNG')
+                      assert struct.unpack('>II',png[16:24])==(864,1536)
+                      assert len(png)<1000000
                   assert b'void_scythe_reconstructed' in z.read(a+'models/item/obj/void_scythe.mtl')
                   assert z.read(a+'textures/item/void_scythe_reconstructed.png').startswith(b'\x89PNG')
           PY
@@ -238,12 +251,3 @@ jobs:
         with:
           name: astral-paradox-approved-model
           path: VoidReaper-reconstruction.glb
-      - name: Commit verified assets
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.rebuild_model
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add VoidReaper-reconstruction.glb src/main/resources/assets/voidscythe/models/item/obj/void_scythe.obj src/main/resources/assets/voidscythe/models/item/obj/void_scythe.mtl src/main/resources/assets/voidscythe/textures/item/void_scythe_reconstructed.png src/main/resources/assets/voidscythe/textures/item/void_scythe_eclipse_material.png src/main/resources/assets/voidscythe/models/item/obj/void_scythe_eclipse.mtl
-          git diff --cached --quiet || git commit -m "Integrate approved reconstructed VoidReaper assets"
-          git push origin HEAD:main
-
