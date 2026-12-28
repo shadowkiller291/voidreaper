@@ -1,0 +1,21 @@
+Astral Performance Manager — 1.2.6
+Minecraft Forge 1.20.1 / client (y compris les parties solo)
+Au premier lancement, choisir Auto, Manuel ou Désactivé. L'écran peut ensuite
+être ouvert avec le bouton Astral | Performances du menu principal.
+Auto installe les versions release compatibles des mods manquants et leurs
+dépendances requises publiées sur Modrinth. Manuel effectue la même opération
+uniquement à la demande. Désactivé n'effectue aucune requête réseau.
+Les mods déjà présents ne sont jamais mis à jour ni écrasés par ce gestionnaire.
+Redémarrer Minecraft pour charger les JAR ajoutés. Supprimer un mod installé
+manuellement si nécessaire, après avoir quitté Minecraft; couper Auto d'abord.
+Le rapport se trouve dans config/astral-performance/rapport.txt.
+Les téléchargements sont limités à Modrinth / son CDN HTTPS, taille et SHA-512
+vérifiées; vérification des modId et des dépendances Forge obligatoires.
+Un conflit non déclaré par les auteurs reste possible: tester sur une copie.
+Radium n'est pas installé si Canary ou Lithium est présent.
+Embeddium et ImmediatelyFast ne sont pas modifiés.
+AllTheLeaks (CurseForge): https://www.curseforge.com/minecraft/mc-mods/alltheleaks
+Noisium (port Forge non officiel): https://modrinth.com/mod/noisium-unofficial-forge-port
+Acedium: expérimental, installation manuelle uniquement, vérifier matériel et rendu.
+Les mods incompatibles, indisponibles ou uniquement serveur sont ignorés.
+Aucun JAR tiers distribué par Astral Paradox. Aucun serveur distant modifié.

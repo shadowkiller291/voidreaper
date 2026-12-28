@@ -156,7 +156,10 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.5"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.6"' in z.read('META-INF/mods.toml')
+                  assert 'fr/voidscythe/performance/PerformanceManager.class' in z.namelist()
+                  assert 'fr/voidscythe/performance/ClientPerformance.class' in z.namelist()
+                  assert b'api.modrinth.com' in z.read('fr/voidscythe/performance/PerformanceManager.class')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')

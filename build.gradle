@@ -89,3 +89,12 @@ tasks.register('validateVoidResources') {
     }
 }
 tasks.named('check') { dependsOn tasks.named('validateVoidResources') }
+
+// Offline self-test for the performance installer; no network or actual mod downloads.
+tasks.register('checkAstralPerformance', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'fr.voidscythe.performance.PerformanceCheck'
+}
+tasks.named('check') { dependsOn tasks.named('checkAstralPerformance') }
