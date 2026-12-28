@@ -1,0 +1,15 @@
+{
+  "type": "voidscythe:gungnir",
+  "attributes": {
+    "common": {
+      "armor_negation": 10.0,
+      "impact": 2.0,
+      "max_strikes": 3
+    },
+    "two_hand": {
+      "armor_negation": 10.0,
+      "impact": 2.0,
+      "max_strikes": 3
+    }
+  }
+}

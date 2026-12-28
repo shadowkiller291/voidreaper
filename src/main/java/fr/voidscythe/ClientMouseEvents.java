@@ -15,7 +15,7 @@ public final class ClientMouseEvents {
     public static void onMouse(InputEvent.MouseButton.Pre e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.screen != null || e.getAction() != GLFW.GLFW_PRESS) return;
-        if (!(mc.player.getMainHandItem().getItem() instanceof VoidScytheItem)) return;
+        if (!(mc.player.getMainHandItem().getItem() instanceof VoidScytheItem) && !(mc.player.getMainHandItem().getItem() instanceof GungnirItem)) return;
         int b = e.getButton();
         if (b == GLFW.GLFW_MOUSE_BUTTON_LEFT) ModNetwork.CHANNEL.sendToServer(new ClickPacket(0));
         else if (b == GLFW.GLFW_MOUSE_BUTTON_RIGHT) ModNetwork.CHANNEL.sendToServer(new ClickPacket(1));

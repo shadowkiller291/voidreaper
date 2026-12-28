@@ -3,6 +3,7 @@ package fr.voidscythe;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
@@ -19,6 +20,7 @@ public final class ClientModEvents {
     }
 
     private ClientModEvents() {}
+    @SubscribeEvent public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers e){e.registerEntityRenderer(VoidMod.GUNGNIR_PROJECTILE.get(),GungnirRenderer::new);}
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent e) {

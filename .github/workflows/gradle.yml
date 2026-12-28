@@ -67,6 +67,29 @@ jobs:
           JAVA
           javac -d /tmp/voidfx src/main/java/fr/voidscythe/VoidFxBudget.java /tmp/voidfx/CheckBudget.java
           java -ea -cp /tmp/voidfx fr.voidscythe.CheckBudget
+      - name: Test Gungnir combo and cooldown rules
+        run: |
+          mkdir -p /tmp/gungnir
+          cat >/tmp/gungnir/GungnirCheck.java <<'JAVA'
+          package fr.voidscythe;
+          public class GungnirCheck {
+            public static void main(String[] args) {
+              assert GungnirRules.COMBOS.length==8;
+              for(int i=0;i<8;i++){
+                assert GungnirRules.skill(GungnirRules.COMBOS[i])==i;
+                assert GungnirRules.COOLDOWN[i]>0;
+              }
+              assert GungnirRules.skill("GGGG")==-1;
+              assert GungnirRules.multiplier(0)==1f;
+              assert GungnirRules.multiplier(5)==1.25f;
+              assert GungnirRules.multiplier(99)==1.25f;
+              assert GungnirRules.RANGE==250;
+              System.out.println("Gungnir eight unique combos, 25% cap, 250 block range: OK");
+            }
+          }
+          JAVA
+          javac -d /tmp/gungnir src/main/java/fr/voidscythe/GungnirRules.java /tmp/gungnir/GungnirCheck.java
+          java -ea -cp /tmp/gungnir fr.voidscythe.GungnirCheck
       - run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
@@ -133,7 +156,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.4"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.5"' in z.read('META-INF/mods.toml')
                   reversal=json.loads(z.read(root+'skill/echo_reversal.json'))['animation']
                   assert len(reversal)==len(pose)
                   tool=next(t for t in reversal if t['name']=='Tool_R')
@@ -158,6 +181,16 @@ jobs:
                       assert texts['key.categories.voidscythe']=='Astral Paradox'
                       assert texts['tooltip.voidscythe.subtitle']=='The Boundless Abyss'
                   assert 'fr/voidscythe/ClientTooltipTheme.class' in z.namelist()
+                  for cls in ('GungnirItem','GungnirRules','GungnirSkills','GungnirFx','GungnirProjectile','GungnirRenderer'):
+                      assert 'fr/voidscythe/'+cls+'.class' in z.namelist()
+                  spear=json.loads(z.read(data+'capabilities/weapons/types/gungnir.json'))
+                  assert spear['category']=='spear' and len(spear['combos']['two_hand'])==4
+                  assert json.loads(z.read(data+'capabilities/weapons/gungnir.json'))['type']=='voidscythe:gungnir'
+                  mesh=z.read(a+'models/item/obj/gungnir.obj')
+                  assert 200<=sum(l.startswith(b'f ') for l in mesh.splitlines())<=1500
+                  assert json.loads(z.read(a+'models/item/gungnir.json'))['model']=='voidscythe:models/item/obj/gungnir.obj'
+                  assert b'GungnirProjectile' in z.read('fr/voidscythe/VoidMod.class')
+
                   for name in ('ronde','fente','singularite','eclipse_cast'):
                       clip=json.loads(z.read(root+'skill/'+name+'.json'))['animation']
                       assert {t['name'] for t in clip}==set(pose)

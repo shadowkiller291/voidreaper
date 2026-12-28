@@ -1,6 +1,8 @@
 package fr.voidscythe;
 
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -22,9 +24,17 @@ public class VoidMod {
     public static final RegistryObject<Item> ECLIPSE_SCYTHE = ITEMS.register("void_scythe_eclipse",
             () -> new VoidScytheItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<Item> GUNGNIR=ITEMS.register("gungnir",
+            () -> new GungnirItem(new Item.Properties().durability(800).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredRegister<EntityType<?>> ENTITIES=DeferredRegister.create(ForgeRegistries.ENTITY_TYPES,MOD_ID);
+    public static final RegistryObject<EntityType<GungnirProjectile>> GUNGNIR_PROJECTILE=ENTITIES.register("gungnir_projectile",
+            () -> EntityType.Builder.<GungnirProjectile>of(GungnirProjectile::new,MobCategory.MISC)
+                    .sized(.25f,.25f).clientTrackingRange(10).updateInterval(1).build(MOD_ID+":gungnir_projectile"));
+
     public VoidMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
+        ENTITIES.register(bus);
         VoidParticles.TYPES.register(bus);
         EchoDuVide.install(bus);
         ModNetwork.register();

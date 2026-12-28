@@ -15,6 +15,18 @@ public final class VoidCommands {
     /** /voidlevel <1-200> : fixe le niveau de la faux (test, op niveau 2). */
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
+        e.getDispatcher().register(Commands.literal("gungnir")
+                .requires(src -> src.hasPermission(2))
+                .executes(ctx -> {
+                    var p=ctx.getSource().getPlayerOrException();
+                    var stack=new net.minecraft.world.item.ItemStack(VoidMod.GUNGNIR.get());
+                    if(!p.getInventory().add(stack)){
+                        ctx.getSource().sendFailure(Component.literal("Inventaire plein."));
+                        return 0;
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.literal("Gungnir • exemplaire attribué."),true);
+                    return Command.SINGLE_SUCCESS;
+                }));
         e.getDispatcher().register(Commands.literal("voidlevel")
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.argument("niveau", IntegerArgumentType.integer(1, VoidScytheItem.MAX_LEVEL))

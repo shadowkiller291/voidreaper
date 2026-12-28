@@ -19,7 +19,10 @@ public class ClickPacket {
     public static void handle(ClickPacket m, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer p = ctx.get().getSender();
-            if (p != null) VoidCombos.onClick(p, m.button);
+            if (p != null && (m.button==0 || m.button==1)) {
+                if (GungnirSkills.held(p)) GungnirSkills.click(p,m.button);
+                else VoidCombos.onClick(p,m.button);
+            }
         });
         ctx.get().setPacketHandled(true);
     }

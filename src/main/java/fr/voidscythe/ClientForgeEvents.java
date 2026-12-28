@@ -15,7 +15,9 @@ public final class ClientForgeEvents {
         if (e.phase != TickEvent.Phase.END || Minecraft.getInstance().player == null) return;
         for (int i = 0; i < ClientModEvents.KEYS.length; i++) {
             while (ClientModEvents.KEYS[i].consumeClick()) {
-                ModNetwork.CHANNEL.sendToServer(new SkillPacket(i));
+                boolean spear=Minecraft.getInstance().player.getMainHandItem().getItem() instanceof GungnirItem;
+                int skill=i+(spear && Minecraft.getInstance().player.isShiftKeyDown()?4:0);
+                ModNetwork.CHANNEL.sendToServer(new SkillPacket(skill));
             }
         }
     }

@@ -1,0 +1,241 @@
+package fr.voidscythe;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import java.util.*;
+
+@Mod.EventBusSubscriber(modid=VoidMod.MOD_ID)
+public final class GungnirSkills {
+    private static final UUID WRATH_REACH=UUID.fromString("6fa6cde9-b2e1-4f2e-982c-f746f22f2604");
+    private static final WeakHashMap<ServerPlayer,State> STATES=new WeakHashMap<>();
+    private static final class State{
+        final long[] cooldown=new long[8];
+        final StringBuilder input=new StringBuilder(4);
+        long lastClick=Long.MIN_VALUE/2, lastHit=Long.MIN_VALUE/2, wrathUntil, busyUntil;
+        int clicksThisTick,combo,discharge;
+        boolean ability;
+        UUID flight;
+    }
+    private GungnirSkills(){}
+    static boolean held(ServerPlayer p){return p.isAlive() && !p.isSpectator() && p.getMainHandItem().getItem() instanceof GungnirItem;}
+    private static long now(ServerPlayer p){return p.serverLevel().getServer().overworld().getGameTime();}
+    private static State state(ServerPlayer p){return STATES.computeIfAbsent(p,k->new State());}
+    private static void message(ServerPlayer p,String msg){p.displayClientMessage(Component.literal(msg).withStyle(ChatFormatting.GOLD),true);}
+    private static void wear(ServerPlayer p){if(held(p))p.getMainHandItem().hurtAndBreak(1,p,e->e.broadcastBreakEvent(InteractionHand.MAIN_HAND));}
+    static void click(ServerPlayer p,int button){
+        if(!held(p) || (button!=0 && button!=1))return;
+        State s=state(p);long t=now(p);
+        if(t!=s.lastClick)s.clicksThisTick=0;
+        if(++s.clicksThisTick>2)return;
+        if(t-s.lastClick>=GungnirRules.WINDOW || s.input.length()>=4)s.input.setLength(0);
+        s.input.append(button==0?'G':'D');s.lastClick=t;
+    }
+    private static void clearWrath(ServerPlayer p,State s){
+        s.wrathUntil=0;
+        var reach=p.getAttribute(ForgeMod.ENTITY_REACH.get());
+        if(reach!=null)reach.removeModifier(WRATH_REACH);
+    }
+    @SubscribeEvent public static void onTick(TickEvent.PlayerTickEvent e){
+        if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer p))return;
+        State s=STATES.get(p);
+        if(s==null)return;
+        long t=now(p);
+        if(!held(p)){
+            s.input.setLength(0);s.combo=s.discharge=0;s.flight=null;
+            if(s.wrathUntil!=0)clearWrath(p,s);
+            return;
+        }
+        if(t-s.lastHit>GungnirRules.RESET)s.combo=s.discharge=0;
+        if(s.wrathUntil!=0 && t>=s.wrathUntil)clearWrath(p,s);
+        if(s.input.length()>0 && t-s.lastClick>=GungnirRules.WINDOW){
+            int k=GungnirRules.skill(s.input.toString());s.input.setLength(0);
+            if(k>=0)cast(p,k);
+        }
+    }
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
+        if(e.getEntity() instanceof ServerPlayer p){State s=STATES.remove(p);if(s!=null)clearWrath(p,s);}
+    }
+    @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){
+        if(e.getEntity() instanceof ServerPlayer p){State s=STATES.get(p);if(s!=null){s.flight=null;s.input.setLength(0);s.combo=s.discharge=0;clearWrath(p,s);}}
+    }
+    static void cast(ServerPlayer p,int skill){
+        if(!held(p) || skill<0 || skill>=8)return;
+        State s=state(p);long t=now(p);
+        if(t<s.busyUntil)return;
+        if(t<s.cooldown[skill]){message(p,GungnirRules.NAMES[skill]+" • "+((s.cooldown[skill]-t+19)/20)+" s");return;}
+        if(skill==0 && s.flight!=null)return;
+        p.stopUsingItem();
+        // Direct keys and mouse sequences share cooldowns, range checks and server authority.
+        s.busyUntil=t+5;s.cooldown[skill]=t+GungnirRules.COOLDOWN[skill];s.input.setLength(0);
+        message(p,"✦ "+GungnirRules.NAMES[skill]+" ✦");
+        if(skill==0){
+            GungnirProjectile spear=new GungnirProjectile(p.serverLevel(),p);
+            spear.shootFromRotation(p,p.getXRot(),p.getYRot(),0f,3.2f,0f);
+            s.flight=spear.getUUID();
+            if(!p.serverLevel().addFreshEntity(spear)){s.flight=null;s.cooldown[skill]=t;return;}
+            p.swing(InteractionHand.MAIN_HAND,true);
+            p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_THROW,SoundSource.PLAYERS,1f,1.2f);
+            return;
+        }
+        if(skill==6){
+            s.wrathUntil=t+180;
+            var reach=p.getAttribute(ForgeMod.ENTITY_REACH.get());
+            if(reach!=null){reach.removeModifier(WRATH_REACH);reach.addTransientModifier(new AttributeModifier(WRATH_REACH,"Courroux d’Asgard",2,AttributeModifier.Operation.ADDITION));}
+            GungnirFx.shock(p.serverLevel(),p.position().add(0,1,0),12);
+        }else if(skill==7){
+            p.heal(6f);p.getFoodData().eat(2,.5f);
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,160,0,true,false));
+            GungnirFx.sparks(p.serverLevel(),p.position().add(0,1,0),12,.6);
+        }else if(skill==4){
+            for(LivingEntity x:targets(p,p.position(),18,24))
+                x.addEffect(new MobEffectInstance(MobEffects.GLOWING,100,0,false,false));
+            GungnirFx.sparks(p.serverLevel(),p.position().add(0,1,0),8,.8);
+        }else if(skill==2){
+            Vec3 d=p.getLookAngle().multiply(1,0,1).normalize();
+            p.setDeltaMovement(d.x*1.1,.60,d.z*1.1);p.hurtMarked=true;
+            GungnirFx.sparks(p.serverLevel(),p.position(),8,.35);
+            p.swing(InteractionHand.MAIN_HAND,true);
+        }else if(skill==1){
+            Vec3 d=p.getLookAngle();Vec3 c=p.getEyePosition().add(d.scale(3.5));
+            for(LivingEntity x:targets(p,c,3,3)){
+                Vec3 toward=x.getEyePosition().subtract(p.getEyePosition()).normalize();
+                if(d.dot(toward)>.65 && p.hasLineOfSight(x))damage(p,x,1.65f);
+            }
+            p.swing(InteractionHand.MAIN_HAND,true);
+            GungnirFx.shock(p.serverLevel(),c,8);
+        }else if(skill==3 || skill==5){
+            double radius=skill==3?6:4.5;
+            for(LivingEntity x:targets(p,p.position(),radius,6)){
+                if(!p.hasLineOfSight(x))continue;
+                damage(p,x,skill==3?.70f:1.15f);
+                Vec3 d=x.position().subtract(p.position()).multiply(1,0,1).normalize();
+                x.push(d.x*(skill==3?.95:.42),skill==3?.28:.78,d.z*(skill==3?.95:.42));x.hurtMarked=true;
+            }
+            p.swing(InteractionHand.MAIN_HAND,true);
+            GungnirFx.shock(p.serverLevel(),p.position().add(0,.35,0),16);
+        }
+        wear(p);
+        p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_HIT_GROUND,SoundSource.PLAYERS,.8f,1.2f);
+    }
+
+    private static boolean canTarget(ServerPlayer p,LivingEntity x){
+        if(x==p || !x.isAlive() || p.isAlliedTo(x) || (x instanceof TamableAnimal a && a.isOwnedBy(p)))return false;
+        if(x instanceof Player other)return !other.isSpectator() && p.getServer()!=null && p.getServer().isPvpAllowed() && p.canHarmPlayer(other);
+        return x instanceof Monster || x.getLastHurtByMob()==p;
+    }
+    static List<LivingEntity> targets(ServerPlayer p,Vec3 center,double radius,int limit){
+        AABB box=new AABB(center.x-radius,center.y-radius,center.z-radius,center.x+radius,center.y+radius,center.z+radius);
+        List<LivingEntity> all=p.serverLevel().getEntitiesOfClass(LivingEntity.class,box,x->canTarget(p,x)&&x.distanceToSqr(center)<radius*radius);
+        all.sort(Comparator.comparingDouble(x->x.distanceToSqr(center)));
+        return all.subList(0,Math.min(limit,all.size()));
+    }
+    private static void damage(ServerPlayer p,LivingEntity x,float factor){
+        State s=state(p);boolean prior=s.ability;s.ability=true;
+        try{x.hurt(p.damageSources().playerAttack(p),30f*factor*(s.wrathUntil>now(p)?1.2f:1f));}
+        finally{s.ability=prior;}
+    }
+
+    @SubscribeEvent public static void guard(LivingHurtEvent e){
+        if(e.getEntity() instanceof ServerPlayer p && held(p) && p.isUsingItem()
+            && p.getUseItem().getItem() instanceof GungnirItem && e.getSource().getEntity()!=null)
+            e.setAmount(e.getAmount()*.70f);
+    }
+    @SubscribeEvent public static void comboDamage(LivingHurtEvent e){
+        if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !canTarget(p,e.getEntity()) || e.getAmount()<=0)return;
+        State s=state(p);if(s.ability)return;
+        int combo=now(p)-s.lastHit>GungnirRules.RESET?0:s.combo;
+        e.setAmount(e.getAmount()*GungnirRules.multiplier(combo)*(s.wrathUntil>now(p)?1.2f:1f));
+    }
+    @SubscribeEvent public static void comboHit(LivingDamageEvent e){
+        if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !canTarget(p,e.getEntity()) || e.getAmount()<=0)return;
+        State s=state(p);if(s.ability)return;
+        if(now(p)-s.lastHit>GungnirRules.RESET)s.combo=s.discharge=0;
+        s.lastHit=now(p);s.combo=Math.min(5,s.combo+1);s.discharge++;
+        Vec3 at=e.getEntity().position().add(0,e.getEntity().getBbHeight()*.6,0);
+        GungnirFx.sparks(p.serverLevel(),at,3,.18);
+        if(s.discharge>=5){
+            s.discharge=0;
+            // Separate electric proc, not counted as another basic hit. No real lightning/fire.
+            e.setAmount(e.getAmount()+6f);
+            GungnirFx.shock(p.serverLevel(),at,10);
+            p.serverLevel().playSound(null,e.getEntity().blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.6f,1.6f);
+            int arcs=0;
+            for(LivingEntity x:targets(p,at,3.0,4))
+                if(x!=e.getEntity() && p.hasLineOfSight(x) && arcs++<2)damage(p,x,.20f);
+        }
+    }
+
+    static boolean validFlight(ServerPlayer p,GungnirProjectile spear){
+        State s=STATES.get(p);
+        return held(p) && s!=null && spear.level()==p.level() && spear.getUUID().equals(s.flight);
+    }
+    static void endFlight(ServerPlayer p,GungnirProjectile spear){
+        State s=STATES.get(p);if(s!=null && spear.getUUID().equals(s.flight))s.flight=null;
+    }
+    static void land(ServerPlayer p,GungnirProjectile spear,HitResult hit){
+        Vec3 impact=hit.getLocation();
+        if(p.distanceToSqr(impact)>256.0*256.0)return;
+        if(hit instanceof EntityHitResult entity && entity.getEntity() instanceof LivingEntity x && canTarget(p,x))damage(p,x,1.4f);
+        GungnirFx.shock(p.serverLevel(),impact,16);
+        Vec3 dir=spear.getDeltaMovement().normalize();
+        if(dir.lengthSqr()<.001)dir=p.getLookAngle();
+        Vec3 dest=safeLanding(p,impact,dir);
+        if(dest!=null){
+            GungnirFx.sparks(p.serverLevel(),p.position().add(0,.5,0),8,.4);
+            p.teleportTo(p.serverLevel(),dest.x,dest.y,dest.z,p.getYRot(),p.getXRot());
+            p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;p.hurtMarked=true;
+            p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.ENDERMAN_TELEPORT,SoundSource.PLAYERS,.8f,1.4f);
+        }else message(p,"Gungnir • aucune destination sûre");
+        wear(p);
+    }
+    private static Vec3 safeLanding(ServerPlayer p,Vec3 impact,Vec3 dir){
+        ServerLevel lv=p.serverLevel();
+        Vec3 back=dir.scale(-1);
+        // Only try positions on the incoming side of the impact: no wall phasing or forced chunk loads.
+        Vec3 near=impact.add(back.scale(.05));
+        for(double dist:new double[]{.85,1.5,2.1,2.8}){
+            Vec3 base=impact.add(back.scale(dist));
+            for(int y:new int[]{0,-1,1,-2,2,-3}){
+                Vec3 dest=new Vec3(base.x,Math.floor(base.y)+y+.01,base.z);
+                BlockPos feet=BlockPos.containing(dest),head=feet.above(),floor=feet.below();
+                if(!lv.hasChunkAt(feet)||!lv.hasChunkAt(head)||!lv.hasChunkAt(floor)||lv.isOutsideBuildHeight(feet)||!lv.getWorldBorder().isWithinBounds(feet))continue;
+                if(!lv.getFluidState(feet).isEmpty()||!lv.getFluidState(head).isEmpty()||!lv.getFluidState(floor).isEmpty())continue;
+                var floorState=lv.getBlockState(floor);
+                if(!floorState.isFaceSturdy(lv,floor,Direction.UP)||floorState.is(Blocks.MAGMA_BLOCK)||floorState.is(Blocks.CAMPFIRE)||floorState.is(Blocks.SOUL_CAMPFIRE)||floorState.is(Blocks.CACTUS)||floorState.is(Blocks.POWDER_SNOW))continue;
+                if(lv.getBlockState(feet).is(Blocks.FIRE)||lv.getBlockState(feet).is(Blocks.SOUL_FIRE)||lv.getBlockState(feet).is(Blocks.POWDER_SNOW))continue;
+                if(!lv.noCollision(p,p.getBoundingBox().move(dest.subtract(p.position()))))continue;
+                if(lv.clip(new ClipContext(near,dest.add(0,.8,0),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p)).getType()!=HitResult.Type.MISS)continue;
+                return dest;
+            }
+        }
+        return null;
+    }
+}

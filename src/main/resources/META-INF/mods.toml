@@ -7,7 +7,7 @@ modId="voidscythe"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Astral Paradox — Mukyoku Shin’en, The Boundless Abyss.
+Astral Paradox — Mukyoku Shin’en, The Boundless Abyss, et Gungnir, lance d’Odin.
 Évolue avec le niveau du joueur, paliers tous les 25 niveaux, compétences et ultime au niveau 200.
 Combat Epic Fight et Weapons of Miracles : la forme Éclipse utilise les attaques d’Agony.
 '''

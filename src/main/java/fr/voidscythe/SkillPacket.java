@@ -19,7 +19,10 @@ public class SkillPacket {
     public static void handle(SkillPacket m, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer p = ctx.get().getSender();
-            if (p != null) VoidSkills.cast(p, m.skill);
+            if (p != null) {
+                if (GungnirSkills.held(p)) GungnirSkills.cast(p,m.skill);
+                else VoidSkills.cast(p,m.skill);
+            }
         });
         ctx.get().setPacketHandled(true);
     }

@@ -1,0 +1,44 @@
+{
+  "category": "spear",
+  "collider": {
+    "number": 3,
+    "center": [
+      0.0,
+      0.0,
+      -1.15
+    ],
+    "size": [
+      0.22,
+      0.22,
+      1.35
+    ]
+  },
+  "hit_sound": "epicfight:entity.hit.blade",
+  "swing_sound": "epicfight:entity.weapon.whoosh",
+  "styles": {
+    "default": "two_hand",
+    "cases": []
+  },
+  "livingmotion_modifier": {
+    "two_hand": {
+      "idle": "epicfight:biped/living/hold_spear",
+      "walk": "epicfight:biped/living/walk_spear",
+      "run": "epicfight:biped/living/run_spear",
+      "chase": "epicfight:biped/living/run_spear",
+      "swim": "epicfight:biped/living/hold_spear",
+      "block": "epicfight:biped/skill/guard_spear"
+    }
+  },
+  "combos": {
+    "two_hand": [
+      "epicfight:biped/combat/spear_twohand_auto1",
+      "epicfight:biped/combat/spear_twohand_auto2",
+      "epicfight:biped/combat/spear_dash",
+      "epicfight:biped/combat/spear_twohand_airslash"
+    ],
+    "mount": [
+      "epicfight:biped/combat/spear_mount_attack"
+    ]
+  },
+  "usable_in_offhand": false
+}
