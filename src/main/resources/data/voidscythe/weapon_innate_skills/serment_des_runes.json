@@ -1,0 +1,9 @@
+{
+  "name": "Serment des Runes",
+  "description": "Une fente, un balayage et une dernière percée. 100 points de charge. Quatre cibles par frappe.",
+  "animation": "voidscythe:biped/skill/gungnir_serment",
+  "icon": "voidscythe:textures/gui/skills/weapon_innate/serment_des_runes.png",
+  "consumption": 100,
+  "max_stacks": 1,
+  "max_strikes": 4
+}

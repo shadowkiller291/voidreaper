@@ -57,6 +57,8 @@ public final class GungnirItem extends SwordItem {
             String key=(i<4?"":"Maj + ")+new String[]{"Z","X","C","V"}[i%4];
             tip.add(muted(GungnirRules.NAMES[i]+"  ["+key+" / "+GungnirRules.COMBOS[i]+"]"));
         }
+        tip.add(gold("Innate • Serment des Runes"));
+        tip.add(muted("100 points de charge • trois frappes • 4 cibles par frappe"));
         tip.add(gold("Souffle de Gungnir"));
         tip.add(muted("Éclairs dorés à chaque impact. Décharge tous les 5 coups."));
         tip.add(muted("ᚷ  ─── ◈ ───  ᛟ"));

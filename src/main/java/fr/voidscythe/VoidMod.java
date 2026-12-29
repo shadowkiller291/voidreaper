@@ -37,6 +37,7 @@ public class VoidMod {
         ENTITIES.register(bus);
         VoidParticles.TYPES.register(bus);
         EchoDuVide.install(bus);
+        GungnirEpic.install(bus);
         ModNetwork.register();
     }
 }

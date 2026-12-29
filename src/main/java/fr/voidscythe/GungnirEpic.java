@@ -1,0 +1,146 @@
+package fr.voidscythe;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
+import java.lang.reflect.Array;
+import java.util.Objects;
+import java.util.function.Function;
+import org.slf4j.Logger;
+
+/** Independent spear moveset for Epic Fight 20.15; no Weapon of Miracles callbacks. */
+final class GungnirEpic {
+    static final String NAME="serment_des_runes";
+    static final String ID=VoidMod.MOD_ID+":"+NAME;
+    static final String INNATE="biped/skill/gungnir_serment";
+    private static final String EF="yesman.epicfight.";
+    private static final Logger LOG=LogUtils.getLogger();
+    private GungnirEpic(){}
+
+    static void install(IEventBus bus){
+        if(!ModList.get().isLoaded("epicfight"))return;
+        try{
+            var event=Class.forName(EF+"api.forgeevent.SkillBuildEvent").asSubclass(Event.class);
+            bus.addListener(EventPriority.LOWEST,false,event,GungnirEpic::registerSkill);
+            MinecraftForge.EVENT_BUS.addListener(GungnirEpic::checkBinding);
+        }catch(ReflectiveOperationException|LinkageError ex){LOG.error("Gungnir skill registration unavailable",ex);}
+    }
+    // Epic Fight permits exactly one AnimationBuilder per namespace. Called from the existing builder,
+    // but no scythe animations or damage definitions are touched.
+    static void registerAnimations(Object builder) throws ReflectiveOperationException{
+        attack(builder,"biped/combat/gungnir_thrust",true,new float[][]{{0,.10f,.14f,.29f,.42f,Float.MAX_VALUE}},new float[]{1f});
+        attack(builder,"biped/combat/gungnir_sweep",true,new float[][]{{0,.11f,.19f,.38f,.51f,Float.MAX_VALUE}},new float[]{1f});
+        attack(builder,"biped/combat/gungnir_reverse",true,new float[][]{{0,.18f,.24f,.43f,.57f,Float.MAX_VALUE}},new float[]{1.12f});
+        attack(builder,"biped/combat/gungnir_dash",true,new float[][]{{0,.10f,.16f,.34f,.48f,Float.MAX_VALUE}},new float[]{1f});
+        attack(builder,"biped/combat/gungnir_air",true,new float[][]{{0,.14f,.20f,.39f,.49f,Float.MAX_VALUE}},new float[]{1f});
+        attack(builder,INNATE,false,new float[][]{
+            {0,.10f,.16f,.32f,.42f,.44f},
+            {.44f,.56f,.62f,.81f,.94f,.96f},
+            {.96f,1.15f,1.26f,1.48f,1.72f,Float.MAX_VALUE}
+        },new float[]{.85f,1.0f,1.65f});
+        for(int i=0;i<8;i++)action(builder,i);
+    }
+    private static void attack(Object builder,String path,boolean basic,float[][] windows,float[] strength) throws ReflectiveOperationException{
+        Class<?> accessor=Class.forName(EF+"api.animation.AnimationManager$AnimationAccessor");
+        Class<?> asset=Class.forName(EF+"api.asset.AssetAccessor");
+        Class<?> phase=Class.forName(EF+"api.animation.types.AttackAnimation$Phase");
+        Class<?> type=Class.forName(EF+"api.animation.types."+(basic?"BasicAttackAnimation":"AttackAnimation"));
+        var ctor=type.getConstructor(float.class,accessor,asset,phase.arrayType());
+        var make=phase.getConstructor(float.class,float.class,float.class,float.class,float.class,float.class,
+            Class.forName(EF+"api.animation.Joint"),Class.forName(EF+"api.collider.Collider"));
+        Object rig=Class.forName(EF+"gameasset.Armatures").getField("BIPED").get(null);
+        Function<Object,Object> factory=a->{
+            try{
+                Object skeleton=asset.getMethod("get").invoke(rig);
+                Object tool=skeleton.getClass().getField("toolR").get(skeleton);
+                Object phases=Array.newInstance(phase,windows.length);
+                Class<?> key=Class.forName(EF+"api.animation.property.AnimationProperty$AttackPhaseProperty");
+                Class<?> modifier=Class.forName(EF+"api.utils.math.ValueModifier");
+                var addPhase=phase.getMethod("addProperty",key,Object.class);
+                for(int i=0;i<windows.length;i++){
+                    float[] w=windows[i];
+                    Object hit=make.newInstance(w[0],w[1],w[2],w[3],w[4],w[5],tool,null);
+                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?3f:4f));
+                    addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
+                    Array.set(phases,i,hit);
+                }
+                Object anim=ctor.newInstance(.09f,a,rig,phases);
+                type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,VoidMod.MOD_ID,path);
+                var property=Class.forName(EF+"api.animation.property.AnimationProperty");
+                var attackProp=Class.forName(property.getName()+"$AttackAnimationProperty");
+                var add=type.getMethod("addPropertyUnsafe",property,Object.class);
+                if(basic)add.invoke(anim,attackProp.getField("BASIS_ATTACK_SPEED").get(null),2.0f);
+                else add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
+                return anim;
+            }catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}
+        };
+        builder.getClass().getMethod("nextAccessor",String.class,Function.class).invoke(builder,path,factory);
+    }
+    private static void action(Object builder,int i) throws ReflectiveOperationException{
+        String path="biped/skill/gungnir_cast_"+i;
+        var type=Class.forName(EF+"api.animation.types.ActionAnimation");
+        var ctor=type.getConstructor(float.class,Class.forName(EF+"api.animation.AnimationManager$AnimationAccessor"),Class.forName(EF+"api.asset.AssetAccessor"));
+        Object rig=Class.forName(EF+"gameasset.Armatures").getField("BIPED").get(null);
+        Function<Object,Object> f=a->{
+            try{
+                Object anim=ctor.newInstance(.07f,a,rig);
+                type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,VoidMod.MOD_ID,path);
+                var prop=Class.forName(EF+"api.animation.property.AnimationProperty");
+                var action=Class.forName(prop.getName()+"$ActionAnimationProperty");
+                var add=type.getMethod("addPropertyUnsafe",prop,Object.class);
+                add.invoke(anim,action.getField("STOP_MOVEMENT").get(null),i!=0&&i!=2);
+                add.invoke(anim,action.getField("REMOVE_DELTA_MOVEMENT").get(null),false);
+                return anim;
+            }catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}
+        };
+        builder.getClass().getMethod("nextAccessor",String.class,Function.class).invoke(builder,path,f);
+    }
+    private static void registerSkill(Event event){
+        try{
+            var manager=Class.forName(EF+"api.animation.AnimationManager");
+            var accessor=Class.forName(manager.getName()+"$AnimationAccessor");
+            Object animation=Objects.requireNonNull(manager.getMethod("byKey",String.class).invoke(null,VoidMod.MOD_ID+":"+INNATE),INNATE);
+            var type=Class.forName(EF+"skill.weaponinnate.SimpleWeaponInnateSkill");
+            Object builder=type.getMethod("createSimpleWeaponInnateBuilder").invoke(null);
+            var bt=builder.getClass();
+            bt.getMethod("setAnimations",accessor).invoke(builder,animation);
+            var constructor=type.getConstructor(bt);
+            Function<Object,Object> factory=b->{
+                try{return type.getMethod("newProperty").invoke(constructor.newInstance(b));}
+                catch(ReflectiveOperationException ex){throw new IllegalStateException(ex);}
+            };
+            var worker=event.getClass().getMethod("createRegistryWorker",String.class).invoke(event,VoidMod.MOD_ID);
+            worker.getClass().getMethod("build",String.class,Function.class,Class.forName(EF+"skill.SkillBuilder"))
+                .invoke(worker,NAME,factory,builder);
+            LOG.info("Registered {} with three spear contacts",ID);
+        }catch(Exception|LinkageError ex){LOG.error("Could not register {}",ID,ex);}
+    }
+    private static void checkBinding(ServerStartedEvent event){
+        try{
+            ItemStack stack=new ItemStack(VoidMod.GUNGNIR.get());
+            Object expected=Class.forName(EF+"api.data.reloader.SkillManager").getMethod("getSkill",String.class).invoke(null,ID);
+            Object capability=Class.forName(EF+"world.capabilities.EpicFightCapabilities").getMethod("getItemStackCapability",ItemStack.class).invoke(null,stack);
+            Object actual=Class.forName(EF+"world.capabilities.item.CapabilityItem").getMethod("getInnateSkill",
+                Class.forName(EF+"world.capabilities.entitypatch.player.PlayerPatch"),ItemStack.class).invoke(capability,null,stack);
+            if(expected==null||expected!=actual)LOG.error("{} binding failed: registered={}, equipped={}",ID,expected,actual);
+            else LOG.info("{} correctly bound to gungnir",ID);
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){LOG.error("Could not verify {}",ID,ex);}
+    }
+    static boolean innateHit(Object source){
+        if(!ModList.get().isLoaded("epicfight"))return false;
+        try{
+            Class<?> type=Class.forName(EF+"world.damagesource.EpicFightDamageSource");
+            if(!type.isInstance(source))return false;
+            Object a=type.getMethod("getAnimation").invoke(source);
+            Object expected=Class.forName(EF+"api.animation.AnimationManager").getMethod("byKey",String.class).invoke(null,VoidMod.MOD_ID+":"+INNATE);
+            return a!=null&&a.equals(expected);
+        }catch(ReflectiveOperationException|LinkageError|RuntimeException ex){return false;}
+    }
+    static boolean play(ServerPlayer player,int i){return EchoDuVide.playTechnique(player,"gungnir_cast_"+i);}
+}

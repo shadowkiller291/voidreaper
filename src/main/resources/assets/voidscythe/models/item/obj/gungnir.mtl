@@ -1,24 +1,5 @@
-newmtl black
+newmtl gungnir
 Kd 1 1 1
 d 1
 illum 1
-map_Kd minecraft:block/polished_blackstone
-
-newmtl gold
-Kd 1 1 1
-d 1
-illum 1
-map_Kd minecraft:block/gold_block
-
-newmtl steel
-Kd 1 1 1
-d 1
-illum 1
-map_Kd minecraft:block/iron_block
-
-newmtl light
-Kd 1 1 1
-d 1
-illum 1
-map_Kd minecraft:block/ochre_froglight
-
+map_Kd voidscythe:item/gungnir_material

@@ -31,14 +31,19 @@
   },
   "combos": {
     "two_hand": [
-      "epicfight:biped/combat/spear_twohand_auto1",
-      "epicfight:biped/combat/spear_twohand_auto2",
-      "epicfight:biped/combat/spear_dash",
-      "epicfight:biped/combat/spear_twohand_airslash"
+      "voidscythe:biped/combat/gungnir_thrust",
+      "voidscythe:biped/combat/gungnir_sweep",
+      "voidscythe:biped/combat/gungnir_reverse",
+      "voidscythe:biped/combat/gungnir_dash",
+      "voidscythe:biped/combat/gungnir_air"
     ],
     "mount": [
       "epicfight:biped/combat/spear_mount_attack"
     ]
   },
-  "usable_in_offhand": false
+  "usable_in_offhand": false,
+  "innate_skills": {
+    "common": "voidscythe:serment_des_runes",
+    "two_hand": "voidscythe:serment_des_runes"
+  }
 }

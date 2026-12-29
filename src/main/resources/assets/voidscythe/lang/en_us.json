@@ -16,5 +16,7 @@
   "tooltip.voidscythe.lore1": "Beyond space. Beyond time.",
   "tooltip.voidscythe.lore2": "Only those who fear not the Void may wield it.",
   "item.voidscythe.gungnir": "Gungnir",
-  "entity.voidscythe.gungnir_projectile": "Gungnir"
+  "entity.voidscythe.gungnir_projectile": "Gungnir",
+  "skill.voidscythe.serment_des_runes": "Runic Oath",
+  "skill.voidscythe.serment_des_runes.tooltip": "100 weapon charge from basic attacks. Three strikes: thrust, sweep and final piercing strike. Up to 4 targets per strike."
 }
