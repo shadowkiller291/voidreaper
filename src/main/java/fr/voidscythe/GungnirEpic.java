@@ -19,6 +19,7 @@ final class GungnirEpic {
     static final String NAME="serment_des_runes";
     static final String ID=VoidMod.MOD_ID+":"+NAME;
     static final String INNATE="biped/skill/gungnir_serment";
+    static final String NAPOLEON_FINISH="biped/combat/gungnir_napoleon_finish";
     private static final String EF="yesman.epicfight.";
     private static final Logger LOG=LogUtils.getLogger();
     private GungnirEpic(){}
@@ -34,6 +35,9 @@ final class GungnirEpic {
     // Epic Fight permits exactly one AnimationBuilder per namespace. Called from the existing builder,
     // but no scythe animations or damage definitions are touched.
     static void registerAnimations(Object builder) throws ReflectiveOperationException{
+        // Reuse the installed WoM motion resource only. Napoleon's original fourth attack
+        // has a reload callback expecting its own passive skill; do not invoke that callback.
+        attack(builder,NAPOLEON_FINISH,true,new float[][]{{0,.48f,.64f,1.08f,1.92f,Float.MAX_VALUE}},new float[]{1.85f});
         attack(builder,"biped/combat/gungnir_dash",true,new float[][]{{0,.10f,.16f,.34f,.48f,Float.MAX_VALUE}},new float[]{1f});
         attack(builder,"biped/combat/gungnir_air",true,new float[][]{{0,.14f,.20f,.39f,.49f,Float.MAX_VALUE}},new float[]{1f});
         // 100 simultaneous strikes are resolved as a single native damage event per victim.
@@ -68,12 +72,21 @@ final class GungnirEpic {
                     Array.set(phases,i,hit);
                 }
                 Object anim=ctor.newInstance(.09f,a,rig,phases);
-                type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,VoidMod.MOD_ID,path);
+                boolean napoleonFinish=path.equals(NAPOLEON_FINISH);
+                type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,
+                    napoleonFinish?"wom":VoidMod.MOD_ID,napoleonFinish?"biped/combat/napoleon_auto_4":path);
                 var property=Class.forName(EF+"api.animation.property.AnimationProperty");
                 var attackProp=Class.forName(property.getName()+"$AttackAnimationProperty");
                 var add=type.getMethod("addPropertyUnsafe",property,Object.class);
-                if(basic)add.invoke(anim,attackProp.getField("BASIS_ATTACK_SPEED").get(null),2.0f);
-                else add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
+                if(basic)add.invoke(anim,attackProp.getField("BASIS_ATTACK_SPEED").get(null),napoleonFinish?1.0f:2.0f);
+                if(napoleonFinish){
+                    var action=Class.forName(property.getName()+"$ActionAnimationProperty");
+                    add.invoke(anim,action.getField("MOVE_VERTICAL").get(null),true);
+                    Object time=Class.forName(EF+"api.utils.TimePairList").getMethod("create",float[].class)
+                        .invoke(null,(Object)new float[]{0f,1.2f});
+                    add.invoke(anim,action.getField("NO_GRAVITY_TIME").get(null),time);
+                }
+                if(!basic)add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
                 return anim;
             }catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}
         };

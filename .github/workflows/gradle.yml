@@ -196,8 +196,10 @@ jobs:
                   assert skin['trail']['end_pos']==[0,0,-1.51]
                   assert a+'textures/item/gungnir_material.png' in z.namelist()
                   assert a+'textures/gui/skills/weapon_innate/serment_des_runes.png' in z.namelist()
-                  assert spear['combos']['two_hand'][:4]==['wom:biped/combat/napoleon_auto_'+str(i) for i in range(1,5)]
-                  motions=[v.split(':',1)[1] for v in spear['combos']['two_hand'] if v.startswith('voidscythe:')]
+                  assert spear['combos']['two_hand'][:3]==['wom:biped/combat/napoleon_auto_'+str(i) for i in range(1,4)]
+                  assert spear['combos']['two_hand'][3]=='voidscythe:biped/combat/gungnir_napoleon_finish'
+                  assert b'biped/combat/napoleon_auto_4' in z.read('fr/voidscythe/GungnirEpic.class')
+                  motions=[v.split(':',1)[1] for v in spear['combos']['two_hand'] if v.startswith('voidscythe:') and not v.endswith('gungnir_napoleon_finish')]
                   motions+=['biped/skill/gungnir_serment']+['biped/skill/gungnir_cast_'+str(i) for i in range(8)]
                   for motion in motions:
                       path=a+'animmodels/animations/'+motion+'.json'
