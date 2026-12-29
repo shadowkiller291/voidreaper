@@ -39,7 +39,7 @@ public final class GungnirSkills {
     private static final class State{
         final long[] cooldown=new long[8];
         final StringBuilder input=new StringBuilder(4);
-        long lastClick=Long.MIN_VALUE/2, lastHit=Long.MIN_VALUE/2, wrathUntil, busyUntil;
+        long lastClick=Long.MIN_VALUE/2, lastHit=Long.MIN_VALUE/2, lastInnateCue=Long.MIN_VALUE/2, wrathUntil, busyUntil;
         int clicksThisTick,combo,discharge;
         boolean ability;
         int castSerial;
@@ -193,7 +193,13 @@ public final class GungnirSkills {
         if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !canTarget(p,e.getEntity()) || e.getAmount()<=0)return;
         State s=state(p);if(s.ability)return;
         if(GungnirEpic.innateHit(e.getSource())){
-            GungnirFx.shock(p.serverLevel(),e.getEntity().position().add(0,e.getEntity().getBbHeight()*.6,0),6);
+            GungnirFx.shock(p.serverLevel(),e.getEntity().position().add(0,e.getEntity().getBbHeight()*.6,0),9);
+            long tick=now(p);
+            if(tick-s.lastInnateCue>12){
+                s.lastInnateCue=tick;
+                message(p,"✦ Serment des Runes • "+GungnirRules.INNATE_HITS+" impacts simultanés ✦");
+                p.serverLevel().playSound(null,e.getEntity().blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.8f,1.35f);
+            }
             return;
         }
         if(now(p)-s.lastHit>GungnirRules.RESET)s.combo=s.discharge=0;

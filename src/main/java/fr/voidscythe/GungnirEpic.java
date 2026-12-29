@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import org.slf4j.Logger;
 
-/** Independent spear moveset for Epic Fight 20.15; no Weapon of Miracles callbacks. */
+/** Independent spear innate and techniques for Epic Fight 20.15. Regular attacks reference installed WoM. */
 final class GungnirEpic {
     static final String NAME="serment_des_runes";
     static final String ID=VoidMod.MOD_ID+":"+NAME;
@@ -34,16 +34,13 @@ final class GungnirEpic {
     // Epic Fight permits exactly one AnimationBuilder per namespace. Called from the existing builder,
     // but no scythe animations or damage definitions are touched.
     static void registerAnimations(Object builder) throws ReflectiveOperationException{
-        attack(builder,"biped/combat/gungnir_thrust",true,new float[][]{{0,.10f,.14f,.29f,.42f,Float.MAX_VALUE}},new float[]{1f});
-        attack(builder,"biped/combat/gungnir_sweep",true,new float[][]{{0,.11f,.19f,.38f,.51f,Float.MAX_VALUE}},new float[]{1f});
-        attack(builder,"biped/combat/gungnir_reverse",true,new float[][]{{0,.18f,.24f,.43f,.57f,Float.MAX_VALUE}},new float[]{1.12f});
         attack(builder,"biped/combat/gungnir_dash",true,new float[][]{{0,.10f,.16f,.34f,.48f,Float.MAX_VALUE}},new float[]{1f});
         attack(builder,"biped/combat/gungnir_air",true,new float[][]{{0,.14f,.20f,.39f,.49f,Float.MAX_VALUE}},new float[]{1f});
+        // 100 simultaneous strikes are resolved as a single native damage event per victim.
+        // One 50 ms contact interval: no i-frame reset, no 100-event or particle storm.
         attack(builder,INNATE,false,new float[][]{
-            {0,.10f,.16f,.32f,.42f,.44f},
-            {.44f,.56f,.62f,.81f,.94f,.96f},
-            {.96f,1.15f,1.26f,1.48f,1.72f,Float.MAX_VALUE}
-        },new float[]{.85f,1.0f,1.65f});
+            {0,.28f,.36f,.41f,.76f,Float.MAX_VALUE}
+        },new float[]{GungnirRules.INNATE_HITS});
         for(int i=0;i<8;i++)action(builder,i);
     }
     private static void attack(Object builder,String path,boolean basic,float[][] windows,float[] strength) throws ReflectiveOperationException{
@@ -66,7 +63,7 @@ final class GungnirEpic {
                 for(int i=0;i<windows.length;i++){
                     float[] w=windows[i];
                     Object hit=make.newInstance(w[0],w[1],w[2],w[3],w[4],w[5],tool,null);
-                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?3f:4f));
+                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?3f:(float)GungnirRules.INNATE_TARGETS));
                     addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
                     Array.set(phases,i,hit);
                 }
@@ -118,7 +115,7 @@ final class GungnirEpic {
             var worker=event.getClass().getMethod("createRegistryWorker",String.class).invoke(event,VoidMod.MOD_ID);
             worker.getClass().getMethod("build",String.class,Function.class,Class.forName(EF+"skill.SkillBuilder"))
                 .invoke(worker,NAME,factory,builder);
-            LOG.info("Registered {} with three spear contacts",ID);
+            LOG.info("Registered {} with one aggregate 100-strike contact",ID);
         }catch(Exception|LinkageError ex){LOG.error("Could not register {}",ID,ex);}
     }
     private static void checkBinding(ServerStartedEvent event){

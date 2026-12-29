@@ -3,14 +3,14 @@
   "collider": {
     "number": 3,
     "center": [
-      0.0,
-      0.0,
-      -1.15
+      0,
+      0,
+      -0.78
     ],
     "size": [
-      0.22,
-      0.22,
-      1.35
+      0.2,
+      0.2,
+      0.82
     ]
   },
   "hit_sound": "epicfight:entity.hit.blade",
@@ -31,9 +31,10 @@
   },
   "combos": {
     "two_hand": [
-      "voidscythe:biped/combat/gungnir_thrust",
-      "voidscythe:biped/combat/gungnir_sweep",
-      "voidscythe:biped/combat/gungnir_reverse",
+      "wom:biped/combat/napoleon_auto_1",
+      "wom:biped/combat/napoleon_auto_2",
+      "wom:biped/combat/napoleon_auto_3",
+      "wom:biped/combat/napoleon_auto_4",
       "voidscythe:biped/combat/gungnir_dash",
       "voidscythe:biped/combat/gungnir_air"
     ],

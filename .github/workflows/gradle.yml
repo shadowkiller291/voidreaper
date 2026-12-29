@@ -73,6 +73,8 @@ jobs:
               assert GungnirRules.multiplier(5)==1.25f;
               assert GungnirRules.multiplier(99)==1.25f;
               assert GungnirRules.RANGE==250;
+              assert GungnirRules.INNATE_HITS==100;
+              assert GungnirRules.INNATE_TARGETS==4;
               System.out.println("Gungnir eight unique combos, 25% cap, 250 block range: OK");
             }
           }
@@ -145,7 +147,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.2.8"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.2.9"' in z.read('META-INF/mods.toml')
                   assert 'fr/voidscythe/performance/PerformanceManager.class' in z.namelist()
                   assert 'fr/voidscythe/performance/ClientPerformance.class' in z.namelist()
                   assert b'api.modrinth.com' in z.read('fr/voidscythe/performance/PerformanceManager.class')
@@ -176,7 +178,7 @@ jobs:
                   for cls in ('GungnirItem','GungnirRules','GungnirSkills','GungnirFx','GungnirProjectile','GungnirRenderer','GungnirEpic'):
                       assert 'fr/voidscythe/'+cls+'.class' in z.namelist()
                   spear=json.loads(z.read(data+'capabilities/weapons/types/gungnir.json'))
-                  assert spear['category']=='spear' and len(spear['combos']['two_hand'])==5
+                  assert spear['category']=='spear' and len(spear['combos']['two_hand'])==6
                   assert json.loads(z.read(data+'capabilities/weapons/gungnir.json'))['type']=='voidscythe:gungnir'
                   mesh=z.read(a+'models/item/obj/gungnir.obj')
                   assert 200<=sum(l.startswith(b'f ') for l in mesh.splitlines())<=1500
@@ -187,9 +189,15 @@ jobs:
                   assert b'serment_des_runes' in z.read('fr/voidscythe/GungnirEpic.class')
                   assert b'GungnirEpic' in z.read('fr/voidscythe/EchoDuVide.class')
                   assert mesh.count(b'usemtl ')==1
+                  hand=json.loads(z.read(a+'models/item/gungnir.json'))['base']['display']['thirdperson_righthand']
+                  skin=json.loads(z.read(a+'item_skins/gungnir.json'))
+                  assert hand['rotation']==[0,0,0]
+                  assert skin['transforms']['mainhand']['Tool_R']['rotation']==[-90,0,0]
+                  assert skin['trail']['end_pos']==[0,0,-1.51]
                   assert a+'textures/item/gungnir_material.png' in z.namelist()
                   assert a+'textures/gui/skills/weapon_innate/serment_des_runes.png' in z.namelist()
-                  motions=[v.split(':',1)[1] for v in spear['combos']['two_hand']]
+                  assert spear['combos']['two_hand'][:4]==['wom:biped/combat/napoleon_auto_'+str(i) for i in range(1,5)]
+                  motions=[v.split(':',1)[1] for v in spear['combos']['two_hand'] if v.startswith('voidscythe:')]
                   motions+=['biped/skill/gungnir_serment']+['biped/skill/gungnir_cast_'+str(i) for i in range(8)]
                   for motion in motions:
                       path=a+'animmodels/animations/'+motion+'.json'
