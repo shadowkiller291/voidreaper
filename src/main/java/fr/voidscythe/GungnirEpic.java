@@ -86,7 +86,7 @@ final class GungnirEpic {
                 for(int i=0;i<windows.length;i++){
                     float[] w=windows[i];
                     Object hit=make.newInstance(w[0],w[1],w[2],w[3],w[4],w[5],tool,null);
-                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?3f:0f));
+                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?1024f:0f));
                     addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
                     Array.set(phases,i,hit);
                 }

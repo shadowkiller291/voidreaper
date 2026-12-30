@@ -34,7 +34,7 @@ final class GungnirFx {
         if(b.large>=4)return false;
         b.large++;
         // Positive dy retains the fracture packet; negative dy is a bounded visual-only glyph code.
-        double payload=style==0?radius:-(style*8+Math.max(.5,Math.min(6,radius)));
+        double payload=style==0?4.0+direction.y*.5:-(style*8+Math.max(.5,Math.min(6,radius)));
         lv.sendParticles(VoidParticles.GUNGNIR_FRACTURE.get(),at.x,at.y,at.z,0,
             direction.x,payload,direction.z,1);
         return true;

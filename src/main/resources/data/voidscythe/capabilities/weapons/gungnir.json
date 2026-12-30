@@ -4,12 +4,12 @@
     "common": {
       "armor_negation": 10.0,
       "impact": 2.0,
-      "max_strikes": 3
+      "max_strikes": 1023
     },
     "two_hand": {
       "armor_negation": 10.0,
       "impact": 2.0,
-      "max_strikes": 3
+      "max_strikes": 1023
     }
   }
 }

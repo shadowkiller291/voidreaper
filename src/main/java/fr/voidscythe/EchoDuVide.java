@@ -261,6 +261,7 @@ final class EchoDuVide {
                     float end = i+3 == hits.length ? Float.MAX_VALUE : hits[i+2];
                     Array.set(phases, i/3, make.newInstance(start, hits[i], hits[i+1], hits[i+2], end, hand, null));
                 }
+                ScytheBlade.attach(phases,hand);
                 sixTargets(phases);
                 Object attack = ctor.newInstance(blend / 1.10f, accessor, rig, phases);
                 type.getMethod("setResourceLocation", String.class, String.class).invoke(attack, VoidMod.MOD_ID, path);
@@ -313,6 +314,7 @@ final class EchoDuVide {
                     Array.set(phases, 4, createPhase.newInstance(2.06f, 2.07f, 2.08f, 2.15f, 2.18f, 2.2f, joint, null));
                     Array.set(phases, 5, createPhase.newInstance(2.2f, 2.26f, 2.33f, 3.29f, 3.52f, Float.MAX_VALUE, joint, null));
                 }
+                ScytheBlade.attach(phases,joint);
                 if (!counter) sixTargets(phases);
                 Object attack = constructor.newInstance(.08f, accessor, armature, phases);
                 attackType.getMethod("setResourceLocation", String.class, String.class)

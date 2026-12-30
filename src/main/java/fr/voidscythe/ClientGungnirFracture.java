@@ -21,49 +21,59 @@ public final class ClientGungnirFracture {
         e.registerSpriteSet(VoidParticles.GUNGNIR_FRACTURE.get(),sprites->(type,level,x,y,z,dx,dy,dz)->
             ClientFxBudget.spawn(1,x,y,z,decodedRadius(dy))?new Fracture(level,x,y,z,dx,dy,dz,sprites):null);
     }
-    private static double decodedRadius(double dy){return dy>=0?dy:Math.abs(dy)%8;}
+    private static double decodedRadius(double dy){return dy>=0?3.55:Math.abs(dy)%8;}
     private static final class Fracture extends TextureSheetParticle {
         final float[][] segments;
         final float radius;
         final int mode;
         final float forwardX,forwardZ;
+        final float aimX,aimY,aimZ,upX,upY,upZ;
         Fracture(ClientLevel level,double x,double y,double z,double dx,double dy,double dz,SpriteSet sprites){
             super(level,x,y,z);
             mode=dy>=0?0:Math.min(4,Math.max(1,(int)(-dy/8)));
             segments=mode==0?new float[108][8]:new float[0][];
-            radius=(float)Mth.clamp(decodedRadius(dy),.5,mode==0?2.2:6);
+            radius=(float)Mth.clamp(decodedRadius(dy),.5,6);
             double len=Math.sqrt(dx*dx+dz*dz);
             if(len<.001){dx=0;dz=1;len=1;}
             float fx=(float)(dx/len),fz=(float)(dz/len),sx=-fz,sz=fx;
             forwardX=fx;forwardZ=fz;
-            lifetime=mode==0?6:mode==3?12:9;hasPhysics=false;gravity=0;xd=yd=zd=0;
+            aimY=mode==0?(float)Mth.clamp((dy-4.0)*2,-1,1):0;
+            float horizontal=(float)Math.sqrt(Math.max(0,1-aimY*aimY));
+            aimX=fx*horizontal;aimZ=fz*horizontal;
+            upX=-fx*aimY;upY=horizontal;upZ=-fz*aimY;
+            lifetime=mode==0?10:mode==3?12:9;hasPhysics=false;gravity=0;xd=yd=zd=0;
             setSprite(sprites.get(0,1));quadSize=radius*2.7f;
             if(mode!=0)return;
+            // Ten layers of ten alternating diagonal cuts along the aim cone.
+            // One coherent golden fracture, not one particle system per victim.
             for(int i=0;i<100;i++){
-                float spread=(float)Math.sqrt(random.nextFloat())*radius;
-                float theta=(float)(random.nextFloat()*Math.PI*2);
-                float horizontal=(float)Math.cos(theta)*spread,vertical=(float)Math.sin(theta)*spread;
-                float along=(random.nextFloat()-.5f)*radius*.7f;
-                float length=radius*(.65f+random.nextFloat()*1.45f);
-                float skew=(random.nextFloat()-.5f)*.9f;
-                float tilt=(random.nextFloat()-.5f)*.65f;
-                float cx=sx*horizontal+fx*along, cz=sz*horizontal+fz*along;
-                float vx=fx+sx*skew,vz=fz+sz*skew;
+                float depth=(i%10+.5f)/10f;
+                float along=(depth-.5f)*6.7f;
+                float spread=(.30f+depth*2.15f)*(float)Math.sqrt((i/10+.5)/10.0);
+                float theta=(float)(i*2.39996323);
+                float h=(float)Math.cos(theta)*spread,v=(float)Math.sin(theta)*spread;
+                float cx=aimX*along+sx*h+upX*v,cy=aimY*along+upY*v,cz=aimZ*along+sz*h+upZ*v;
+                float sign=i%2==0?1:-1;
+                float sweep=.38f+.52f*depth, rise=sign*(.18f+.36f*(i%3)/2f), thrust=.48f+.18f*(i%5);
+                float vx=aimX*thrust+sx*sweep+upX*rise;
+                float vy=aimY*thrust+upY*rise;
+                float vz=aimZ*thrust+sz*sweep+upZ*rise;
                 float[] t=segments[i];
-                t[0]=cx-vx*length;t[1]=vertical-tilt*length;t[2]=cz-vz*length;
-                t[3]=cx+vx*length;t[4]=vertical+tilt*length;t[5]=cz+vz*length;
-                t[6]=.009f+random.nextFloat()*.016f;t[7]=i%13==0?2:i%3==0?1:0;
+                t[0]=cx-vx;t[1]=cy-vy;t[2]=cz-vz;
+                t[3]=cx+vx;t[4]=cy+vy;t[5]=cz+vz;
+                t[6]=.012f+.012f*(i%4);t[7]=i%13==0?2:i%3==0?1:0;
             }
-            // Four broken seams, each in two angular parts, offset in space like a visual glitch.
+            // Four offset, angular seams radiating from a central split.
             for(int j=0;j<4;j++){
                 double a=(j+.13)*Math.PI*.5;float u=(float)Math.cos(a),v=(float)Math.sin(a);
                 float[] first=segments[100+2*j],second=segments[101+2*j];
-                first[0]=sx*u*radius*.25f;first[1]=v*radius*.25f;first[2]=sz*u*radius*.25f;
-                first[3]=sx*(u+.22f)*radius;first[4]=(v-.18f)*radius;first[5]=sz*(u+.22f)*radius;
+                first[0]=sx*u*.35f+upX*v*.35f;first[1]=upY*v*.35f;first[2]=sz*u*.35f+upZ*v*.35f;
+                first[3]=sx*(u+.22f)*1.5f+upX*(v-.18f)*1.5f;
+                first[4]=upY*(v-.18f)*1.5f;first[5]=sz*(u+.22f)*1.5f+upZ*(v-.18f)*1.5f;
                 first[6]=.048f;first[7]=3;
                 second[0]=first[3];second[1]=first[4];second[2]=first[5];
-                second[3]=sx*u*radius*1.65f;second[4]=v*radius*1.65f;second[5]=sz*u*radius*1.65f;
-                second[6]=.034f;second[7]=2;
+                second[3]=sx*u*2.28f+upX*v*2.28f;second[4]=upY*v*2.28f;second[5]=sz*u*2.28f+upZ*v*2.28f;
+                second[6]=.031f;second[7]=2;
             }
         }
         @Override public ParticleRenderType getRenderType(){return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;}
@@ -78,9 +88,15 @@ public final class ClientGungnirFracture {
             float progress=(age+partial)/lifetime;
             float alpha=(1-progress)*(1-progress);
             if(mode!=0){glyph(out,px,py,pz,alpha,progress,tier);return;}
-            float glitch=(age%2==0?1:-1)*.025f*(1-progress);
-            for(int i=0;i<count;i++)ribbon(out,segments[i],px,py,pz,alpha,glitch,progress);
+            float glitch=(age%2==0?1:-1)*.065f*(1-progress);
+            // At peak quality: 100 simultaneous cuts + 8 seams. Recovery exchanges cuts for a golden rune ring.
+            int visible=progress<.40f?count:Math.max(12,(int)(count*(1-progress)));
+            for(int i=0;i<visible;i++){
+                int index=i*100/visible;
+                ribbon(out,segments[index],px,py,pz,alpha,glitch,progress);
+            }
             for(int i=100;i<108;i++)ribbon(out,segments[i],px,py,pz,alpha,glitch,progress);
+            if(progress>=.40f)fractureRing(out,px,py,pz,alpha,progress,tier);
         }
         // A single transient mesh for each technique; lower quality keeps complete silhouettes.
         // Reuse a single segment buffer instead of allocating geometry each frame.
@@ -90,6 +106,19 @@ public final class ClientGungnirFracture {
             scratch[0]=ax;scratch[1]=ay;scratch[2]=az;scratch[3]=bx;scratch[4]=by;scratch[5]=bz;
             scratch[6]=width;scratch[7]=color;
             ribbon(out,scratch,px,py,pz,a,0,0);
+        }
+        private void fractureRing(VertexConsumer out,float px,float py,float pz,float alpha,float progress,int tier){
+            int n=tier==0?20:tier==1?12:8;
+            float r=1.38f+progress*.88f,sx=-forwardZ,sz=forwardX;
+            for(int i=0;i<n;i++){
+                double q=2*Math.PI*i/n+.25*progress,b=2*Math.PI*(i+1)/n+.25*progress;
+                // Four gaps leave a broken runic seal rather than a solid disc.
+                if(i%(Math.max(2,n/4))==0)continue;
+                float h=(float)Math.cos(q)*r,v=(float)Math.sin(q)*r;
+                float h2=(float)Math.cos(b)*r,v2=(float)Math.sin(b)*r;
+                line(out,px,py,pz,alpha,sx*h+upX*v,upY*v,sz*h+upZ*v,
+                    sx*h2+upX*v2,upY*v2,sz*h2+upZ*v2,.022f,i%3==0?1:0);
+            }
         }
         private void glyph(VertexConsumer out,float px,float py,float pz,float alpha,float progress,int tier){
             int n=tier==0?32:tier==1?20:12;
@@ -130,7 +159,7 @@ public final class ClientGungnirFracture {
             }
         }
         private void ribbon(VertexConsumer out,float[] s,float px,float py,float pz,float a,float glitch,float progress){
-            float expansion=1+progress*.21f;
+            float expansion=1+progress*(mode==0?.045f:.21f);
             float ax=px+s[0]*expansion,ay=py+s[1]*expansion,az=pz+s[2]*expansion;
             float bx=px+s[3]*expansion,by=py+s[4]*expansion,bz=pz+s[5]*expansion;
             if(s[7]==2){ax+=glitch;bx+=glitch;}

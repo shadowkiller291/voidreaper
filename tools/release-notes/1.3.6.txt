@@ -1,0 +1,3 @@
+EN: Gungnir now hits every eligible enemy in its runic cone; regular swings no longer use a low target cap. Redesigned the spatial fracture into a single adaptive effect. Mukyoku Shin’en and its Eclipse form use a segmented blade collision sweep, preserving their models and motions.
+
+FR : Gungnir atteint tous les ennemis éligibles dans le cône du Serment des Runes ; les attaques normales ne sont plus limitées à quelques cibles. Refonte de la fracture spatiale avec un seul effet adaptatif. Mukyoku Shin’en et sa forme Éclipse disposent d’une hitbox segmentée sur la lame, sans modification des modèles ni des animations.

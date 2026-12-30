@@ -5,7 +5,7 @@ final class GungnirRules {
     static final String[] NAMES={"Lancer Divin","Frappe d’Odin","Saut Astral","Tempête d’Asgard","Œil d’Odin","Frappe Percutante","Courroux d’Asgard","Bénédiction d’Odin"};
     static final String[] COMBOS={"GD","GGD","DG","DDG","DGD","GDG","GGDD","DDGG"};
     static final int[] COOLDOWN={160,100,100,200,240,160,440,400};
-    static final int INNATE_HITS=100, INNATE_TARGETS=4;
+    static final int INNATE_HITS=100;
     static final double INNATE_RANGE=7.5;
     // Aim cone: generous melee width near the grip, narrowing angularly at distance.
     static boolean fractureCone(double forward,double lateralSquared,double distanceSquared){

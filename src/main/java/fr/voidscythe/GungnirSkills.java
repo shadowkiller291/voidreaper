@@ -207,22 +207,19 @@ public final class GungnirSkills {
                 Vec3 delta=nearest.subtract(origin);double forward=delta.dot(aim),dist=delta.lengthSqr();
                 return GungnirRules.fractureCone(forward,Math.max(0,dist-forward*forward),dist);
             });
-        enemies.sort(Comparator.comparingDouble(x->x.distanceToSqr(p)));
-        int hits=0,attempted=0;
+        int hits=0;
+        // One field for the whole cone, regardless of how many targets are hit.
+        GungnirFx.fracture(p.serverLevel(),origin.add(aim.scale(3.55)),aim,3.55);
         for(LivingEntity x:enemies){
-            if(attempted++>=GungnirRules.INNATE_TARGETS)break;
             Vec3 at=x.getBoundingBox().getCenter();
             if(damage(p,x,GungnirRules.INNATE_HITS)){
                 hits++;
-                GungnirFx.fracture(p.serverLevel(),at,aim,Math.max(.7,Math.min(2.2,x.getBbHeight()*.6)));
+                GungnirFx.sparks(p.serverLevel(),at,2,.20);
             }
         }
         if(hits>0){
             message(p,"✦ Serment des Runes • "+GungnirRules.INNATE_HITS+" impacts × "+hits+" cible(s) ✦");
             p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.9f,1.2f);
-        }else{
-            // A miss still shows the spatial fracture, but does not award a hit or damage.
-            GungnirFx.fracture(p.serverLevel(),origin.add(aim.scale(3.0)),aim,.9);
         }
     }
 
