@@ -1,0 +1,26 @@
+name: CurseForge connection check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/curseforge-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check author API authentication without uploading
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          PROJECT_ID: '1917981'
+        run: |
+          set -eu
+          if [ -z "$CURSEFORGE_TOKEN" ]; then
+            echo "::error::CURSEFORGE_TOKEN is missing"
+            exit 1
+          fi
+          status=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' --header "X-Api-Token: $CURSEFORGE_TOKEN" https://minecraft.curseforge.com/api/game/versions)
+          echo "CurseForge author API HTTP status: $status"
+          test "$status" = 200
+          echo "Author API request succeeded. Project $PROJECT_ID upload permission not tested. No file uploaded."
