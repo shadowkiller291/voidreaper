@@ -40,11 +40,10 @@ final class GungnirEpic {
         attack(builder,NAPOLEON_FINISH,true,new float[][]{{0,.48f,.64f,1.08f,1.92f,Float.MAX_VALUE}},new float[]{1.85f});
         attack(builder,"biped/combat/gungnir_dash",true,new float[][]{{0,.10f,.16f,.34f,.48f,Float.MAX_VALUE}},new float[]{1f});
         attack(builder,"biped/combat/gungnir_air",true,new float[][]{{0,.14f,.20f,.39f,.49f,Float.MAX_VALUE}},new float[]{1f});
-        // 100 simultaneous strikes are resolved as a single native damage event per victim.
-        // One 50 ms contact interval: no i-frame reset, no 100-event or particle storm.
+        // Native animation supplies the exact contact time. The server cone resolves damage once.
         attack(builder,INNATE,false,new float[][]{
             {0,.28f,.36f,.41f,.76f,Float.MAX_VALUE}
-        },new float[]{GungnirRules.INNATE_HITS});
+        },new float[]{0f});
         for(int i=0;i<8;i++)action(builder,i);
     }
     private static void attack(Object builder,String path,boolean basic,float[][] windows,float[] strength) throws ReflectiveOperationException{
@@ -67,7 +66,7 @@ final class GungnirEpic {
                 for(int i=0;i<windows.length;i++){
                     float[] w=windows[i];
                     Object hit=make.newInstance(w[0],w[1],w[2],w[3],w[4],w[5],tool,null);
-                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?3f:(float)GungnirRules.INNATE_TARGETS));
+                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?3f:0f));
                     addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
                     Array.set(phases,i,hit);
                 }
@@ -86,11 +85,38 @@ final class GungnirEpic {
                         .invoke(null,(Object)new float[]{0f,1.2f});
                     add.invoke(anim,action.getField("NO_GRAVITY_TIME").get(null),time);
                 }
-                if(!basic)add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
+                if(!basic){
+                    add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
+                    bindFractureContact(anim);
+                }
                 return anim;
             }catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}
         };
         builder.getClass().getMethod("nextAccessor",String.class,Function.class).invoke(builder,path,factory);
+    }
+    // Server-only timed Epic Fight event. No polling, no client damage packets.
+    private static void bindFractureContact(Object animation) throws ReflectiveOperationException{
+        String base=EF+"api.animation.property.AnimationEvent";
+        Class<?> event=Class.forName(base), e0=Class.forName(base+"$E0");
+        Class<?> eventInterface=Class.forName(base+"$Event"), side=Class.forName(base+"$Side");
+        var original=Class.forName(EF+"world.capabilities.entitypatch.LivingEntityPatch").getMethod("getOriginal");
+        Object callback=java.lang.reflect.Proxy.newProxyInstance(e0.getClassLoader(),new Class<?>[]{e0},(proxy,method,args)->{
+            if(method.getName().equals("fire")){
+                try{
+                    Object owner=original.invoke(args[0]);
+                    if(owner instanceof ServerPlayer player)GungnirSkills.resolveInnate(player);
+                }catch(ReflectiveOperationException|RuntimeException ex){LOG.error("Gungnir fracture contact failed",ex);}
+                return null;
+            }
+            if(method.getName().equals("toString"))return "Gungnir fracture contact";
+            if(method.getName().equals("hashCode"))return System.identityHashCode(proxy);
+            if(method.getName().equals("equals"))return proxy==args[0];
+            return null;
+        });
+        Object timed=Class.forName(base+"$InTimeEvent").getMethod("create",float.class,eventInterface,side)
+            .invoke(null,.36f,callback,side.getField("SERVER").get(null));
+        Object events=Array.newInstance(event,1);Array.set(events,0,timed);
+        animation.getClass().getMethod("addEvents",event.arrayType()).invoke(animation,events);
     }
     private static void action(Object builder,int i) throws ReflectiveOperationException{
         String path="biped/skill/gungnir_cast_"+i;

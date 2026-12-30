@@ -39,5 +39,6 @@ public final class ClientFxBudget {
         return BUDGET.draw(kind,distanceSquared,radius);
     }
 
+    static int tier(){return BUDGET.tier();}
     static int lifetime(int kind){return BUDGET.lifetime(kind);}
 }

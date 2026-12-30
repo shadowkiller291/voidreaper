@@ -14,7 +14,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
@@ -164,7 +164,7 @@ public final class GungnirSkills {
     private static boolean canTarget(ServerPlayer p,LivingEntity x){
         if(x==p || !x.isAlive() || p.isAlliedTo(x) || (x instanceof TamableAnimal a && a.isOwnedBy(p)))return false;
         if(x instanceof Player other)return !other.isSpectator() && p.getServer()!=null && p.getServer().isPvpAllowed() && p.canHarmPlayer(other);
-        return x instanceof Monster || x.getLastHurtByMob()==p;
+        return x instanceof Enemy || x.getLastHurtByMob()==p;
     }
     static List<LivingEntity> targets(ServerPlayer p,Vec3 center,double radius,int limit){
         AABB box=new AABB(center.x-radius,center.y-radius,center.z-radius,center.x+radius,center.y+radius,center.z+radius);
@@ -172,10 +172,50 @@ public final class GungnirSkills {
         all.sort(Comparator.comparingDouble(x->x.distanceToSqr(center)));
         return all.subList(0,Math.min(limit,all.size()));
     }
-    private static void damage(ServerPlayer p,LivingEntity x,float factor){
+    private static boolean damage(ServerPlayer p,LivingEntity x,float factor){
         State s=state(p);boolean prior=s.ability;s.ability=true;
-        try{x.hurt(p.damageSources().playerAttack(p),30f*factor*(s.wrathUntil>now(p)?1.2f:1f));}
+        try{return x.hurt(p.damageSources().playerAttack(p),30f*factor*(s.wrathUntil>now(p)?1.2f:1f));}
         finally{s.ability=prior;}
+    }
+
+    /** One authoritative damage pulse at the precise animation contact. */
+    static void resolveInnate(ServerPlayer p){
+        if(!held(p))return;
+        State s=state(p);long tick=now(p);
+        if(tick-s.lastInnateCue<12)return;
+        s.lastInnateCue=tick;
+        Vec3 origin=p.getEyePosition().add(0,-.35,0), aim=p.getLookAngle().normalize();
+        double range=GungnirRules.INNATE_RANGE;
+        var enemies=p.serverLevel().getEntitiesOfClass(LivingEntity.class,
+            p.getBoundingBox().inflate(range),x->{
+                if(!canTarget(p,x)||!p.hasLineOfSight(x))return false;
+                // Evaluate the point on the victim's box closest to the aim ray.
+                AABB box=x.getBoundingBox();
+                Vec3 middle=box.getCenter();
+                double along=Math.max(0,middle.subtract(origin).dot(aim));
+                Vec3 ray=origin.add(aim.scale(along));
+                Vec3 nearest=new Vec3(Math.max(box.minX,Math.min(box.maxX,ray.x)),
+                    Math.max(box.minY,Math.min(box.maxY,ray.y)),Math.max(box.minZ,Math.min(box.maxZ,ray.z)));
+                Vec3 delta=nearest.subtract(origin);double forward=delta.dot(aim),dist=delta.lengthSqr();
+                return GungnirRules.fractureCone(forward,Math.max(0,dist-forward*forward),dist);
+            });
+        enemies.sort(Comparator.comparingDouble(x->x.distanceToSqr(p)));
+        int hits=0,attempted=0;
+        for(LivingEntity x:enemies){
+            if(attempted++>=GungnirRules.INNATE_TARGETS)break;
+            Vec3 at=x.getBoundingBox().getCenter();
+            if(damage(p,x,GungnirRules.INNATE_HITS)){
+                hits++;
+                GungnirFx.fracture(p.serverLevel(),at,aim,Math.max(.7,Math.min(2.2,x.getBbHeight()*.6)));
+            }
+        }
+        if(hits>0){
+            message(p,"✦ Serment des Runes • "+GungnirRules.INNATE_HITS+" impacts × "+hits+" cible(s) ✦");
+            p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.9f,1.2f);
+        }else{
+            // A miss still shows the spatial fracture, but does not award a hit or damage.
+            GungnirFx.fracture(p.serverLevel(),origin.add(aim.scale(3.0)),aim,.9);
+        }
     }
 
     @SubscribeEvent public static void guard(LivingHurtEvent e){
@@ -185,23 +225,15 @@ public final class GungnirSkills {
     }
     @SubscribeEvent public static void comboDamage(LivingHurtEvent e){
         if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !canTarget(p,e.getEntity()) || e.getAmount()<=0)return;
-        State s=state(p);if(s.ability||GungnirEpic.innateHit(e.getSource()))return;
+        State s=state(p);if(s.ability)return;
+        if(GungnirEpic.innateHit(e.getSource())){e.setCanceled(true);return;}
         int combo=now(p)-s.lastHit>GungnirRules.RESET?0:s.combo;
         e.setAmount(e.getAmount()*GungnirRules.multiplier(combo)*(s.wrathUntil>now(p)?1.2f:1f));
     }
     @SubscribeEvent public static void comboHit(LivingDamageEvent e){
         if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !canTarget(p,e.getEntity()) || e.getAmount()<=0)return;
         State s=state(p);if(s.ability)return;
-        if(GungnirEpic.innateHit(e.getSource())){
-            GungnirFx.shock(p.serverLevel(),e.getEntity().position().add(0,e.getEntity().getBbHeight()*.6,0),9);
-            long tick=now(p);
-            if(tick-s.lastInnateCue>12){
-                s.lastInnateCue=tick;
-                message(p,"✦ Serment des Runes • "+GungnirRules.INNATE_HITS+" impacts simultanés ✦");
-                p.serverLevel().playSound(null,e.getEntity().blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.8f,1.35f);
-            }
-            return;
-        }
+        if(GungnirEpic.innateHit(e.getSource()))return;
         if(now(p)-s.lastHit>GungnirRules.RESET)s.combo=s.discharge=0;
         s.lastHit=now(p);s.combo=Math.min(5,s.combo+1);s.discharge++;
         Vec3 at=e.getEntity().position().add(0,e.getEntity().getBbHeight()*.6,0);

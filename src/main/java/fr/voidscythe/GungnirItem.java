@@ -59,6 +59,7 @@ public final class GungnirItem extends SwordItem {
         }
         tip.add(gold("Innate • Serment des Runes"));
         tip.add(muted("100 points de charge • 100 impacts simultanés • 4 cibles max"));
+        tip.add(muted("Fracture spatiale : cône de 7,5 blocs • ennemis visibles"));
         tip.add(gold("Souffle de Gungnir"));
         tip.add(muted("Éclairs dorés à chaque impact. Décharge tous les 5 coups."));
         tip.add(muted("ᚷ  ─── ◈ ───  ᛟ"));
