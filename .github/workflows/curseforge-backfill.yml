@@ -1,4 +1,4 @@
-name: CurseForge backfill 1.3.1-1.3.3
+name: CurseForge backfill 1.3.4-1.3.5
 on:
   push:
     paths:
@@ -18,22 +18,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: astral-paradox-mod
-          run-id: 52796852420
+          run-id: 52803790326
           github-token: ${{ github.token }}
-          path: releases/1.3.1
+          path: releases/1.3.4
       - uses: actions/download-artifact@v4
         with:
           name: astral-paradox-mod
-          run-id: 52798595500
+          run-id: 52809882822
           github-token: ${{ github.token }}
-          path: releases/1.3.2
-      - uses: actions/download-artifact@v4
-        with:
-          name: astral-paradox-mod
-          run-id: 52799392260
-          github-token: ${{ github.token }}
-          path: releases/1.3.3
-      - name: Validate and submit three distinct releases
+          path: releases/1.3.5
+      - name: Validate and submit two distinct releases
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
@@ -42,9 +36,8 @@ jobs:
           token=os.environ['CURSEFORGE_TOKEN']
           assert token, 'Missing author token'
           changes={
-            '1.3.1':'EN: Reworked Gungnir as an engraved black-steel spear.\nFR : Refonte de Gungnir en lance d’acier noir gravé.',
-            '1.3.2':'EN: Angular Norse-inspired Gungnir model, sculpted fittings and ribbons.\nFR : Nouveau modèle nordique angulaire, montures sculptées et bandelettes.',
-            '1.3.3':'EN: Extended Gungnir haft by 31%, preserving blade and grip.\nFR : Manche de Gungnir allongé de 31 %, lame et prise conservées.'
+            '1.3.4':'EN: Gungnir animation and adaptive runic effects overhaul.\nFR : Refonte des animations et effets runiques adaptatifs de Gungnir.',
+            '1.3.5':'EN: Fixed spear capability and Serment des Runes binding.\nFR : Correction du profil de lance et de la liaison du Serment des Runes.'
           }
           jars={}
           for version in changes:
