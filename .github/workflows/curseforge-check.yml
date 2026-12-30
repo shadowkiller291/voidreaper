@@ -16,6 +16,7 @@ jobs:
           PROJECT_ID: '1917981'
         run: |
           set -eu
+          echo 'Fresh connection check (no upload)'
           if [ -z "$CURSEFORGE_TOKEN" ]; then
             echo "::error::CURSEFORGE_TOKEN is missing"
             exit 1
