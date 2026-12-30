@@ -3,8 +3,8 @@
   "collider": {
     "number": 3,
     "center": [
-      0,
-      0,
+      0.0,
+      0.0,
       -0.78
     ],
     "size": [

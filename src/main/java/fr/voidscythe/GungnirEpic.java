@@ -2,6 +2,9 @@ package fr.voidscythe;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraftforge.event.TickEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -10,6 +13,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import java.lang.reflect.Array;
+import java.lang.reflect.Method;
 import java.util.Objects;
 import java.util.function.Function;
 import org.slf4j.Logger;
@@ -30,6 +34,7 @@ final class GungnirEpic {
             var event=Class.forName(EF+"api.forgeevent.SkillBuildEvent").asSubclass(Event.class);
             bus.addListener(EventPriority.LOWEST,false,event,GungnirEpic::registerSkill);
             MinecraftForge.EVENT_BUS.addListener(GungnirEpic::checkBinding);
+            MinecraftForge.EVENT_BUS.addListener(GungnirEpic::refreshBinding);
         }catch(ReflectiveOperationException|LinkageError ex){LOG.error("Gungnir skill registration unavailable",ex);}
     }
     // Epic Fight permits exactly one AnimationBuilder per namespace. Called from the existing builder,
@@ -164,16 +169,88 @@ final class GungnirEpic {
             LOG.info("Registered {} with one aggregate 100-strike contact",ID);
         }catch(Exception|LinkageError ex){LOG.error("Could not register {}",ID,ex);}
     }
+    // Cache the API lookup and inspect only held Gungnir, once per second.
+    // The datapack remains the source of truth: never apply an artificial skill to a sword.
+    private static Binding binding;
+    private static boolean bindingErrorLogged;
+    private static final class Binding {
+        private static Class<?> type(String path) throws ClassNotFoundException {
+            return Class.forName(EF+path);
+        }
+        final Class<?> capability=type("world.capabilities.item.CapabilityItem");
+        final Class<?> patchType=type("world.capabilities.entitypatch.player.PlayerPatch");
+        final Class<?> serverPatch=type("world.capabilities.entitypatch.player.ServerPlayerPatch");
+        final Class<?> container=type("skill.SkillContainer");
+        final Class<?> caps=type("world.capabilities.EpicFightCapabilities");
+        final Method registered=type("api.data.reloader.SkillManager").getMethod("getSkill",String.class);
+        final Method capabilityOf=caps.getMethod("getItemStackCapability",ItemStack.class);
+        final Method patch=caps.getMethod("getEntityPatch",Entity.class,Class.class);
+        final Method category=capability.getMethod("getWeaponCategory");
+        final Object spear=type("world.capabilities.item.CapabilityItem$WeaponCategories").getField("SPEAR").get(null);
+        final Method bound=capability.getMethod("getInnateSkill",patchType,ItemStack.class);
+        final Method equip=capability.getMethod("changeWeaponInnateSkill",patchType,ItemStack.class);
+        final Method getSlot=patchType.getMethod("getSkill",type("skill.SkillSlot"));
+        final Object innate=type("skill.SkillSlots").getField("WEAPON_INNATE").get(null);
+        final Method getSkill=container.getMethod("getSkill");
+        final Method disabled=container.getMethod("isDisabled");
+        Binding() throws ReflectiveOperationException {}
+        boolean correct(Object cap,Object player,ItemStack stack,Object expected) throws ReflectiveOperationException {
+            return expected!=null && cap!=null && category.invoke(cap)==spear && bound.invoke(cap,player,stack)==expected;
+        }
+    }
+    private static Binding binding() throws ReflectiveOperationException {
+        if(binding==null)binding=new Binding();
+        return binding;
+    }
     private static void checkBinding(ServerStartedEvent event){
+        bindingErrorLogged=false;
         try{
+            Binding b=binding();
             ItemStack stack=new ItemStack(VoidMod.GUNGNIR.get());
-            Object expected=Class.forName(EF+"api.data.reloader.SkillManager").getMethod("getSkill",String.class).invoke(null,ID);
-            Object capability=Class.forName(EF+"world.capabilities.EpicFightCapabilities").getMethod("getItemStackCapability",ItemStack.class).invoke(null,stack);
-            Object actual=Class.forName(EF+"world.capabilities.item.CapabilityItem").getMethod("getInnateSkill",
-                Class.forName(EF+"world.capabilities.entitypatch.player.PlayerPatch"),ItemStack.class).invoke(capability,null,stack);
-            if(expected==null||expected!=actual)LOG.error("{} binding failed: registered={}, equipped={}",ID,expected,actual);
-            else LOG.info("{} correctly bound to gungnir",ID);
-        }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){LOG.error("Could not verify {}",ID,ex);}
+            Object expected=b.registered.invoke(null,ID);
+            Object cap=b.capabilityOf.invoke(null,stack);
+            if(!b.correct(cap,null,stack,expected)){
+                LOG.error("{} binding failed: registered={}, category={}. Inspect Gungnir weapon type datapack errors.",ID,expected,b.category.invoke(cap));
+                bindingErrorLogged=true;
+            }else LOG.info("{} correctly bound to gungnir (SPEAR)",ID);
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){
+            LOG.error("Could not verify {}",ID,ex);
+            bindingErrorLogged=true;
+        }
+    }
+    private static void refreshBinding(TickEvent.PlayerTickEvent event){
+        if(event.phase!=TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)
+            || p.tickCount%20!=0 || !GungnirSkills.held(p))return;
+        try{
+            Binding b=binding();
+            Object expected=b.registered.invoke(null,ID);
+            Object patch=b.patch.invoke(null,p,b.serverPatch);
+            if(expected==null||patch==null)return;
+            ItemStack held=p.getMainHandItem();
+            Object cap=b.capabilityOf.invoke(null,held);
+            if(!b.correct(cap,patch,held,expected)){
+                // An existing stack can retain the old capability after a datapack reload.
+                // Preserve durability, enchantments and NBT, and only replace with a verified lance.
+                if(p.isUsingItem())return;
+                ItemStack refreshed=held.copy();
+                Object freshCap=b.capabilityOf.invoke(null,refreshed);
+                if(!b.correct(freshCap,patch,refreshed,expected)||!ItemStack.matches(held,refreshed)
+                    ||p.getMainHandItem()!=held)return;
+                p.setItemInHand(InteractionHand.MAIN_HAND,refreshed);
+                held=refreshed;
+                cap=freshCap;
+            }
+            Object slot=b.getSlot.invoke(patch,b.innate);
+            if(slot!=null && (b.getSkill.invoke(slot)!=expected || (boolean)b.disabled.invoke(slot))){
+                b.equip.invoke(cap,patch,held);
+                LOG.info("Gungnir innate slot resynchronized via its native spear capability");
+            }
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){
+            if(!bindingErrorLogged){
+                LOG.error("Could not synchronize {}",ID,ex);
+                bindingErrorLogged=true;
+            }
+        }
     }
     static boolean innateHit(Object source){
         if(!ModList.get().isLoaded("epicfight"))return false;
