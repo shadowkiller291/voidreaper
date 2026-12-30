@@ -11,10 +11,10 @@ import java.util.WeakHashMap;
 final class GungnirFx {
     private static final DustParticleOptions GOLD=new DustParticleOptions(new Vector3f(1f,.68f,.13f),.65f);
     private static final WeakHashMap<ServerLevel,Budget> BUDGETS=new WeakHashMap<>();
-    private static final class Budget{long time=Long.MIN_VALUE;int count,large;}
+    private static final class Budget{long time=Long.MIN_VALUE,lastThunder=Long.MIN_VALUE/2;int count,large,bolts;}
     private static int reserve(ServerLevel lv,int count){
         Budget b=BUDGETS.computeIfAbsent(lv,k->new Budget());
-        if(b.time!=lv.getGameTime()){b.time=lv.getGameTime();b.count=0;b.large=0;}
+        if(b.time!=lv.getGameTime()){b.time=lv.getGameTime();b.count=0;b.large=0;b.bolts=0;}
         count=Math.min(count,32-b.count);
         if(count<=0)return 0;
         b.count+=count;return count;
@@ -30,7 +30,7 @@ final class GungnirFx {
     }
     private static boolean composite(ServerLevel lv,Vec3 at,Vec3 direction,double radius,int style){
         Budget b=BUDGETS.computeIfAbsent(lv,k->new Budget());
-        if(b.time!=lv.getGameTime()){b.time=lv.getGameTime();b.count=0;b.large=0;}
+        if(b.time!=lv.getGameTime()){b.time=lv.getGameTime();b.count=0;b.large=0;b.bolts=0;}
         if(b.large>=4)return false;
         b.large++;
         // Positive dy retains the fracture packet; negative dy is a bounded visual-only glyph code.
@@ -38,6 +38,21 @@ final class GungnirFx {
         lv.sendParticles(VoidParticles.GUNGNIR_FRACTURE.get(),at.x,at.y,at.z,0,
             direction.x,payload,direction.z,1);
         return true;
+    }
+    /** One directional sky-to-target bolt, no vanilla LightningBolt, no ambient damage/fire.
+     * The owner never receives damage since actual damage is resolved only on selected enemies. */
+    static void lightning(ServerLevel lv,Vec3 at,boolean strong){
+        Budget b=BUDGETS.computeIfAbsent(lv,k->new Budget());
+        if(b.time!=lv.getGameTime()){b.time=lv.getGameTime();b.count=0;b.large=0;b.bolts=0;}
+        if(b.bolts>=16)return; // visual-only ceiling; does not limit actual strikes
+        b.bolts++;
+        if(strong&&lv.getGameTime()-b.lastThunder>=4){
+            b.lastThunder=lv.getGameTime();
+            lv.playSound(null,at.x,at.y,at.z,net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_IMPACT,
+                net.minecraft.sounds.SoundSource.PLAYERS,.55f,1.35f);
+        }
+        lv.sendParticles(VoidParticles.GUNGNIR_FRACTURE.get(),at.x,at.y,at.z,0,
+            0,-(40+(strong?5.5:2.6)),0,1);
     }
     static void fracture(ServerLevel lv,Vec3 at,Vec3 direction,double radius){
         if(composite(lv,at,direction,radius,0))shock(lv,at,5);

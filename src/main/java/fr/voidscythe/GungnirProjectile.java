@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -27,7 +29,8 @@ public final class GungnirProjectile extends ThrowableItemProjectile {
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
     @Override public void tick(){
         if(!level().isClientSide){
-            if(!(getOwner() instanceof ServerPlayer owner) || !GungnirSkills.validFlight(owner,this)){discard();return;}
+            if(!(getOwner() instanceof ServerPlayer owner)){discard();return;}
+            if(!GungnirSkills.validFlight(owner,this)){GungnirSkills.endFlight(owner,this);discard();return;}
             if(origin==null)origin=position();
             Vec3 next=position().add(getDeltaMovement());
             if(tickCount>=80 || origin.distanceToSqr(next)>GungnirRules.RANGE*GungnirRules.RANGE
@@ -37,6 +40,12 @@ public final class GungnirProjectile extends ThrowableItemProjectile {
         if(!isRemoved() && getDeltaMovement().lengthSqr()>.001) setDeltaMovement(getDeltaMovement().normalize().scale(3.2));
         if(!level().isClientSide && !isRemoved() && tickCount%4==0)
             GungnirFx.sparks((ServerLevel)level(),position(),2,.06);
+    }
+    @Override protected boolean canHitEntity(Entity entity){
+        if(!super.canHitEntity(entity))return false;
+        if(!level().isClientSide && getOwner() instanceof ServerPlayer owner)
+            return entity instanceof LivingEntity living && CombatTargets.area(owner,living);
+        return true;
     }
     @Override protected void onHit(HitResult result){
         if(!level().isClientSide && getOwner() instanceof ServerPlayer owner){

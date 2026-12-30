@@ -20,6 +20,7 @@ public final class VoidCombos {
     private static final class Buf {
         final StringBuilder seq = new StringBuilder();
         int stamp;
+        CombatCast.Token hand;
     }
 
     private static final Map<UUID, Buf> BUFS = new HashMap<>();
@@ -33,12 +34,14 @@ public final class VoidCombos {
     public static void onClick(ServerPlayer p, int button) {
         if (!(p.getMainHandItem().getItem() instanceof VoidScytheItem)) return;
         Buf b = BUFS.computeIfAbsent(p.getUUID(), k -> new Buf());
+        if (b.hand==null || !b.hand.valid()){b.seq.setLength(0);b.hand=CombatCast.capture(p);}
+        if(b.hand==null)return;
         if (b.seq.length() >= 6) b.seq.setLength(0);
         b.seq.append(button == 0 ? 'G' : 'D');
         final int stamp = ++b.stamp;
 
         Scheduler.later(GAP_TICKS, () -> {
-            if (b.stamp != stamp) return; // un clic plus récent a prolongé la séquence
+            if (b.stamp != stamp || b.hand==null || !b.hand.valid()) return; // un clic plus récent a prolongé la séquence
             String s = b.seq.toString();
             b.seq.setLength(0);
             int skill = switch (s) {

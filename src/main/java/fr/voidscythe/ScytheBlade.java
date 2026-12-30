@@ -35,10 +35,10 @@ public final class ScytheBlade {
         final Method armature=patch.getMethod("getArmature");
         final Method rightTool=Class.forName(EF+"model.armature.types.ToolHolderArmature").getMethod("rightToolJoint");
         Api() throws ReflectiveOperationException {}
-        Object[] colliders() throws ReflectiveOperationException {
-            Object[] result=new Object[BOXES.length];
-            for(int i=0;i<BOXES.length;i++){
-                double[] b=BOXES[i];
+        Object[] colliders(double[][] boxes) throws ReflectiveOperationException {
+            Object[] result=new Object[boxes.length];
+            for(int i=0;i<boxes.length;i++){
+                double[] b=boxes[i];
                 result[i]=constructor.newInstance(3,b[0],b[1],b[2],b[3],b[4],b[5]);
             }
             return result;
@@ -51,10 +51,13 @@ public final class ScytheBlade {
     }
     /** Local moves use Epic Fight's native union of colliders and phase deduplication. */
     static void attach(Object phases,Object tool) throws ReflectiveOperationException {
+        attach(phases,tool,BOXES);
+    }
+    static void attach(Object phases,Object tool,double[][] boxes) throws ReflectiveOperationException {
         Api a=api();
         var field=phases.getClass().getComponentType().getField("colliders");
         for(int p=0;p<Array.getLength(phases);p++){
-            Object[] colliders=a.colliders();
+            Object[] colliders=a.colliders(boxes);
             Object pairs=Array.newInstance(a.pair,colliders.length);
             for(int i=0;i<colliders.length;i++)Array.set(pairs,i,a.of.invoke(null,tool,colliders[i]));
             field.set(Array.get(phases,p),pairs);
@@ -65,12 +68,16 @@ public final class ScytheBlade {
     private static final ThreadLocal<Object[]> SWEEP=new ThreadLocal<>();
     public static List<Entity> collide(Object patch,Object animation,float from,float to,float speed)
         throws ReflectiveOperationException {
+        return collide(patch,animation,from,to,speed,BOXES,SWEEP);
+    }
+    static List<Entity> collide(Object patch,Object animation,float from,float to,float speed,double[][] boxes,ThreadLocal<Object[]> cache)
+        throws ReflectiveOperationException {
         Api a=api;
         if(a==null)a=api();
         Object tool=a.rightTool.invoke(a.armature.invoke(patch));
         if(tool==null)return null;
-        Object[] colliders=SWEEP.get();
-        if(colliders==null){colliders=a.colliders();SWEEP.set(colliders);}
+        Object[] colliders=cache.get();
+        if(colliders==null){colliders=a.colliders(boxes);cache.set(colliders);}
         LinkedHashSet<Entity> unique=new LinkedHashSet<>();
         for(Object collider:colliders){
             Object hits=a.collide.invoke(collider,patch,animation,from,to,tool,speed);

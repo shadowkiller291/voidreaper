@@ -315,7 +315,7 @@ final class EchoDuVide {
                     Array.set(phases, 5, createPhase.newInstance(2.2f, 2.26f, 2.33f, 3.29f, 3.52f, Float.MAX_VALUE, joint, null));
                 }
                 ScytheBlade.attach(phases,joint);
-                if (!counter) sixTargets(phases);
+                sixTargets(phases);
                 Object attack = constructor.newInstance(.08f, accessor, armature, phases);
                 attackType.getMethod("setResourceLocation", String.class, String.class)
                         .invoke(attack, VoidMod.MOD_ID, path);

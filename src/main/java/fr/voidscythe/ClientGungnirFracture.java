@@ -19,7 +19,7 @@ public final class ClientGungnirFracture {
     private ClientGungnirFracture(){}
     @SubscribeEvent public static void register(RegisterParticleProvidersEvent e){
         e.registerSpriteSet(VoidParticles.GUNGNIR_FRACTURE.get(),sprites->(type,level,x,y,z,dx,dy,dz)->
-            ClientFxBudget.spawn(1,x,y,z,decodedRadius(dy))?new Fracture(level,x,y,z,dx,dy,dz,sprites):null);
+            ClientFxBudget.spawn(dy<=-40?3:1,x,y,z,decodedRadius(dy))?new Fracture(level,x,y,z,dx,dy,dz,sprites):null);
     }
     private static double decodedRadius(double dy){return dy>=0?3.55:Math.abs(dy)%8;}
     private static final class Fracture extends TextureSheetParticle {
@@ -30,8 +30,8 @@ public final class ClientGungnirFracture {
         final float aimX,aimY,aimZ,upX,upY,upZ;
         Fracture(ClientLevel level,double x,double y,double z,double dx,double dy,double dz,SpriteSet sprites){
             super(level,x,y,z);
-            mode=dy>=0?0:Math.min(4,Math.max(1,(int)(-dy/8)));
-            segments=mode==0?new float[108][8]:new float[0][];
+            mode=dy>=0?0:Math.min(5,Math.max(1,(int)(-dy/8)));
+            segments=mode==0?new float[108][8]:mode==5?new float[18][8]:new float[0][];
             radius=(float)Mth.clamp(decodedRadius(dy),.5,6);
             double len=Math.sqrt(dx*dx+dz*dz);
             if(len<.001){dx=0;dz=1;len=1;}
@@ -41,8 +41,9 @@ public final class ClientGungnirFracture {
             float horizontal=(float)Math.sqrt(Math.max(0,1-aimY*aimY));
             aimX=fx*horizontal;aimZ=fz*horizontal;
             upX=-fx*aimY;upY=horizontal;upZ=-fz*aimY;
-            lifetime=mode==0?10:mode==3?12:9;hasPhysics=false;gravity=0;xd=yd=zd=0;
+            lifetime=mode==0?10:mode==3?12:mode==5?7:9;hasPhysics=false;gravity=0;xd=yd=zd=0;
             setSprite(sprites.get(0,1));quadSize=radius*2.7f;
+            if(mode==5){buildBolt();return;}
             if(mode!=0)return;
             // Ten layers of ten alternating diagonal cuts along the aim cone.
             // One coherent golden fracture, not one particle system per victim.
@@ -76,17 +77,49 @@ public final class ClientGungnirFracture {
                 second[6]=.031f;second[7]=2;
             }
         }
+        // A branched, luminous sky-to-impact bolt. Stable geometry for its whole short lifetime.
+        private void buildBolt(){
+            float height=5f+radius*2f;
+            float ax=0,ay=0,az=0;
+            for(int i=0;i<12;i++){
+                float by=height*(i+1)/12f;
+                float bx=(random.nextFloat()-.5f)*(.45f+i*.12f);
+                float bz=(random.nextFloat()-.5f)*(.45f+i*.12f);
+                float[] t=segments[i];
+                t[0]=ax;t[1]=ay;t[2]=az;t[3]=bx;t[4]=by;t[5]=bz;
+                t[6]=.050f+radius*.009f;t[7]=3;
+                ax=bx;ay=by;az=bz;
+            }
+            // Six side branches originate from the main channel, not disconnected particles.
+            for(int i=0;i<6;i++){
+                float[] base=segments[2+i],b=segments[12+i];
+                b[0]=base[3];b[1]=base[4];b[2]=base[5];
+                b[3]=b[0]+(i%2==0?1:-1)*(.5f+random.nextFloat()*1.25f);
+                b[4]=b[1]+.45f+random.nextFloat();
+                b[5]=b[2]+(random.nextFloat()-.5f)*1.5f;b[6]=.018f;b[7]=1;
+            }
+        }
+        private void bolt(VertexConsumer out,float px,float py,float pz,float alpha,int tier){
+            // Preserve the entire primary channel at all quality levels; scale only secondary branches.
+            for(int i=0;i<12;i++){
+                float[] t=segments[i];float w=t[6];
+                t[6]=w*2.7f;t[7]=0;ribbon(out,t,px,py,pz,alpha*.24f,0,0);
+                t[6]=w;t[7]=3;ribbon(out,t,px,py,pz,alpha,0,0);
+            }
+            for(int i=12;i<12+(tier==0?6:tier==1?3:0);i++)ribbon(out,segments[i],px,py,pz,alpha*.8f,0,0);
+        }
         @Override public ParticleRenderType getRenderType(){return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;}
         @Override public int getLightColor(float partial){return 0xF000F0;}
         @Override public void render(VertexConsumer out,Camera camera,float partial){
             Vec3 cam=camera.getPosition();
             float px=(float)(x-cam.x),py=(float)(y-cam.y),pz=(float)(z-cam.z);
             double dist=px*px+py*py+pz*pz;
-            if(!ClientFxBudget.draw(1,dist,radius))return;
+            if(!ClientFxBudget.draw(mode==5?3:1,dist,radius))return;
             int tier=ClientFxBudget.tier();
             int count=tier==0&&dist<196?100:tier==2?22:48;
             float progress=(age+partial)/lifetime;
             float alpha=(1-progress)*(1-progress);
+            if(mode==5){bolt(out,px,py,pz,alpha,tier);return;}
             if(mode!=0){glyph(out,px,py,pz,alpha,progress,tier);return;}
             float glitch=(age%2==0?1:-1)*.065f*(1-progress);
             // At peak quality: 100 simultaneous cuts + 8 seams. Recovery exchanges cuts for a golden rune ring.

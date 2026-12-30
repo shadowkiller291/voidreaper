@@ -86,6 +86,36 @@ jobs:
           JAVA
           javac -d /tmp/voidfx src/main/java/fr/voidscythe/VoidFxBudget.java /tmp/voidfx/CheckBudget.java
           java -ea -cp /tmp/voidfx fr.voidscythe.CheckBudget
+      - name: Test shared combat and independent lightning budget
+        run: |
+          mkdir -p /tmp/ap-common
+          javac -d /tmp/ap-common src/main/java/fr/voidscythe/CombatPolicy.java src/main/java/fr/voidscythe/VoidFxBudget.java src/test/java/fr/voidscythe/CombatPolicyCheck.java
+          java -ea -cp /tmp/ap-common fr.voidscythe.CombatPolicyCheck
+      - name: Verify Gungnir blade collision coverage
+        run: |
+          python - <<'PY'
+          import json,re,pathlib
+          root=pathlib.Path('src/main/resources/assets/voidscythe')
+          java=pathlib.Path('src/main/java/fr/voidscythe/SpearBlade.java').read_text()
+          boxes=[tuple(map(float,s.split(','))) for s in re.findall(r'\{([.0-9,\s-]+)\}',java) if s.count(',')==5]
+          assert len(boxes)==3
+          model=json.loads((root/'models/item/gungnir.json').read_text())['base']['display']['thirdperson_righthand']
+          skin=json.loads((root/'item_skins/gungnir.json').read_text())['transforms']['mainhand']['Tool_R']
+          assert model['rotation']==[0,0,0] and model['scale']==[.9]*3 and model['translation']==[0,0,0]
+          assert skin['rotation']==[-90,0,0] and skin['translation']==[0,0,0]
+          vertices=[tuple(map(float,line.split()[1:])) for line in (root/'models/item/obj/gungnir.obj').read_text().splitlines() if line.startswith('v ')]
+          def transform(v):
+              x,y,z=v
+              return (.9*(x-.5),.9*(z-.5),-.9*(y-.5))
+          def covered(v):
+              p=transform(v)
+              return any(all(abs(p[i]-b[i+3])<=b[i] for i in range(3)) for b in boxes)
+          head=[v for v in vertices if v[1]>=.4]
+          shaft=[v for v in vertices if v[1]<=.25]
+          assert head and all(map(covered,head)), [v for v in head if not covered(v)][:10]
+          assert shaft and not any(map(covered,shaft))
+          print(f'{len(head)} spear head vertices covered; rear haft excluded')
+          PY
       - name: Reject invalid Epic Fight collider NBT before compiling
         run: |
           python - <<'PY'

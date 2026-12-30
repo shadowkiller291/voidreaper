@@ -24,9 +24,53 @@ final class EchoFinisher {
     private static final UUID KEY = UUID.fromString("27d801cd-d9ce-4a14-accd-c352d83163e2");
     private static final Map<ServerPlayer, State> STATES = new WeakHashMap<>();
     private static Api api;
+    static record Charge(int stacks,float resource){}
+    private record Pending(ItemStack item,Charge charge,long expires){}
+    private static final Map<ServerPlayer,Pending> TRANSFERS=new WeakHashMap<>();
+
+    /** Capture only the active Echo slot; never copy Gungnir or another weapon's charge. */
+    static Charge captureCharge(ServerPlayer player){
+        if(api==null||!player.isAlive())return null;
+        try{
+            Object patch=api.patch.invoke(null,player,api.player);
+            if(patch==null)return null;
+            Object slot=api.getSlot.invoke(patch,api.innate);
+            return slot!=null&&api.isEcho(slot)?new Charge((int)api.getStack.invoke(slot),(float)api.getResource.invoke(slot)):null;
+        }catch(ReflectiveOperationException|RuntimeException ex){LOG.warn("Cannot capture Echo charge",ex);return null;}
+    }
+    static record HudCharge(int stacks,int max,int resource,int capacity){}
+    static HudCharge hudCharge(ServerPlayer player,boolean spear){
+        if(api==null)return null;
+        try{
+            Object patch=api.patch.invoke(null,player,api.player);
+            if(patch==null)return null;
+            Object slot=api.getSlot.invoke(patch,api.innate);
+            if(slot==null||(boolean)api.disabled.invoke(slot))return null;
+            Object skill=api.getSkill.invoke(slot);
+            if(skill==null||!(spear?GungnirEpic.ID:ID).equals(String.valueOf(api.id.invoke(skill))))return null;
+            return new HudCharge((int)api.getStack.invoke(slot),(int)api.max.invoke(skill),
+                    Math.round((float)api.getResource.invoke(slot)),Math.round((float)api.getMaxResource.invoke(slot)));
+        }catch(ReflectiveOperationException|RuntimeException ex){return null;}
+    }
+    static void transferCharge(ServerPlayer p,ItemStack replacement,Charge charge){
+        if(charge!=null)TRANSFERS.put(p,new Pending(replacement,charge,CombatCast.now(p)+20));
+    }
+    private static void replaceTransfer(ServerPlayer p,ItemStack previous,ItemStack replacement){
+        Pending pending=TRANSFERS.get(p);
+        if(pending!=null&&pending.item()==previous)TRANSFERS.put(p,new Pending(replacement,pending.charge(),pending.expires()));
+    }
+    static void clearPlayer(ServerPlayer p){TRANSFERS.remove(p);STATES.remove(p);}
+
     private static boolean unavailable;
 
     private EchoFinisher() {}
+
+    static boolean claimSpearContact(ServerPlayer p){
+        State state=STATES.get(p);
+        if(state==null||!state.spearCast||state.innateCast==null||!state.innateCast.valid())return false;
+        state.innateCast=null;
+        return true;
+    }
 
     static int charges(ServerPlayer p) {
         State state = STATES.get(p);
@@ -41,6 +85,8 @@ final class EchoFinisher {
         int retry;
         boolean synced;
         int cooldown;
+        CombatCast.Token innateCast;
+        boolean spearCast;
     }
 
     private static final class Api {
@@ -68,6 +114,15 @@ final class EchoFinisher {
         final Method equip = capability.getMethod("changeWeaponInnateSkill", patchType, ItemStack.class);
         final Method disabled = container.getMethod("isDisabled");
         final Method getStack = container.getMethod("getStack");
+        final Method getResource = container.getMethod("getResource");
+        final Method getMaxResource = container.getMethod("getMaxResource");
+        final Method stackSync = type("skill.Skill").getMethod("setStackSynchronize",container,int.class);
+        final Method resourceSync = type("skill.Skill").getMethod("setConsumptionSynchronize",container,float.class);
+        final Class<?> castEvent=type("world.entity.eventlistener.SkillCastEvent");
+        final Method cancelCast=castEvent.getMethod("setCanceled",boolean.class);
+        final Method executable=castEvent.getMethod("isExecutable");
+        final Method canceled=castEvent.getMethod("isCanceled");
+
         final Method id = type("skill.Skill").getMethod("getRegistryName");
         final Method max = type("skill.Skill").getMethod("getMaxStack");
         final Method getListener = player.getMethod("getEventListener");
@@ -90,9 +145,24 @@ final class EchoFinisher {
             Consumer<Object> onCast = event -> {
                 try {
                     Object equipped = castSlot.invoke(event);
-                    if (!isEcho(equipped)) return;
-                    state.playing = false;
-                    state.remaining = (int) getStack.invoke(equipped) == 10 ? 78 : 0;
+                    Object skill=getSkill.invoke(equipped);
+                    if(skill==null)return;
+                    String skillId=String.valueOf(id.invoke(skill));
+                    boolean echo=ID.equals(skillId), spear=GungnirEpic.ID.equals(skillId);
+                    if((!echo&&!spear) || (echo&&!(owner.getMainHandItem().getItem() instanceof VoidScytheItem))
+                            || (spear&&!(owner.getMainHandItem().getItem() instanceof GungnirItem)))return;
+                    if((boolean)canceled.invoke(event))return;
+                    if(CombatCast.busy(owner)||TRANSFERS.containsKey(owner)){
+                        cancelCast.invoke(event,true);return;
+                    }
+                    int stacks=(int)getStack.invoke(equipped);
+                    if(!(boolean)executable.invoke(event)|| (stacks<=0&&!owner.isCreative()))return;
+                    // Keep the manual casts and the two native innates mutually exclusive.
+                    CombatCast.Token token=CombatCast.start(owner,echo?(stacks==10?96:72):17);
+                    if(token==null){cancelCast.invoke(event,true);return;}
+                    state.playing=false;state.remaining=0;
+                    state.innateCast=token;state.spearCast=spear;
+                    state.remaining=echo&&stacks==10?78:0;
                 } catch (ReflectiveOperationException ex) {
                     state.remaining = 0;
                     LOG.error("Cannot read Echo cast", ex);
@@ -167,6 +237,7 @@ final class EchoFinisher {
                 if (!ItemStack.matches(held, refreshed) || p.getMainHandItem() != held)
                     return "objet en cours de changement";
                 p.setItemInHand(InteractionHand.MAIN_HAND, refreshed);
+                replaceTransfer(p,held,refreshed);
                 held = refreshed;
                 cap = freshCap;
             }
@@ -178,14 +249,37 @@ final class EchoFinisher {
             return null;
         }
 
+        void restoreTransfer(ServerPlayer p,Object equipped) throws ReflectiveOperationException {
+            Pending pending=TRANSFERS.get(p);
+            if(pending==null)return;
+            if(p.getMainHandItem()!=pending.item() || CombatCast.now(p)>pending.expires()){
+                TRANSFERS.remove(p);return;
+            }
+            if(equipped==null||!isEcho(equipped)||(boolean)disabled.invoke(equipped))return;
+            Charge saved=pending.charge();
+            int stack=Math.max(0,Math.min(10,saved.stacks()));
+            float limit=(float)getMaxResource.invoke(equipped);
+            if(limit<=0)return;
+            float gauge=Math.max(0f,Math.min(limit,saved.resource()));
+            Object skill=getSkill.invoke(equipped);
+            // Epic Fight's 'set resource to zero' can decrement the stack; write the final stack last.
+            if(stack!=(int)getStack.invoke(equipped)||Math.abs(gauge-(float)getResource.invoke(equipped))>.0001f){
+                if(gauge>=limit&&stack==10)stackSync.invoke(skill,equipped,stack);
+                resourceSync.invoke(skill,equipped,gauge);
+                stackSync.invoke(skill,equipped,stack);
+            }
+            TRANSFERS.remove(p);
+        }
+
         void update(ServerPlayer p) throws ReflectiveOperationException {
-            Object patchObject = patch.invoke(null, p, player);
-            if (patchObject == null) return;
-            State state = STATES.get(p);
-            if (state == null) {
-                state = new State();
-                listen(p, patchObject, state);
-                STATES.put(p, state);
+            Object patchObject=patch.invoke(null,p,player);
+            if(patchObject==null)return;
+            State state=STATES.get(p);
+            if(state==null){
+                state=new State();listen(p,patchObject,state);STATES.put(p,state);
+            }
+            if(!(p.getMainHandItem().getItem() instanceof VoidScytheItem)){
+                TRANSFERS.remove(p);state.remaining=0;state.count=-1;state.synced=false;return;
             }
             Object equipped = getSlot.invoke(patchObject, innate);
             if (!state.synced || equipped == null || !isEcho(equipped) || (boolean) disabled.invoke(equipped)) {
@@ -208,6 +302,7 @@ final class EchoFinisher {
                 equipped = getSlot.invoke(patchObject, innate);
             }
             state.reportError = false;
+            restoreTransfer(p,equipped);
             int stacks = (int) getStack.invoke(equipped);
             if (state.count != stacks) {
                 state.count = stacks;
@@ -216,6 +311,7 @@ final class EchoFinisher {
                         + (stacks == 10 ? " • Retournée prête" : "")), true);
             }
             if (state.remaining <= 0) return;
+            if(state.innateCast==null||!state.innateCast.valid()){state.remaining=0;return;}
             state.remaining--;
             Object echo = lookup.invoke(null, VoidMod.MOD_ID + ":biped/skill/echo_agony");
             if (echo == null) return;
@@ -235,10 +331,12 @@ final class EchoFinisher {
 
     static void tick(TickEvent.PlayerTickEvent event) {
         if (unavailable || event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
-        if (!p.isAlive() || !(p.getMainHandItem().getItem() instanceof VoidScytheItem)) {
+        if (!p.isAlive() || (!(p.getMainHandItem().getItem() instanceof VoidScytheItem) && !(p.getMainHandItem().getItem() instanceof GungnirItem))) {
+            TRANSFERS.remove(p);
             State state = STATES.get(p);
             if (state != null) {
                 state.remaining = 0;
+                state.innateCast=null;
                 state.count = -1;
                 state.synced = false;
                 state.retry = 0;
@@ -246,6 +344,8 @@ final class EchoFinisher {
             }
             return;
         }
+        Pending transfer=TRANSFERS.get(p);
+        if(transfer!=null && (transfer.item()!=p.getMainHandItem()||CombatCast.now(p)>transfer.expires()))TRANSFERS.remove(p);
         try {
             State previous = STATES.get(p);
             if (previous != null && previous.cooldown > 0) {

@@ -61,7 +61,8 @@ public final class GungnirItem extends SwordItem {
         tip.add(muted("100 points de charge • 100 impacts simultanés • toutes les cibles dans le cône"));
         tip.add(muted("Fracture spatiale : cône de 7,5 blocs • ennemis visibles"));
         tip.add(gold("Souffle de Gungnir"));
-        tip.add(muted("Éclairs dorés à chaque impact. Décharge tous les 5 coups."));
+        tip.add(muted("Foudre runique à chaque impact • décharge tous les 5 coups."));
+        tip.add(muted("Ta propre foudre ne peut ni te blesser ni incendier le terrain."));
         tip.add(muted("ᚷ  ─── ◈ ───  ᛟ"));
         tip.add(muted("Forgée par les fils d’Ivaldi, offerte à Odin."));
         tip.add(muted("Une lance qui poursuit le destin de sa cible."));

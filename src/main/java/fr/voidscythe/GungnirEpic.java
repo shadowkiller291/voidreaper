@@ -90,6 +90,7 @@ final class GungnirEpic {
                     addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
                     Array.set(phases,i,hit);
                 }
+                if(basic)SpearBlade.attach(phases,tool);
                 Object anim=ctor.newInstance(.09f,a,rig,phases);
                 boolean napoleonFinish=path.equals(NAPOLEON_FINISH);
                 type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,VoidMod.MOD_ID,path);

@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AttackAnimationMixin {
     @Inject(method="getMaxStrikes",at=@At("HEAD"),cancellable=true,remap=false,require=0)
     private void astral$gungnirTargets(@Coerce Object patch,@Coerce Object phase,CallbackInfoReturnable<Integer> cir){
-        if(EpicFightCombatHooks.unlimitedSpear(this,patch,phase))cir.setReturnValue(Integer.MAX_VALUE);
+        int limit=EpicFightCombatHooks.strikeLimit(this,patch,phase);
+        if(limit>0)cir.setReturnValue(limit); // Integer.MAX_VALUE for Gungnir, six for Mukyoku.
     }
 }

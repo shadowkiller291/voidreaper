@@ -38,12 +38,14 @@ public final class EclipseForm {
     static void activate(ServerPlayer p) {
         ItemStack original = p.getMainHandItem();
         if (original.getItem() != VoidMod.VOID_SCYTHE.get() || VoidScytheItem.getLevel(original) < 200) return;
+        EchoFinisher.Charge charge=EchoFinisher.captureCharge(p);
         ItemStack form = new ItemStack(VoidMod.ECLIPSE_SCYTHE.get());
         if (original.hasTag()) form.setTag(original.getTag().copy());
         form.getOrCreateTag().putLong(UNTIL, now(p) + DURATION);
         form.getOrCreateTag().putUUID(OWNER, p.getUUID());
         p.stopUsingItem();
         p.setItemInHand(InteractionHand.MAIN_HAND, form);
+        EchoFinisher.transferCharge(p,form,charge);
         p.getInventory().setChanged();
         p.displayClientMessage(Component.literal("ÉCLIPSE • 15 secondes"), true);
     }
@@ -61,8 +63,11 @@ public final class EclipseForm {
             if (s.hasTag()) normal.setTag(s.getTag().copy());
             normal.getOrCreateTag().remove(UNTIL);
             normal.getOrCreateTag().remove(OWNER);
-            if (p.getMainHandItem() == s) p.stopUsingItem();
+            boolean held=p.getMainHandItem()==s;
+            EchoFinisher.Charge charge=held?EchoFinisher.captureCharge(p):null;
+            if(held)p.stopUsingItem();
             p.getInventory().setItem(i, normal);
+            if(held)EchoFinisher.transferCharge(p,normal,charge);
             p.getInventory().setChanged();
             return true;
         }

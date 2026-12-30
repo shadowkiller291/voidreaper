@@ -6,6 +6,8 @@ import java.util.List;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import org.slf4j.Logger;
 
 /** Per-item bridge for shared WoM animations. No global edits to their phases, damage or assets. */
@@ -32,27 +34,47 @@ public final class EpicFightCombatHooks {
         Object owner=a.owner.invoke(patch);
         return owner instanceof Player p ? p:null;
     }
-    public static boolean unlimitedSpear(Object animation,Object patch,Object phase){
+    private static final String MOUNT="epicfight:biped/combat/spear_mount_attack";
+    private static boolean sharedSpear(String id){return id.startsWith("wom:biped/combat/napoleon_auto_")||id.equals(MOUNT);}
+    private static boolean sharedScythe(String id){return id.startsWith("wom:biped/combat/agony_")||id.equals(MOUNT);}
+    public static int strikeLimit(Object animation,Object patch,Object phase){
         try{
             Api a=api;if(a==null)a=initialize();
             Player p=mainHandOwner(a,patch,phase);
-            if(p==null||!(p.getMainHandItem().getItem() instanceof GungnirItem))return false;
+            if(p==null)return 0;
             String id=String.valueOf(a.name.invoke(animation));
-            // Never enable the zero-damage native Serment phase; its aggregate damage is handled once at contact.
-            return id.startsWith("wom:biped/combat/napoleon_auto_")
-                ||id.startsWith("voidscythe:biped/combat/gungnir_")
-                ||id.equals("epicfight:biped/combat/spear_mount_attack");
-        }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return false;}
+            boolean scythe=p.getMainHandItem().getItem() instanceof VoidScytheItem && sharedScythe(id);
+            boolean spear=p.getMainHandItem().getItem() instanceof GungnirItem
+                    && (sharedSpear(id)||id.startsWith("voidscythe:biped/combat/gungnir_"));
+            // Never enable the zero-damage native Serment phase.
+            return CombatPolicy.sharedStrikeLimit(scythe,spear);
+        }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return 0;}
     }
-    public static List<Entity> sharedScythe(Object phase,Object patch,Object animation,float from,float to,float speed){
+    private static List<Entity> removeProtected(Player owner,List<Entity> hits){
+        if(hits==null||!(owner instanceof ServerPlayer p))return hits;
+        return new java.util.ArrayList<>(hits.stream().filter(e->!(e instanceof LivingEntity living)||CombatTargets.direct(p,living)).toList());
+    }
+    public static List<Entity> sharedCollision(Object phase,Object patch,Object animation,float from,float to,float speed){
         try{
             Api a=api;if(a==null)a=initialize();
             Player p=mainHandOwner(a,patch,phase);
-            if(p==null||!(p.getMainHandItem().getItem() instanceof VoidScytheItem))return null;
+            if(p==null)return null;
             String id=String.valueOf(a.name.invoke(animation));
-            if(!id.startsWith("wom:biped/combat/agony_")&&!id.equals("epicfight:biped/combat/spear_mount_attack"))return null;
-            return ScytheBlade.collide(patch,animation,from,to,speed);
+            if(p.getMainHandItem().getItem() instanceof VoidScytheItem && sharedScythe(id))
+                return removeProtected(p,ScytheBlade.collide(patch,animation,from,to,speed));
+            if(p.getMainHandItem().getItem() instanceof GungnirItem && sharedSpear(id))
+                return removeProtected(p,SpearBlade.collide(patch,animation,from,to,speed));
+            return null;
         }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return null;}
+    }
+    public static List<Entity> filterNative(Object phase,Object patch,List<Entity> hits){
+        try{
+            Api a=api;if(a==null)a=initialize();
+            Player p=mainHandOwner(a,patch,phase);
+            if(p==null||(!(p.getMainHandItem().getItem() instanceof VoidScytheItem)
+                    && !(p.getMainHandItem().getItem() instanceof GungnirItem)))return hits;
+            return removeProtected(p,hits);
+        }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return hits;}
     }
     private EpicFightCombatHooks(){}
 }

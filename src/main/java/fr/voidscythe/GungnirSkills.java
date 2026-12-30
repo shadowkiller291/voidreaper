@@ -12,10 +12,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -39,7 +36,8 @@ public final class GungnirSkills {
     private static final class State{
         final long[] cooldown=new long[8];
         final StringBuilder input=new StringBuilder(4);
-        long lastClick=Long.MIN_VALUE/2, lastHit=Long.MIN_VALUE/2, lastInnateCue=Long.MIN_VALUE/2, wrathUntil, busyUntil;
+        long lastClick=Long.MIN_VALUE/2, lastHit=Long.MIN_VALUE/2, lastInnateCue=Long.MIN_VALUE/2, wrathUntil;
+        CombatCast.Token inputHand, flightHand;
         int clicksThisTick,combo,discharge;
         boolean ability;
         int castSerial;
@@ -49,11 +47,18 @@ public final class GungnirSkills {
     static boolean held(ServerPlayer p){return p.isAlive() && !p.isSpectator() && p.getMainHandItem().getItem() instanceof GungnirItem;}
     private static long now(ServerPlayer p){return p.serverLevel().getServer().overworld().getGameTime();}
     private static State state(ServerPlayer p){return STATES.computeIfAbsent(p,k->new State());}
+    static int[] remaining(ServerPlayer p){
+        State s=STATES.get(p);int[] out=new int[8];long now=now(p);
+        if(s!=null)for(int i=0;i<8;i++)out[i]=(int)Math.max(0,s.cooldown[i]-now);
+        return out;
+    }
     private static void message(ServerPlayer p,String msg){p.displayClientMessage(Component.literal(msg).withStyle(ChatFormatting.GOLD),true);}
     private static void wear(ServerPlayer p){if(held(p))p.getMainHandItem().hurtAndBreak(1,p,e->e.broadcastBreakEvent(InteractionHand.MAIN_HAND));}
     static void click(ServerPlayer p,int button){
         if(!held(p) || (button!=0 && button!=1))return;
         State s=state(p);long t=now(p);
+        if(s.inputHand==null || !s.inputHand.valid()){s.input.setLength(0);s.inputHand=CombatCast.capture(p);}
+        if(s.inputHand==null)return;
         if(t!=s.lastClick)s.clicksThisTick=0;
         if(++s.clicksThisTick>2)return;
         if(t-s.lastClick>=GungnirRules.WINDOW || s.input.length()>=4)s.input.setLength(0);
@@ -70,10 +75,11 @@ public final class GungnirSkills {
         if(s==null)return;
         long t=now(p);
         if(!held(p)){
-            s.input.setLength(0);s.combo=s.discharge=0;s.flight=null;s.castSerial++;
+            s.input.setLength(0);s.inputHand=null;s.combo=s.discharge=0;s.flight=null;s.flightHand=null;s.castSerial++;
             if(s.wrathUntil!=0)clearWrath(p,s);
             return;
         }
+        if(s.inputHand!=null && !s.inputHand.valid()){s.input.setLength(0);s.inputHand=null;}
         if(t-s.lastHit>GungnirRules.RESET)s.combo=s.discharge=0;
         if(s.wrathUntil!=0 && t>=s.wrathUntil)clearWrath(p,s);
         if(s.input.length()>0 && t-s.lastClick>=GungnirRules.WINDOW){
@@ -85,17 +91,19 @@ public final class GungnirSkills {
         if(e.getEntity() instanceof ServerPlayer p){State s=STATES.remove(p);if(s!=null)clearWrath(p,s);}
     }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){
-        if(e.getEntity() instanceof ServerPlayer p){State s=STATES.get(p);if(s!=null){s.flight=null;s.input.setLength(0);s.combo=s.discharge=0;s.castSerial++;clearWrath(p,s);}}
+        if(e.getEntity() instanceof ServerPlayer p){State s=STATES.get(p);if(s!=null){s.flight=null;s.flightHand=null;s.input.setLength(0);s.inputHand=null;s.combo=s.discharge=0;s.castSerial++;clearWrath(p,s);}}
     }
     static void cast(ServerPlayer p,int skill){
         if(!held(p) || skill<0 || skill>=8)return;
         State s=state(p);long t=now(p);
-        if(t<s.busyUntil)return;
+        if(CombatCast.busy(p))return;
         if(t<s.cooldown[skill]){message(p,GungnirRules.NAMES[skill]+" • "+((s.cooldown[skill]-t+19)/20)+" s");return;}
         if(skill==0 && s.flight!=null)return;
+        CombatCast.Token cast=CombatCast.start(p,new int[]{15,16,14,19,16,19,19,20}[skill]);
+        if(cast==null)return;
         p.stopUsingItem();
         // Direct keys and mouse sequences share cooldowns, range checks and server authority.
-        s.busyUntil=t+new int[]{15,16,14,19,16,19,19,20}[skill];s.cooldown[skill]=t+GungnirRules.COOLDOWN[skill];s.input.setLength(0);
+        s.cooldown[skill]=t+GungnirRules.COOLDOWN[skill];s.input.setLength(0);
         message(p,"✦ "+GungnirRules.NAMES[skill]+" ✦");
         // Play in Epic Fight mode; resolve mechanics at the corresponding contact frame.
         int serial=++s.castSerial;
@@ -104,7 +112,7 @@ public final class GungnirSkills {
         if(GungnirEpic.play(p,skill)){
             int delay=new int[]{6,6,3,9,7,9,8,8}[skill];
             Scheduler.later(delay,()->{
-                if(held(p)&&p.serverLevel()==level&&p.getMainHandItem()==original&&
+                if(cast.valid()&&held(p)&&p.serverLevel()==level&&p.getMainHandItem()==original&&
                     STATES.get(p)==s&&s.castSerial==serial&&p.connection!=null)
                     resolve(p,skill,s,now(p),true);
             });
@@ -114,8 +122,8 @@ public final class GungnirSkills {
         if(skill==0){
             GungnirProjectile spear=new GungnirProjectile(p.serverLevel(),p);
             spear.shootFromRotation(p,p.getXRot(),p.getYRot(),0f,3.2f,0f);
-            s.flight=spear.getUUID();
-            if(!p.serverLevel().addFreshEntity(spear)){s.flight=null;s.cooldown[skill]=t;return;}
+            s.flight=spear.getUUID();s.flightHand=CombatCast.capture(p);
+            if(!p.serverLevel().addFreshEntity(spear)){s.flight=null;s.flightHand=null;s.cooldown[skill]=t;return;}
             if(!animated)p.swing(InteractionHand.MAIN_HAND,true);
             GungnirFx.streak(p.serverLevel(),p.getEyePosition().add(p.getLookAngle().scale(1.4)),p.getLookAngle(),1.1);
             p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_THROW,SoundSource.PLAYERS,1f,1.2f);
@@ -145,7 +153,7 @@ public final class GungnirSkills {
             if(!animated)p.swing(InteractionHand.MAIN_HAND,true);
         }else if(skill==1){
             Vec3 d=p.getLookAngle();Vec3 c=p.getEyePosition().add(d.scale(3.5));
-            for(LivingEntity x:targets(p,c,3,3)){
+            for(LivingEntity x:targets(p,c,3,Integer.MAX_VALUE)){
                 Vec3 toward=x.getEyePosition().subtract(p.getEyePosition()).normalize();
                 if(d.dot(toward)>.65 && p.hasLineOfSight(x))damage(p,x,1.65f);
             }
@@ -154,9 +162,9 @@ public final class GungnirSkills {
             GungnirFx.streak(p.serverLevel(),c,d,1.9);
         }else if(skill==3 || skill==5){
             double radius=skill==3?6:4.5;
-            for(LivingEntity x:targets(p,p.position(),radius,6)){
+            for(LivingEntity x:targets(p,p.position(),radius,Integer.MAX_VALUE)){
                 if(!p.hasLineOfSight(x))continue;
-                damage(p,x,skill==3?.70f:1.15f);
+                if(!damage(p,x,skill==3?.70f:1.15f))continue;
                 Vec3 d=x.position().subtract(p.position()).multiply(1,0,1).normalize();
                 x.push(d.x*(skill==3?.95:.42),skill==3?.28:.78,d.z*(skill==3?.95:.42));x.hurtMarked=true;
             }
@@ -169,34 +177,33 @@ public final class GungnirSkills {
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_HIT_GROUND,SoundSource.PLAYERS,.8f,1.2f);
     }
 
-    private static boolean canTarget(ServerPlayer p,LivingEntity x){
-        if(x==p || !x.isAlive() || p.isAlliedTo(x) || (x instanceof TamableAnimal a && a.isOwnedBy(p)))return false;
-        if(x instanceof Player other)return !other.isSpectator() && p.getServer()!=null && p.getServer().isPvpAllowed() && p.canHarmPlayer(other);
-        return x instanceof Enemy || x.getLastHurtByMob()==p;
-    }
     static List<LivingEntity> targets(ServerPlayer p,Vec3 center,double radius,int limit){
-        AABB box=new AABB(center.x-radius,center.y-radius,center.z-radius,center.x+radius,center.y+radius,center.z+radius);
-        List<LivingEntity> all=p.serverLevel().getEntitiesOfClass(LivingEntity.class,box,x->canTarget(p,x)&&x.distanceToSqr(center)<radius*radius);
-        all.sort(Comparator.comparingDouble(x->x.distanceToSqr(center)));
+        List<LivingEntity> all=CombatTargets.around(p,center,radius,true);
         return all.subList(0,Math.min(limit,all.size()));
     }
     private static boolean damage(ServerPlayer p,LivingEntity x,float factor){
+        if(!CombatTargets.area(p,x))return false;
         State s=state(p);boolean prior=s.ability;s.ability=true;
-        try{return x.hurt(p.damageSources().playerAttack(p),30f*factor*(s.wrathUntil>now(p)?1.2f:1f));}
-        finally{s.ability=prior;}
+        try{
+            Vec3 at=x.getBoundingBox().getCenter();
+            boolean hit=x.hurt(p.damageSources().playerAttack(p),30f*factor*(s.wrathUntil>now(p)?1.2f:1f));
+            // The directed lightning is attached to this authoritative hit, never an ambient second damage source.
+            if(hit)GungnirFx.lightning(p.serverLevel(),at,factor>=1.15f||s.wrathUntil>now(p));
+            return hit;
+        }finally{s.ability=prior;}
     }
 
     /** One authoritative damage pulse at the precise animation contact. */
     static void resolveInnate(ServerPlayer p){
         if(!held(p))return;
         State s=state(p);long tick=now(p);
-        if(tick-s.lastInnateCue<12)return;
+        if(tick-s.lastInnateCue<12||!EchoFinisher.claimSpearContact(p))return;
         s.lastInnateCue=tick;
         Vec3 origin=p.getEyePosition().add(0,-.35,0), aim=p.getLookAngle().normalize();
         double range=GungnirRules.INNATE_RANGE;
         var enemies=p.serverLevel().getEntitiesOfClass(LivingEntity.class,
             p.getBoundingBox().inflate(range),x->{
-                if(!canTarget(p,x)||!p.hasLineOfSight(x))return false;
+                if(!CombatTargets.area(p,x)||!p.hasLineOfSight(x))return false;
                 // Evaluate the point on the victim's box closest to the aim ray.
                 AABB box=x.getBoundingBox();
                 Vec3 middle=box.getCenter();
@@ -229,23 +236,24 @@ public final class GungnirSkills {
             e.setAmount(e.getAmount()*.70f);
     }
     @SubscribeEvent public static void comboDamage(LivingHurtEvent e){
-        if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !canTarget(p,e.getEntity()) || e.getAmount()<=0)return;
+        if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !CombatTargets.direct(p,e.getEntity()) || e.getAmount()<=0)return;
         State s=state(p);if(s.ability)return;
         if(GungnirEpic.innateHit(e.getSource())){e.setCanceled(true);return;}
         int combo=now(p)-s.lastHit>GungnirRules.RESET?0:s.combo;
         e.setAmount(e.getAmount()*GungnirRules.multiplier(combo)*(s.wrathUntil>now(p)?1.2f:1f));
     }
     @SubscribeEvent public static void comboHit(LivingDamageEvent e){
-        if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !canTarget(p,e.getEntity()) || e.getAmount()<=0)return;
+        if(!(e.getSource().getDirectEntity() instanceof ServerPlayer p) || !held(p) || !CombatTargets.direct(p,e.getEntity()) || e.getAmount()<=0)return;
         State s=state(p);if(s.ability)return;
         if(GungnirEpic.innateHit(e.getSource()))return;
         if(now(p)-s.lastHit>GungnirRules.RESET)s.combo=s.discharge=0;
         s.lastHit=now(p);s.combo=Math.min(5,s.combo+1);s.discharge++;
         Vec3 at=e.getEntity().position().add(0,e.getEntity().getBbHeight()*.6,0);
         GungnirFx.sparks(p.serverLevel(),at,3,.18);
+        GungnirFx.lightning(p.serverLevel(),at,s.discharge>=5||s.wrathUntil>now(p));
         if(s.discharge>=5){
             s.discharge=0;
-            // Separate electric proc, not counted as another basic hit. No real lightning/fire.
+            // One electrical bonus on the fifth confirmed impact; the custom bolt cannot cause fire or friendly damage.
             e.setAmount(e.getAmount()+6f);
             GungnirFx.shock(p.serverLevel(),at,10);
             GungnirFx.sigil(p.serverLevel(),at,p.getLookAngle(),1.1);
@@ -258,15 +266,16 @@ public final class GungnirSkills {
 
     static boolean validFlight(ServerPlayer p,GungnirProjectile spear){
         State s=STATES.get(p);
-        return held(p) && s!=null && spear.level()==p.level() && spear.getUUID().equals(s.flight);
+        return held(p) && s!=null && spear.level()==p.level() && spear.getUUID().equals(s.flight) && s.flightHand!=null && s.flightHand.valid();
     }
     static void endFlight(ServerPlayer p,GungnirProjectile spear){
-        State s=STATES.get(p);if(s!=null && spear.getUUID().equals(s.flight))s.flight=null;
+        State s=STATES.get(p);if(s!=null && spear.getUUID().equals(s.flight)){s.flight=null;s.flightHand=null;}
     }
     static void land(ServerPlayer p,GungnirProjectile spear,HitResult hit){
         Vec3 impact=hit.getLocation();
         if(p.distanceToSqr(impact)>256.0*256.0)return;
-        if(hit instanceof EntityHitResult entity && entity.getEntity() instanceof LivingEntity x && canTarget(p,x))damage(p,x,1.4f);
+        if(hit instanceof EntityHitResult entity && entity.getEntity() instanceof LivingEntity x && CombatTargets.area(p,x))damage(p,x,1.4f);
+        if(!(hit instanceof EntityHitResult))GungnirFx.lightning(p.serverLevel(),impact,true);
         GungnirFx.shock(p.serverLevel(),impact,16);
         GungnirFx.ring(p.serverLevel(),impact,p.getLookAngle(),1.8);
         Vec3 dir=spear.getDeltaMovement().normalize();

@@ -12,6 +12,7 @@ public final class VoidPlayerCleanup {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         var playerId = event.getEntity().getUUID();
+        if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)EchoFinisher.clearPlayer(p);
         VoidCombos.clearPlayer(playerId);
         VoidSkills.clearPlayer(playerId);
     }

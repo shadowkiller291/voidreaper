@@ -90,10 +90,12 @@ public final class VoidCombat {
     /** Traînée de lame : un arc de particules qui balaie devant le joueur. */
     private static void arc(ServerPlayer p, boolean leftToRight) {
         ServerLevel lv = p.serverLevel();
+        CombatCast.Token hand=CombatCast.capture(p);
         final float yaw = p.getYRot() * Mth.DEG_TO_RAD;
         for (int i = 0; i < 7; i++) {
             final int k = i;
             Scheduler.later(i + 1, () -> {
+                if(hand==null || !hand.valid())return;
                 double off = (leftToRight ? -1 : 1) * (1.2 - k * 0.4);
                 double a = yaw + off;
                 double y = p.getY() + 1.2;
@@ -111,22 +113,21 @@ public final class VoidCombat {
     /** Coup final : frappe au sol avec onde de choc qui projette les ennemis en l'air. */
     private static void slam(ServerPlayer p, LivingEntity target) {
         ServerLevel lv = p.serverLevel();
+        CombatCast.Token hand=CombatCast.capture(p);
         final Vec3 c = target.position();
         final float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6f;
         Scheduler.later(3, () -> {
+            if(hand==null || !hand.valid())return;
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.8f, 0.7f);
             VoidVisuals.emit(lv,VoidVisuals.spark(), c.x, c.y + 0.5, c.z, 1, 0, 0, 0, 0);
             for (int j = 1; j <= 4; j++) {
                 final int rr = j;
                 Scheduler.later(j, () -> {
-                    VoidVisuals.ring(lv,c,rr,.2,0,24);
+                    if(hand!=null && hand.valid())VoidVisuals.ring(lv,c,rr,.2,0,24);
                 });
             }
-            AABB box = new AABB(c.x - 3.5, c.y - 2, c.z - 3.5, c.x + 3.5, c.y + 3, c.z + 3.5);
-            for (LivingEntity v : lv.getEntitiesOfClass(LivingEntity.class, box, x ->
-                    x != p && x.isAlive() && !(x instanceof Player)
-                            && !(x instanceof TamableAnimal t && t.isOwnedBy(p)))) {
-                v.invulnerableTime = 0;
+            for (LivingEntity v : CombatTargets.around(p,c,3.5,true)) {
+                v.invulnerableTime=0;
                 v.hurt(p.damageSources().playerAttack(p), dmg);
                 v.setDeltaMovement(v.getDeltaMovement().add(0, 0.7, 0));
                 v.hurtMarked = true;

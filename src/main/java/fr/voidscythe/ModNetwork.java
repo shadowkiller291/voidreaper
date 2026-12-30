@@ -5,7 +5,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(VoidMod.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -15,5 +15,7 @@ public final class ModNetwork {
     public static void register() {
         CHANNEL.registerMessage(0, SkillPacket.class, SkillPacket::encode, SkillPacket::decode, SkillPacket::handle);
         CHANNEL.registerMessage(1, ClickPacket.class, ClickPacket::encode, ClickPacket::decode, ClickPacket::handle);
+        CHANNEL.registerMessage(2, CombatHudPacket.class, CombatHudPacket::encode, CombatHudPacket::decode, CombatHudPacket::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
     }
 }
