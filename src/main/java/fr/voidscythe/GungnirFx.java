@@ -28,14 +28,32 @@ final class GungnirFx {
         // Gold dust carries the visual; one small electric packet for the impact.
         int electric=reserve(lv,3);if(electric>0)lv.sendParticles(ParticleTypes.ELECTRIC_SPARK,at.x,at.y,at.z,electric,.18,.22,.18,.03);
     }
-    static void fracture(ServerLevel lv,Vec3 at,Vec3 direction,double radius){
-        // Count-zero packet: exactly one composite client particle; dx/dz encode bearing and dy encodes radius.
+    private static boolean composite(ServerLevel lv,Vec3 at,Vec3 direction,double radius,int style){
         Budget b=BUDGETS.computeIfAbsent(lv,k->new Budget());
         if(b.time!=lv.getGameTime()){b.time=lv.getGameTime();b.count=0;b.large=0;}
-        if(b.large>=4)return;b.large++;
+        if(b.large>=4)return false;
+        b.large++;
+        // Positive dy retains the fracture packet; negative dy is a bounded visual-only glyph code.
+        double payload=style==0?radius:-(style*8+Math.max(.5,Math.min(6,radius)));
         lv.sendParticles(VoidParticles.GUNGNIR_FRACTURE.get(),at.x,at.y,at.z,0,
-            direction.x,radius,direction.z,1);
-        shock(lv,at,5);
+            direction.x,payload,direction.z,1);
+        return true;
+    }
+    static void fracture(ServerLevel lv,Vec3 at,Vec3 direction,double radius){
+        if(composite(lv,at,direction,radius,0))shock(lv,at,5);
+    }
+    // One composite per cue, shared server budget; never create damage or lightning entities.
+    static void ring(ServerLevel lv,Vec3 at,Vec3 direction,double radius){
+        composite(lv,at,direction,radius,1);
+    }
+    static void streak(ServerLevel lv,Vec3 at,Vec3 direction,double radius){
+        composite(lv,at,direction,radius,2);
+    }
+    static void sigil(ServerLevel lv,Vec3 at,Vec3 direction,double radius){
+        composite(lv,at,direction,radius,3);
+    }
+    static void spiral(ServerLevel lv,Vec3 at,Vec3 direction,double radius){
+        composite(lv,at,direction,radius,4);
     }
     private GungnirFx(){}
 }

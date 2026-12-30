@@ -21,12 +21,12 @@
   },
   "livingmotion_modifier": {
     "two_hand": {
-      "idle": "epicfight:biped/living/hold_spear",
-      "walk": "epicfight:biped/living/walk_spear",
-      "run": "epicfight:biped/living/run_spear",
-      "chase": "epicfight:biped/living/run_spear",
-      "swim": "epicfight:biped/living/hold_spear",
-      "block": "epicfight:biped/skill/guard_spear"
+      "idle": "voidscythe:biped/living/gungnir_hold",
+      "walk": "voidscythe:biped/living/gungnir_walk",
+      "run": "voidscythe:biped/living/gungnir_run",
+      "chase": "voidscythe:biped/living/gungnir_run",
+      "swim": "voidscythe:biped/living/gungnir_hold",
+      "block": "voidscythe:biped/skill/gungnir_guard"
     }
   },
   "combos": {

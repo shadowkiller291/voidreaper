@@ -19,25 +19,32 @@ public final class ClientGungnirFracture {
     private ClientGungnirFracture(){}
     @SubscribeEvent public static void register(RegisterParticleProvidersEvent e){
         e.registerSpriteSet(VoidParticles.GUNGNIR_FRACTURE.get(),sprites->(type,level,x,y,z,dx,dy,dz)->
-            ClientFxBudget.spawn(1,x,y,z,dy)?new Fracture(level,x,y,z,dx,dy,dz,sprites):null);
+            ClientFxBudget.spawn(1,x,y,z,decodedRadius(dy))?new Fracture(level,x,y,z,dx,dy,dz,sprites):null);
     }
+    private static double decodedRadius(double dy){return dy>=0?dy:Math.abs(dy)%8;}
     private static final class Fracture extends TextureSheetParticle {
-        final float[][] segments=new float[108][8];
+        final float[][] segments;
         final float radius;
+        final int mode;
+        final float forwardX,forwardZ;
         Fracture(ClientLevel level,double x,double y,double z,double dx,double dy,double dz,SpriteSet sprites){
             super(level,x,y,z);
-            radius=(float)Mth.clamp(Math.abs(dy),.65,2.2);
+            mode=dy>=0?0:Math.min(4,Math.max(1,(int)(-dy/8)));
+            segments=mode==0?new float[108][8]:new float[0][];
+            radius=(float)Mth.clamp(decodedRadius(dy),.5,mode==0?2.2:6);
             double len=Math.sqrt(dx*dx+dz*dz);
             if(len<.001){dx=0;dz=1;len=1;}
             float fx=(float)(dx/len),fz=(float)(dz/len),sx=-fz,sz=fx;
-            lifetime=6;hasPhysics=false;gravity=0;xd=yd=zd=0;
+            forwardX=fx;forwardZ=fz;
+            lifetime=mode==0?6:mode==3?12:9;hasPhysics=false;gravity=0;xd=yd=zd=0;
             setSprite(sprites.get(0,1));quadSize=radius*2.7f;
+            if(mode!=0)return;
             for(int i=0;i<100;i++){
                 float spread=(float)Math.sqrt(random.nextFloat())*radius;
                 float theta=(float)(random.nextFloat()*Math.PI*2);
                 float horizontal=(float)Math.cos(theta)*spread,vertical=(float)Math.sin(theta)*spread;
                 float along=(random.nextFloat()-.5f)*radius*.7f;
-                float length=radius*(.75f+random.nextFloat()*1.8f);
+                float length=radius*(.65f+random.nextFloat()*1.45f);
                 float skew=(random.nextFloat()-.5f)*.9f;
                 float tilt=(random.nextFloat()-.5f)*.65f;
                 float cx=sx*horizontal+fx*along, cz=sz*horizontal+fz*along;
@@ -45,7 +52,7 @@ public final class ClientGungnirFracture {
                 float[] t=segments[i];
                 t[0]=cx-vx*length;t[1]=vertical-tilt*length;t[2]=cz-vz*length;
                 t[3]=cx+vx*length;t[4]=vertical+tilt*length;t[5]=cz+vz*length;
-                t[6]=.012f+random.nextFloat()*.016f;t[7]=i%11==0?2:i%3==0?1:0;
+                t[6]=.009f+random.nextFloat()*.016f;t[7]=i%13==0?2:i%3==0?1:0;
             }
             // Four broken seams, each in two angular parts, offset in space like a visual glitch.
             for(int j=0;j<4;j++){
@@ -70,9 +77,57 @@ public final class ClientGungnirFracture {
             int count=tier==0&&dist<196?100:tier==2?22:48;
             float progress=(age+partial)/lifetime;
             float alpha=(1-progress)*(1-progress);
+            if(mode!=0){glyph(out,px,py,pz,alpha,progress,tier);return;}
             float glitch=(age%2==0?1:-1)*.025f*(1-progress);
             for(int i=0;i<count;i++)ribbon(out,segments[i],px,py,pz,alpha,glitch,progress);
             for(int i=100;i<108;i++)ribbon(out,segments[i],px,py,pz,alpha,glitch,progress);
+        }
+        // A single transient mesh for each technique; lower quality keeps complete silhouettes.
+        // Reuse a single segment buffer instead of allocating geometry each frame.
+        private final float[] scratch=new float[8];
+        private void line(VertexConsumer out,float px,float py,float pz,float a,
+                          float ax,float ay,float az,float bx,float by,float bz,float width,int color){
+            scratch[0]=ax;scratch[1]=ay;scratch[2]=az;scratch[3]=bx;scratch[4]=by;scratch[5]=bz;
+            scratch[6]=width;scratch[7]=color;
+            ribbon(out,scratch,px,py,pz,a,0,0);
+        }
+        private void glyph(VertexConsumer out,float px,float py,float pz,float alpha,float progress,int tier){
+            int n=tier==0?32:tier==1?20:12;
+            float radiusNow=radius*(.4f+.6f*progress);
+            float sx=-forwardZ,sz=forwardX;
+            if(mode==2){
+                int rays=tier==0?12:tier==1?7:4;
+                for(int i=0;i<rays;i++){
+                    float a=(float)(i*Math.PI*2/rays);
+                    float u=(float)Math.cos(a)*radius*.40f,v=(float)Math.sin(a)*radius*.40f;
+                    line(out,px,py,pz,alpha,sx*u-forwardX*radius,v,sz*u-forwardZ*radius,
+                         sx*u*.25f+forwardX*radius,v*.25f,sz*u*.25f+forwardZ*radius,.019f,i%3==0?1:0);
+                }
+                line(out,px,py,pz,alpha,-forwardX*radius*1.35f,0,-forwardZ*radius*1.35f,
+                     forwardX*radius*1.35f,0,forwardZ*radius*1.35f,.036f,3);
+                return;
+            }
+            int rings=mode==3?2:mode==4?2:1;
+            for(int j=0;j<rings;j++){
+                float r=mode==3?radius*(j==0?.93f:.68f):radiusNow*(j==0?1f:.77f);
+                for(int i=0;i<n;i++){
+                    float q=(float)(i*Math.PI*2/n+progress*.65f),b=(float)((i+1)*Math.PI*2/n+progress*.65f);
+                    float ax=(float)Math.cos(q)*r,az=(float)Math.sin(q)*r,bx=(float)Math.cos(b)*r,bz=(float)Math.sin(b)*r;
+                    if(mode==3)line(out,px,py,pz,alpha,sx*ax,az,sz*ax,sx*bx,bz,sz*bx,.017f,j==0?0:1);
+                    else line(out,px,py,pz,alpha,ax,mode==4?(i/(float)n+j)*.5f:.02f,az,bx,mode==4?((i+1)/(float)n+j)*.5f:.02f,bz,.021f,j==0?0:1);
+                }
+            }
+            int marks=tier==2?4:8;
+            for(int i=0;i<marks;i++){
+                float a=(float)(i*Math.PI*2/marks+progress*.65f);
+                float r=mode==3?radius:radiusNow;
+                float ux=(float)Math.cos(a)*r,uz=(float)Math.sin(a)*r;
+                if(mode==3){
+                    line(out,px,py,pz,alpha,sx*ux*.68f,uz*.68f,sz*ux*.68f,sx*ux*.93f,uz*.93f,sz*ux*.93f,.025f,1);
+                }else{
+                    line(out,px,py,pz,alpha,ux*.78f,.04f,uz*.78f,ux,.17f,uz,.018f,1);
+                }
+            }
         }
         private void ribbon(VertexConsumer out,float[] s,float px,float py,float pz,float a,float glitch,float progress){
             float expansion=1+progress*.21f;

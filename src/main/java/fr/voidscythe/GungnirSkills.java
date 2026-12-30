@@ -117,6 +117,7 @@ public final class GungnirSkills {
             s.flight=spear.getUUID();
             if(!p.serverLevel().addFreshEntity(spear)){s.flight=null;s.cooldown[skill]=t;return;}
             if(!animated)p.swing(InteractionHand.MAIN_HAND,true);
+            GungnirFx.streak(p.serverLevel(),p.getEyePosition().add(p.getLookAngle().scale(1.4)),p.getLookAngle(),1.1);
             p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_THROW,SoundSource.PLAYERS,1f,1.2f);
             return;
         }
@@ -125,18 +126,22 @@ public final class GungnirSkills {
             var reach=p.getAttribute(ForgeMod.ENTITY_REACH.get());
             if(reach!=null){reach.removeModifier(WRATH_REACH);reach.addTransientModifier(new AttributeModifier(WRATH_REACH,"Courroux d’Asgard",2,AttributeModifier.Operation.ADDITION));}
             GungnirFx.shock(p.serverLevel(),p.position().add(0,1,0),12);
+            GungnirFx.spiral(p.serverLevel(),p.position().add(0,.15,0),p.getLookAngle(),1.7);
         }else if(skill==7){
             p.heal(6f);p.getFoodData().eat(2,.5f);
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,160,0,true,false));
             GungnirFx.sparks(p.serverLevel(),p.position().add(0,1,0),12,.6);
+            GungnirFx.sigil(p.serverLevel(),p.position().add(0,1,0),p.getLookAngle(),1.15);
         }else if(skill==4){
             for(LivingEntity x:targets(p,p.position(),18,24))
                 x.addEffect(new MobEffectInstance(MobEffects.GLOWING,100,0,false,false));
             GungnirFx.sparks(p.serverLevel(),p.position().add(0,1,0),8,.8);
+            GungnirFx.sigil(p.serverLevel(),p.getEyePosition().add(p.getLookAngle().scale(1.7)),p.getLookAngle(),1.3);
         }else if(skill==2){
             Vec3 d=p.getLookAngle().multiply(1,0,1).normalize();
             p.setDeltaMovement(d.x*1.1,.60,d.z*1.1);p.hurtMarked=true;
             GungnirFx.sparks(p.serverLevel(),p.position(),8,.35);
+            GungnirFx.ring(p.serverLevel(),p.position().add(0,.1,0),d,1.6);
             if(!animated)p.swing(InteractionHand.MAIN_HAND,true);
         }else if(skill==1){
             Vec3 d=p.getLookAngle();Vec3 c=p.getEyePosition().add(d.scale(3.5));
@@ -146,6 +151,7 @@ public final class GungnirSkills {
             }
             if(!animated)p.swing(InteractionHand.MAIN_HAND,true);
             GungnirFx.shock(p.serverLevel(),c,8);
+            GungnirFx.streak(p.serverLevel(),c,d,1.9);
         }else if(skill==3 || skill==5){
             double radius=skill==3?6:4.5;
             for(LivingEntity x:targets(p,p.position(),radius,6)){
@@ -156,6 +162,8 @@ public final class GungnirSkills {
             }
             if(!animated)p.swing(InteractionHand.MAIN_HAND,true);
             GungnirFx.shock(p.serverLevel(),p.position().add(0,.35,0),16);
+            if(skill==3)GungnirFx.spiral(p.serverLevel(),p.position().add(0,.2,0),p.getLookAngle(),5.5);
+            else GungnirFx.ring(p.serverLevel(),p.position().add(0,.15,0),p.getLookAngle(),4.3);
         }
         wear(p);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_HIT_GROUND,SoundSource.PLAYERS,.8f,1.2f);
@@ -243,6 +251,7 @@ public final class GungnirSkills {
             // Separate electric proc, not counted as another basic hit. No real lightning/fire.
             e.setAmount(e.getAmount()+6f);
             GungnirFx.shock(p.serverLevel(),at,10);
+            GungnirFx.sigil(p.serverLevel(),at,p.getLookAngle(),1.1);
             p.serverLevel().playSound(null,e.getEntity().blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.6f,1.6f);
             int arcs=0;
             for(LivingEntity x:targets(p,at,3.0,4))
@@ -262,13 +271,16 @@ public final class GungnirSkills {
         if(p.distanceToSqr(impact)>256.0*256.0)return;
         if(hit instanceof EntityHitResult entity && entity.getEntity() instanceof LivingEntity x && canTarget(p,x))damage(p,x,1.4f);
         GungnirFx.shock(p.serverLevel(),impact,16);
+        GungnirFx.ring(p.serverLevel(),impact,p.getLookAngle(),1.8);
         Vec3 dir=spear.getDeltaMovement().normalize();
         if(dir.lengthSqr()<.001)dir=p.getLookAngle();
         Vec3 dest=safeLanding(p,impact,dir);
         if(dest!=null){
             GungnirFx.sparks(p.serverLevel(),p.position().add(0,.5,0),8,.4);
+            GungnirFx.streak(p.serverLevel(),p.position().add(0,.8,0),p.getLookAngle(),1.3);
             p.teleportTo(p.serverLevel(),dest.x,dest.y,dest.z,p.getYRot(),p.getXRot());
             p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;p.hurtMarked=true;
+            GungnirFx.sigil(p.serverLevel(),dest.add(0,1,0),p.getLookAngle(),1.1);
             p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.ENDERMAN_TELEPORT,SoundSource.PLAYERS,.8f,1.4f);
         }else message(p,"Gungnir • aucune destination sûre");
         wear(p);

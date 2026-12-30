@@ -35,9 +35,12 @@ final class GungnirEpic {
     // Epic Fight permits exactly one AnimationBuilder per namespace. Called from the existing builder,
     // but no scythe animations or damage definitions are touched.
     static void registerAnimations(Object builder) throws ReflectiveOperationException{
-        // Reuse the installed WoM motion resource only. Napoleon's original fourth attack
-        // has a reload callback expecting its own passive skill; do not invoke that callback.
-        attack(builder,NAPOLEON_FINISH,true,new float[][]{{0,.48f,.64f,1.08f,1.92f,Float.MAX_VALUE}},new float[]{1.85f});
+        pose(builder,"biped/living/gungnir_hold",false);
+        pose(builder,"biped/living/gungnir_walk",true);
+        pose(builder,"biped/living/gungnir_run",true);
+        pose(builder,"biped/skill/gungnir_guard",false);
+        // Original finisher, retaining the registered combo slot and damage multiplier.
+        attack(builder,NAPOLEON_FINISH,true,new float[][]{{0,.34f,.43f,.60f,.96f,Float.MAX_VALUE}},new float[]{1.85f});
         attack(builder,"biped/combat/gungnir_dash",true,new float[][]{{0,.10f,.16f,.34f,.48f,Float.MAX_VALUE}},new float[]{1f});
         attack(builder,"biped/combat/gungnir_air",true,new float[][]{{0,.14f,.20f,.39f,.49f,Float.MAX_VALUE}},new float[]{1f});
         // Native animation supplies the exact contact time. The server cone resolves damage once.
@@ -45,6 +48,18 @@ final class GungnirEpic {
             {0,.28f,.36f,.41f,.76f,Float.MAX_VALUE}
         },new float[]{0f});
         for(int i=0;i<8;i++)action(builder,i);
+    }
+    private static void pose(Object builder,String path,boolean moving) throws ReflectiveOperationException{
+        var type=Class.forName(EF+"api.animation.types."+(moving?"MovementAnimation":"StaticAnimation"));
+        var ctor=type.getConstructor(float.class,boolean.class,
+            Class.forName(EF+"api.animation.AnimationManager$AnimationAccessor"),
+            Class.forName(EF+"api.asset.AssetAccessor"));
+        Object rig=Class.forName(EF+"gameasset.Armatures").getField("BIPED").get(null);
+        Function<Object,Object> factory=a->{
+            try{return ctor.newInstance(.14f,true,a,rig);}
+            catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}
+        };
+        builder.getClass().getMethod("nextAccessor",String.class,Function.class).invoke(builder,path,factory);
     }
     private static void attack(Object builder,String path,boolean basic,float[][] windows,float[] strength) throws ReflectiveOperationException{
         Class<?> accessor=Class.forName(EF+"api.animation.AnimationManager$AnimationAccessor");
@@ -72,19 +87,11 @@ final class GungnirEpic {
                 }
                 Object anim=ctor.newInstance(.09f,a,rig,phases);
                 boolean napoleonFinish=path.equals(NAPOLEON_FINISH);
-                type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,
-                    napoleonFinish?"wom":VoidMod.MOD_ID,napoleonFinish?"biped/combat/napoleon_auto_4":path);
+                type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,VoidMod.MOD_ID,path);
                 var property=Class.forName(EF+"api.animation.property.AnimationProperty");
                 var attackProp=Class.forName(property.getName()+"$AttackAnimationProperty");
                 var add=type.getMethod("addPropertyUnsafe",property,Object.class);
                 if(basic)add.invoke(anim,attackProp.getField("BASIS_ATTACK_SPEED").get(null),napoleonFinish?1.0f:2.0f);
-                if(napoleonFinish){
-                    var action=Class.forName(property.getName()+"$ActionAnimationProperty");
-                    add.invoke(anim,action.getField("MOVE_VERTICAL").get(null),true);
-                    Object time=Class.forName(EF+"api.utils.TimePairList").getMethod("create",float[].class)
-                        .invoke(null,(Object)new float[]{0f,1.2f});
-                    add.invoke(anim,action.getField("NO_GRAVITY_TIME").get(null),time);
-                }
                 if(!basic){
                     add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
                     bindFractureContact(anim);
