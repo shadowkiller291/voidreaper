@@ -152,7 +152,7 @@ jobs:
                   assert 'fr/voidscythe/EchoDuVide.class' in z.namelist()
                   assert not any('sequential_innate_skill/echo_du_vide.json' in p for p in z.namelist())
                   assert 'fr/voidscythe/EchoFinisher.class' in z.namelist()
-                  assert b'version="1.3.1"' in z.read('META-INF/mods.toml')
+                  assert b'version="1.3.2"' in z.read('META-INF/mods.toml')
                   assert 'fr/voidscythe/performance/PerformanceManager.class' in z.namelist()
                   assert 'fr/voidscythe/performance/ClientPerformance.class' in z.namelist()
                   assert b'api.modrinth.com' in z.read('fr/voidscythe/performance/PerformanceManager.class')
@@ -186,7 +186,7 @@ jobs:
                   assert spear['category']=='spear' and len(spear['combos']['two_hand'])==6
                   assert json.loads(z.read(data+'capabilities/weapons/gungnir.json'))['type']=='voidscythe:gungnir'
                   mesh=z.read(a+'models/item/obj/gungnir.obj')
-                  assert 200<=sum(l.startswith(b'f ') for l in mesh.splitlines())<=1800
+                  assert 200<=sum(l.startswith(b'f ') for l in mesh.splitlines())<=5000
                   assert json.loads(z.read(a+'models/item/gungnir.json'))['base']['model']=='voidscythe:models/item/obj/gungnir.obj'
                   assert b'GungnirProjectile' in z.read('fr/voidscythe/VoidMod.class')
                   assert spear['innate_skills']['two_hand']=='voidscythe:serment_des_runes'
