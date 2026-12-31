@@ -62,7 +62,7 @@ public final class ClientCombatHud {
         g.fill(x,y,x+width,y+21+n*11,0x990B0B12);
         g.fill(x,y,x+width,y+1,accent);
         String label=data.axe()?"Berserker":data.spear()?"Serment":"Écho";
-        String charge=data.stacks()<0?"—":(data.spear()||data.axe())?(data.stacks()>=data.max()?"Prêt":data.resource()+"/"+data.capacity()):data.stacks()+"/"+data.max()+"  "+data.resource()+"/"+data.capacity();
+        String charge=data.axe()?"Garde "+data.cooldowns()[3]+"%":data.stacks()<0?"—":(data.spear()||data.axe())?(data.stacks()>=data.max()?"Prêt":data.resource()+"/"+data.capacity()):data.stacks()+"/"+data.max()+"  "+data.resource()+"/"+data.capacity();
         g.drawString(mc.font,label+"  "+charge,x+5,y+5,accent,false);
         for(int i=0;i<n;i++){
             int remain=(int)Math.max(0,data.cooldowns()[i]-age);

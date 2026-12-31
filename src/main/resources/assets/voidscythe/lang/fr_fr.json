@@ -31,6 +31,6 @@
   "tooltip.voidscythe.berserker.rage": "[C] Cri de Rage : +30 % dégâts, -15 % défense • 8 s / 30 s",
   "tooltip.voidscythe.berserker.innate": "Innate — Tranchant Impitoyable • niveau joueur 50",
   "tooltip.voidscythe.berserker.charge": "600 points de charge Epic Fight • 165 % dégâts • 6 cibles",
-  "tooltip.voidscythe.berserker.hidden": "Compétence cachée : 1/8 découverte",
-  "tooltip.voidscythe.berserker.lore": "« Plonge dans la bataille, la rage sera ton guide. »"
+  "tooltip.voidscythe.berserker.lore": "« Plonge dans la bataille, la rage sera ton guide. »",
+  "tooltip.voidscythe.berserker.guard": "Clic droit : garde frontale • parade parfaite 7 ticks • contre +30 %"
 }

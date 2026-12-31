@@ -31,6 +31,6 @@
   "tooltip.voidscythe.berserker.rage": "[C] Rage Cry: +30% damage, -15% defense • 8 s / 30 s",
   "tooltip.voidscythe.berserker.innate": "Innate — Merciless Edge • player level 50",
   "tooltip.voidscythe.berserker.charge": "600 Epic Fight charge • 165% damage • 6 targets",
-  "tooltip.voidscythe.berserker.hidden": "Hidden skill: 1/8 discovered",
-  "tooltip.voidscythe.berserker.lore": "“Dive into battle; rage will guide you.”"
+  "tooltip.voidscythe.berserker.lore": "“Dive into battle; rage will guide you.”",
+  "tooltip.voidscythe.berserker.guard": "Hold right click: frontal guard • 7-tick perfect parry • +30% counter"
 }

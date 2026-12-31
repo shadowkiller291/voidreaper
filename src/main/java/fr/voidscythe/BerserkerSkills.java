@@ -1,29 +1,24 @@
 package fr.voidscythe;
 
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.network.chat.Component;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.joml.Vector3f;
 import java.util.*;
 
 /** Server-authoritative mechanics; no idle particles or world-wide scans. */
 @Mod.EventBusSubscriber(modid=VoidMod.MOD_ID)
 public final class BerserkerSkills {
     private static final UUID RAGE_ARMOR=UUID.fromString("419082a3-37db-49af-a000-85b901b24322");
-    private static final DustParticleOptions RED=new DustParticleOptions(new Vector3f(1f,.025f,.075f),.8f);
     private static final WeakHashMap<ServerPlayer,State> STATES=new WeakHashMap<>();
     private static final WeakHashMap<LivingEntity,Bleed> BLEEDS=new WeakHashMap<>();
-    private static final WeakHashMap<ServerLevel,long[]> FX=new WeakHashMap<>();
     private static final class State {final long[] next=new long[3];long rageUntil;}
     private static final class Bleed {
         final UUID owner; final float amount; long next; int pulses=BerserkerRules.BLEED_PULSES;
@@ -35,16 +30,10 @@ public final class BerserkerSkills {
     static int[] remaining(ServerPlayer p){
         State s=STATES.get(p);int[] a=new int[4];
         if(s!=null)for(int i=0;i<3;i++)a[i]=(int)Math.max(0,s.next[i]-CombatCast.now(p));
-        return a;
-    }
-    private static void sparks(ServerLevel level,Vec3 at,int count,double spread){
-        long[] b=FX.computeIfAbsent(level,k->new long[2]);
-        if(b[0]!=level.getGameTime()){b[0]=level.getGameTime();b[1]=0;}
-        count=(int)Math.min(count,24-b[1]);if(count<=0)return;b[1]+=count;
-        level.sendParticles(RED,at.x,at.y,at.z,count,spread,spread*.65,spread,.025);
+        a[3]=BerserkerGuard.stamina(p);return a;
     }
     static void cast(ServerPlayer p,int skill){
-        if(!held(p)||!p.isAlive()||p.isSpectator()||skill<0||skill>2)return;
+        if(!held(p)||!p.isAlive()||p.isSpectator()||skill<0||skill>2||BerserkerGuard.blocking(p))return;
         State s=STATES.computeIfAbsent(p,k->new State());long now=CombatCast.now(p);
         if(now<s.next[skill]||CombatCast.busy(p))return;
         CombatCast.Token token=CombatCast.start(p,skill==0?18:skill==1?23:16);
@@ -54,7 +43,7 @@ public final class BerserkerSkills {
         EchoDuVide.playTechnique(p,"berserker_cast_"+skill);
         if(skill==2){
             s.rageUntil=now+BerserkerRules.RAGE_DURATION;armor(p,true);
-            sparks(p.serverLevel(),p.position().add(0,1,0),18,.55);
+            BerserkerFx.ring(p,true);BerserkerFx.sparks(p.serverLevel(),p.position().add(0,1,0),9,.4);
             p.serverLevel().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.RAVAGER_ROAR,net.minecraft.sounds.SoundSource.PLAYERS,.65f,.85f);
             return;
         }
@@ -85,7 +74,7 @@ public final class BerserkerSkills {
                     if(++hits>=6)break;
                 }
             }
-            sparks(p.serverLevel(),center.add(heading.scale(1.05)),skill==0?14:22,.6);
+            BerserkerFx.arc(p,true,skill==1);BerserkerFx.impact(p.serverLevel(),center.add(heading.scale(1.05)),true);
             p.serverLevel().playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,net.minecraft.sounds.SoundSource.PLAYERS,.85f,skill==0?.95f:.70f);
         });
     }
@@ -101,7 +90,7 @@ public final class BerserkerSkills {
         LivingEntity target=event.getEntity();
         p.heal(BerserkerRules.heal(event.getAmount(),target.getHealth()));
         if(target.getRandom().nextFloat()<BerserkerRules.BLEED_CHANCE&&!BLEEDS.containsKey(target))BLEEDS.put(target,new Bleed(p,target));
-        sparks(p.serverLevel(),target.position().add(0,target.getBbHeight()*.6,0),3,.13);
+        BerserkerFx.impact(p.serverLevel(),target.position().add(0,target.getBbHeight()*.6,0),false);
     }
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event){
         if(event.phase!=TickEvent.Phase.END||BLEEDS.isEmpty())return;
@@ -114,7 +103,7 @@ public final class BerserkerSkills {
             if(p==null||!p.isAlive()||!held(p)||p.level()!=lv||!CombatTargets.direct(p,target)){it.remove();continue;}
             b.next+=BerserkerRules.BLEED_INTERVAL;b.pulses--;
             try{bleeding=true;target.hurt(p.damageSources().playerAttack(p),b.amount);}finally{bleeding=false;}
-            sparks(lv,target.position().add(0,target.getBbHeight()*.55,0),2,.15);
+            BerserkerFx.sparks(lv,target.position().add(0,target.getBbHeight()*.55,0),2,.15);
             if(b.pulses<=0||!target.isAlive())it.remove();
         }
     }

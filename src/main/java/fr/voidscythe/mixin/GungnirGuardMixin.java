@@ -1,6 +1,7 @@
 package fr.voidscythe.mixin;
 
 import fr.voidscythe.GungnirGuard;
+import fr.voidscythe.BerserkerGuard;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,6 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets="yesman.epicfight.skill.guard.GuardSkill",remap=false)
 public abstract class GungnirGuardMixin {
+    @Inject(method="isHoldingWeaponAvailable(Lyesman/epicfight/world/capabilities/entitypatch/player/PlayerPatch;Lyesman/epicfight/world/capabilities/item/CapabilityItem;Lyesman/epicfight/skill/guard/GuardSkill$BlockType;)Z",
+            at=@At("HEAD"),cancellable=true,remap=false,require=0)
+    private void astral$independentAxeGuard(@Coerce Object patch,@Coerce Object capability,@Coerce Object blockType,CallbackInfoReturnable<Boolean> ci){
+        if(BerserkerGuard.usesCustomGuard(patch))ci.setReturnValue(false);
+    }
+
     @Inject(method="getGuardMotion(Lyesman/epicfight/skill/SkillContainer;Lyesman/epicfight/world/capabilities/entitypatch/player/PlayerPatch;Lyesman/epicfight/world/capabilities/item/CapabilityItem;Lyesman/epicfight/skill/guard/GuardSkill$BlockType;)Lyesman/epicfight/api/animation/AnimationManager$AnimationAccessor;",
             at=@At("HEAD"),remap=false,require=0)
     private void astral$guardResult(@Coerce Object container,@Coerce Object patch,@Coerce Object capability,@Coerce Object blockType,CallbackInfoReturnable<Object> ci){

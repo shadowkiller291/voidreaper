@@ -30,12 +30,12 @@ public final class BerserkerItem extends SwordItem {
     @Override public Component getName(ItemStack stack){return Component.translatable(getDescriptionId(stack)).withStyle(s->s.withColor(0xE72A3D).withBold(true));}
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND)return InteractionResultHolder.pass(player.getItemInHand(hand));
-        player.startUsingItem(hand);return InteractionResultHolder.consume(player.getItemInHand(hand));
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
     @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.BLOCK;}
     @Override public int getUseDuration(ItemStack stack){return 72000;}
     private static Component line(String key,boolean title){return Component.translatable("tooltip.voidscythe.berserker."+key).withStyle(s->s.withColor(title?0xFF4153:0xCDB6BC).withBold(title));}
     @Override public void appendHoverText(ItemStack stack,@Nullable Level level,List<Component> tip,TooltipFlag flag){
-        for(String k:new String[]{"title","stats","physical","assault","bleed","devastation","rage","innate","charge","hidden","lore"})tip.add(line(k,k.equals("title")||k.equals("innate")));
+        for(String k:new String[]{"title","stats","physical","assault","bleed","devastation","rage","innate","charge","guard","lore"})tip.add(line(k,k.equals("title")||k.equals("innate")));
     }
 }

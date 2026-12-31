@@ -15,6 +15,11 @@ public final class BerserkerCheck {
            BerserkerRules.RAGE_DURATION!=160||BerserkerRules.COOLDOWN[0]!=300||
            BerserkerRules.COOLDOWN[1]!=400||BerserkerRules.COOLDOWN[2]!=600||
            BerserkerRules.UNLOCK!=50)throw new AssertionError("incorrect timing");
-        System.out.println("Berserker mechanics checks passed");
+        close(30*BerserkerGuardRules.COUNTER_DAMAGE,39);
+        close(20*BerserkerGuardRules.BLOCK_DAMAGE,7);
+        if(!BerserkerGuardRules.perfect(7)||BerserkerGuardRules.perfect(8)||BerserkerGuardRules.perfect(-1)
+           ||!BerserkerGuardRules.facing(.9)||BerserkerGuardRules.facing(-.9)
+           ||BerserkerGuardRules.spend(20,24)!=0)throw new AssertionError("incorrect guard timing/cost");
+        System.out.println("Berserker mechanics and guard checks passed");
     }
 }

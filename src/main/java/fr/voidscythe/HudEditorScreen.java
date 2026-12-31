@@ -23,7 +23,7 @@ final class HudEditorScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         renderBackground(g);
         var b=box();
-        CombatHudPacket preview=kind==2?new CombatHudPacket(2,50,0,1,235,600,new int[]{60,0,120,0}):kind==1
+        CombatHudPacket preview=kind==2?new CombatHudPacket(2,50,0,1,235,600,new int[]{60,0,120,76}):kind==1
             ?new CombatHudPacket(true,200,0,1,427,1000,new int[]{60,0,20,0,120,0,80,0})
             :new CombatHudPacket(false,200,3,10,12,20,new int[]{60,0,120,0});
         ClientCombatHud.drawPanel(g,preview,0,b);

@@ -8,11 +8,19 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = VoidMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientForgeEvents {
+    private static boolean axeGuard;
+    private static int guardHeartbeat;
     private ClientForgeEvents() {}
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || Minecraft.getInstance().player == null) return;
+        if (e.phase != TickEvent.Phase.END) return;
+        if(Minecraft.getInstance().player==null){axeGuard=false;guardHeartbeat=0;return;}
+        Minecraft mc=Minecraft.getInstance();
+        boolean guard=mc.screen==null && mc.player.getMainHandItem().getItem() instanceof BerserkerItem && mc.options.keyUse.isDown();
+        if(guard!=axeGuard || (guard&&++guardHeartbeat>=7)){
+            ModNetwork.CHANNEL.sendToServer(new ClickPacket(guard?2:3));guardHeartbeat=0;axeGuard=guard;
+        }
         for (int i = 0; i < ClientModEvents.KEYS.length; i++) {
             while (ClientModEvents.KEYS[i].consumeClick()) {
                 boolean spear=Minecraft.getInstance().player.getMainHandItem().getItem() instanceof GungnirItem;

@@ -154,7 +154,7 @@ final class EchoFinisher {
                     if(axe){
                         if((boolean)canceled.invoke(event))return;
                         if(!(owner.getMainHandItem().getItem() instanceof BerserkerItem)){cancelCast.invoke(event,true);return;}
-                        if(owner.experienceLevel<BerserkerRules.UNLOCK||CombatCast.busy(owner)){
+                        if(owner.experienceLevel<BerserkerRules.UNLOCK||CombatCast.busy(owner)||BerserkerGuard.blocking(owner)){
                             cancelCast.invoke(event,true);return;
                         }
                         if(!(boolean)executable.invoke(event)||((int)getStack.invoke(equipped)<=0&&!owner.isCreative()))return;

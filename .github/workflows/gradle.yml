@@ -100,7 +100,7 @@ jobs:
           mkdir -p /tmp/ap-common
           javac -d /tmp/ap-common src/main/java/fr/voidscythe/CombatPolicy.java src/main/java/fr/voidscythe/VoidFxBudget.java src/test/java/fr/voidscythe/CombatPolicyCheck.java
           java -ea -cp /tmp/ap-common fr.voidscythe.CombatPolicyCheck
-          javac -d /tmp/ap-common src/main/java/fr/voidscythe/BerserkerRules.java src/test/java/fr/voidscythe/BerserkerCheck.java
+          javac -d /tmp/ap-common src/main/java/fr/voidscythe/BerserkerRules.java src/main/java/fr/voidscythe/BerserkerGuardRules.java src/test/java/fr/voidscythe/BerserkerCheck.java
           java -ea -cp /tmp/ap-common fr.voidscythe.BerserkerCheck
       - name: Verify Gungnir blade collision coverage
         run: |
@@ -388,7 +388,7 @@ jobs:
                   assert a+'textures/particle/gungnir_fracture.png' in z.namelist()
                   assert b'GungnirEpic' in z.read('fr/voidscythe/EchoDuVide.class')
                   # Berserker: native skill registration, blade assets and all motion bindings.
-                  for cls in ('BerserkerEpic','BerserkerItem','BerserkerSkills','BerserkerRules'):
+                  for cls in ('BerserkerEpic','BerserkerItem','BerserkerSkills','BerserkerRules','BerserkerGuard','BerserkerGuardRules','BerserkerFx'):
                       assert 'fr/voidscythe/'+cls+'.class' in z.namelist()
                   assert b'BerserkerEpic' in z.read('fr/voidscythe/EchoDuVide.class')
                   assert b'tranchant_impitoyable' in z.read('fr/voidscythe/BerserkerEpic.class')
@@ -402,7 +402,15 @@ jobs:
                   axe_motions=set(axe['combos']['two_hand']+list(axe['livingmotion_modifier']['two_hand'].values()))
                   axe_motions.add('voidscythe:biped/skill/berserker_innate')
                   axe_motions.update('voidscythe:biped/skill/berserker_cast_'+str(i) for i in range(3))
-                  assert len(axe_motions)==13
+                  axe_motions.add('voidscythe:biped/skill/berserker_guard_hold')
+                  assert len(axe_motions)==15
+                  assert b'berserker_counter' in z.read('fr/voidscythe/BerserkerGuard.class')
+                  assert b'berserker_guard_hold' in z.read('fr/voidscythe/BerserkerGuard.class')
+                  counter=json.loads(z.read(a+'animmodels/animations/biped/skill/berserker_counter.json'))['animation']
+                  assert {t['name'] for t in counter}==set(pose)
+                  assert all(len(t['time'])==len(t['transform']) and all(y>x for x,y in zip(t['time'],t['time'][1:])) for t in counter)
+                  for lang in ('fr_fr','en_us'):
+                      assert 'tooltip.voidscythe.berserker.hidden' not in json.loads(z.read(a+'lang/'+lang+'.json'))
                   for motion in axe_motions:
                       path=motion.split(':',1)[1]
                       tracks=json.loads(z.read(a+'animmodels/animations/'+path+'.json'))['animation']

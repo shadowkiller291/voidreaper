@@ -19,7 +19,9 @@ public class ClickPacket {
     public static void handle(ClickPacket m, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer p = ctx.get().getSender();
-            if (p != null && (m.button==0 || m.button==1)) {
+            if (p != null && (m.button==2 || m.button==3)) {
+                BerserkerGuard.input(p,m.button==2);
+            } else if (p != null && (m.button==0 || m.button==1)) {
                 if (GungnirSkills.held(p)) GungnirSkills.click(p,m.button);
                 else VoidCombos.onClick(p,m.button);
             }
