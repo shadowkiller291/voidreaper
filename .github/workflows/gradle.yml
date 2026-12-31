@@ -182,6 +182,7 @@ jobs:
               assert GungnirRules.multiplier(99)==1.25f;
               assert GungnirRules.RANGE==250;
               assert GungnirRules.INNATE_HITS==100;
+              assert GungnirRules.INNATE_CHARGE==1000;
 
               assert GungnirRules.fractureCone(6,1,37);
               assert GungnirRules.fractureCone(.2,.8,.84);
@@ -314,7 +315,8 @@ jobs:
                   assert b'ScytheBlade' in z.read('fr/voidscythe/EchoDuVide.class')
                   assert 'INNATE_TARGETS' not in z.read('fr/voidscythe/GungnirSkills.class').decode('latin1')
 
-                  assert json.loads(z.read(data+'skill_parameters/serment_des_runes.json'))=={'consumption':100.0,'max_stacks':1}
+                  assert json.loads(z.read(data+'skill_parameters/serment_des_runes.json'))=={'consumption':1000.0,'max_stacks':1}
+                  assert json.loads(z.read(data+'weapon_innate_skills/serment_des_runes.json'))['consumption']==1000
                   assert b'serment_des_runes' in z.read('fr/voidscythe/GungnirEpic.class')
                   assert b'bindFractureContact' in z.read('fr/voidscythe/GungnirEpic.class')
                   assert b'resolveInnate' in z.read('fr/voidscythe/GungnirSkills.class')

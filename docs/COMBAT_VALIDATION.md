@@ -13,7 +13,7 @@ attack motions, skill charge costs, base damage, cooldowns and progression remai
 ## Runtime acceptance (manual; not claimed by CI)
 1. Use Epic Fight 20.15.5 + Weapons of Miracles, and optionally EDP 2.5.6; inspect the server log for mixin or reflection errors.
 2. Place 8+ enemies throughout the scythe blade's sweep, including at the blade root and tip. The shaft should not strike, local and shared Agony phases should cap at six. Counter and reversal must remain functional.
-3. Place many enemies around Gungnir and test Napoleon, local finisher, dash, air and mount attacks, plus all eight skills. The cutting head must contact the enemy. Area skills must not have a low target-count ceiling; Serment retains 100 aggregate impacts within its visible cone.
+3. Place many enemies around Gungnir and test Napoleon, local finisher, dash, air and mount attacks, plus all eight skills. The cutting head must contact the enemy. Area skills must not have a low target-count ceiling; Serment requires 1000 weapon charge and retains 100 aggregate impacts within its visible cone.
 4. Test hostile mobs, neutral mobs, allied players, an owned pet, an opposing player with server PvP on/off and targets behind a wall. Direct attacks can still hit non-allied neutral mobs for progression; area effects select hostile, provoked or PvP-eligible targets only.
 5. For each delayed cast and projectile, change items, die, disconnect or change dimensions before contact. No stale damage/teleport should resolve. Test swapping between weapons during an ability and an innate.
 6. Accumulate Echo charges/partial gauge; verify identical values before, during and after Eclipse. Use an innate at 10/10; the approved reversal must play only after the actual completed Echo cast.

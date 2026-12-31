@@ -3,7 +3,7 @@
   "description": "Une fracture spatiale libère 100 impacts simultanés sur chaque ennemi visible dans un cône de 7,5 blocs.",
   "animation": "voidscythe:biped/skill/gungnir_serment",
   "icon": "voidscythe:textures/gui/skills/weapon_innate/serment_des_runes.png",
-  "consumption": 100,
+  "consumption": 1000,
   "max_stacks": 1,
   "max_strikes": 1024
 }

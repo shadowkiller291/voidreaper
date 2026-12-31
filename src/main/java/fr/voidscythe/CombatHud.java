@@ -17,7 +17,7 @@ public final class CombatHud {
         boolean spear=stack.getItem() instanceof GungnirItem;
         if(!spear&&!(stack.getItem() instanceof VoidScytheItem))return;
         var charge=EchoFinisher.hudCharge(p,spear);
-        if(charge==null)charge=new EchoFinisher.HudCharge(-1,spear?1:10,0,spear?100:20);
+        if(charge==null)charge=new EchoFinisher.HudCharge(-1,spear?1:10,0,spear?GungnirRules.INNATE_CHARGE:20);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new CombatHudPacket(spear,
             spear?0:VoidScytheItem.getLevel(stack),charge.stacks(),charge.max(),charge.resource(),charge.capacity(),
             spear?GungnirSkills.remaining(p):VoidSkills.remaining(p)));
