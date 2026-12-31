@@ -1,0 +1,2 @@
+FR : Berserker : manche allongé, prise basse au poing, posture ajustée, collision et traînée recalées sur la lame. Pas de modification des autres armes ni des statistiques.
+EN: Berserker: extended haft, low grip, updated stance and blade-aligned collision and trail. Other weapons and damage stats unchanged.
