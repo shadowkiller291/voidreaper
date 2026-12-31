@@ -1,0 +1,4 @@
+Astral Paradox 1.4.0 — Berserker
+FR : nouvelle hache noire/cramoisie, modèle 3D optimisé (1 912 triangles), animations et collision propres, vol de vie, saignement, Assaut Berserker [Z], Coup Dévastateur [X], Cri de Rage [C], Tranchant Impitoyable (innate Epic Fight, niveau joueur 50). HUD réglable via /gui. /berserker (OP).
+EN: new black/crimson axe, optimized 3D model (1,912 triangles), original animations and blade collider, lifesteal, bleed, Berserker Assault [Z], Devastating Blow [X], Rage Cry [C], Merciless Edge (Epic Fight innate, player level 50). Customizable HUD via /gui. /berserker (operator).
+Minecraft 1.20.1 / Forge. Update both client and server to 1.4.0.

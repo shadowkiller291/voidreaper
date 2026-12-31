@@ -15,6 +15,12 @@ public final class CombatHud {
                 || !p.isAlive() || p.isSpectator() || p.tickCount%5!=0)return;
         var stack=p.getMainHandItem();
         boolean spear=stack.getItem() instanceof GungnirItem;
+        if(stack.getItem() instanceof BerserkerItem){
+            var charge=EchoFinisher.hudCharge(p,2);
+            if(charge==null)charge=new EchoFinisher.HudCharge(-1,1,0,BerserkerRules.INNATE_CHARGE);
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new CombatHudPacket(2,p.experienceLevel,charge.stacks(),charge.max(),charge.resource(),charge.capacity(),BerserkerSkills.remaining(p)));
+            return;
+        }
         if(!spear&&!(stack.getItem() instanceof VoidScytheItem))return;
         var charge=EchoFinisher.hudCharge(p,spear);
         if(charge==null)charge=new EchoFinisher.HudCharge(-1,spear?1:10,0,spear?GungnirRules.INNATE_CHARGE:20);

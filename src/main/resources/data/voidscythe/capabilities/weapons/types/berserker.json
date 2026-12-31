@@ -1,0 +1,49 @@
+{
+  "category": "axe",
+  "collider": {
+    "number": 3,
+    "center": [
+      0.3,
+      0,
+      -0.53
+    ],
+    "size": [
+      0.32,
+      0.11,
+      0.32
+    ]
+  },
+  "hit_sound": "epicfight:entity.hit.blade",
+  "swing_sound": "epicfight:entity.weapon.whoosh",
+  "styles": {
+    "default": "two_hand",
+    "cases": []
+  },
+  "livingmotion_modifier": {
+    "two_hand": {
+      "idle": "voidscythe:biped/living/berserker_hold",
+      "walk": "voidscythe:biped/living/berserker_walk",
+      "run": "voidscythe:biped/living/berserker_run",
+      "chase": "voidscythe:biped/living/berserker_run",
+      "swim": "voidscythe:biped/living/berserker_hold",
+      "block": "voidscythe:biped/skill/berserker_guard"
+    }
+  },
+  "combos": {
+    "two_hand": [
+      "voidscythe:biped/combat/berserker_auto_1",
+      "voidscythe:biped/combat/berserker_auto_2",
+      "voidscythe:biped/combat/berserker_auto_3",
+      "voidscythe:biped/combat/berserker_dash",
+      "voidscythe:biped/combat/berserker_air"
+    ],
+    "mount": [
+      "epicfight:biped/combat/sword_mount_attack"
+    ]
+  },
+  "usable_in_offhand": false,
+  "innate_skills": {
+    "common": "voidscythe:tranchant_impitoyable",
+    "two_hand": "voidscythe:tranchant_impitoyable"
+  }
+}

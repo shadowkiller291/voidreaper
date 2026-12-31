@@ -55,7 +55,7 @@ public final class CombatTargets {
     public static void protectAllies(LivingAttackEvent event) {
         if(!(event.getSource().getDirectEntity() instanceof ServerPlayer owner))return;
         var item=owner.getMainHandItem().getItem();
-        if(!(item instanceof VoidScytheItem) && !(item instanceof GungnirItem))return;
+        if(!(item instanceof VoidScytheItem) && !(item instanceof GungnirItem) && !(item instanceof BerserkerItem))return;
         if(!direct(owner,event.getEntity()))event.setCanceled(true);
     }
 }

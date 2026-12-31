@@ -20,7 +20,8 @@ public class SkillPacket {
         ctx.get().enqueueWork(() -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) {
-                if (GungnirSkills.held(p)) GungnirSkills.cast(p,m.skill);
+                if (BerserkerSkills.held(p)) BerserkerSkills.cast(p,m.skill);
+                else if (GungnirSkills.held(p)) GungnirSkills.cast(p,m.skill);
                 else VoidSkills.cast(p,m.skill);
             }
         });

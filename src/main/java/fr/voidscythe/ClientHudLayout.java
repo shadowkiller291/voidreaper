@@ -8,8 +8,8 @@ import java.util.Properties;
 
 /** Local client configuration only. No I/O in the hotbar rendering loop after load. */
 final class ClientHudLayout {
-    private static final String[] KEYS={"scythe","gungnir"};
-    private static final HudPlacement.Position[] POS=new HudPlacement.Position[2];
+    private static final String[] KEYS={"scythe","gungnir","berserker"};
+    private static final HudPlacement.Position[] POS=new HudPlacement.Position[3];
     private static boolean loaded,dirty;
     private static Path file(){return FMLPaths.CONFIGDIR.get().resolve("astralparadox-hud.properties");}
     private static void load(){
@@ -29,9 +29,11 @@ final class ClientHudLayout {
             }
         }catch(IOException|IllegalArgumentException ex){LogUtils.getLogger().warn("Could not load Astral Paradox HUD layout",ex);}
     }
-    static HudPlacement.Position get(boolean spear){load();return POS[spear?1:0];}
-    static void set(boolean spear,HudPlacement.Position pos){load();POS[spear?1:0]=pos;dirty=true;}
-    static void reset(){set(false,null);set(true,null);save();}
+    static HudPlacement.Position get(boolean spear){return get(spear?1:0);}
+    static HudPlacement.Position get(int kind){load();return POS[kind];}
+    static void set(boolean spear,HudPlacement.Position pos){set(spear?1:0,pos);}
+    static void set(int kind,HudPlacement.Position pos){load();POS[kind]=pos;dirty=true;}
+    static void reset(){set(false,null);set(true,null);set(2,null);save();}
     static void save(){
         if(!dirty)return;
         Path f=file(),tmp=f.resolveSibling(f.getFileName()+".tmp");

@@ -18,5 +18,19 @@
   "item.voidscythe.gungnir": "Gungnir",
   "entity.voidscythe.gungnir_projectile": "Gungnir",
   "skill.voidscythe.serment_des_runes": "Serment des Runes",
-  "skill.voidscythe.serment_des_runes.tooltip": "1000 éliminations de mobs avec Gungnir : +1 point par mob, indépendamment des dégâts et des PV. Déchaîne une fracture spatiale : 100 impacts simultanés sur chaque ennemi visible dans un cône de 7,5 blocs."
+  "skill.voidscythe.serment_des_runes.tooltip": "1000 éliminations de mobs avec Gungnir : +1 point par mob, indépendamment des dégâts et des PV. Déchaîne une fracture spatiale : 100 impacts simultanés sur chaque ennemi visible dans un cône de 7,5 blocs.",
+  "item.voidscythe.berserker": "Berserker",
+  "skill.voidscythe.tranchant_impitoyable": "Tranchant Impitoyable",
+  "skill.voidscythe.tranchant_impitoyable.tooltip": "Niveau joueur 50 requis. Un large coup d’exécution à 165 % de dégâts sur six cibles maximum.",
+  "tooltip.voidscythe.berserker.title": "ᚱ  ── Hache forgée dans la rage ──  ᚱ",
+  "tooltip.voidscythe.berserker.stats": "30 ATQ • 10 DEF • +8 % agilité • 5 % vol de vie",
+  "tooltip.voidscythe.berserker.physical": "65 cm • 3,5 kg • 800 durabilité",
+  "tooltip.voidscythe.berserker.assault": "[Z] Assaut Berserker : charge, +25 % dégâts, recul • 15 s",
+  "tooltip.voidscythe.berserker.bleed": "Plaie Profonde : 20 % de chance, 5 % PV max sur 10 s",
+  "tooltip.voidscythe.berserker.devastation": "[X] Coup Dévastateur : +50 % dégâts • 20 s",
+  "tooltip.voidscythe.berserker.rage": "[C] Cri de Rage : +30 % dégâts, -15 % défense • 8 s / 30 s",
+  "tooltip.voidscythe.berserker.innate": "Innate — Tranchant Impitoyable • niveau joueur 50",
+  "tooltip.voidscythe.berserker.charge": "600 points de charge Epic Fight • 165 % dégâts • 6 cibles",
+  "tooltip.voidscythe.berserker.hidden": "Compétence cachée : 1/8 découverte",
+  "tooltip.voidscythe.berserker.lore": "« Plonge dans la bataille, la rage sera ton guide. »"
 }

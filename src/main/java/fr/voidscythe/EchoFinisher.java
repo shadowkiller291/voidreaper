@@ -39,7 +39,8 @@ final class EchoFinisher {
         }catch(ReflectiveOperationException|RuntimeException ex){LOG.warn("Cannot capture Echo charge",ex);return null;}
     }
     static record HudCharge(int stacks,int max,int resource,int capacity){}
-    static HudCharge hudCharge(ServerPlayer player,boolean spear){
+    static HudCharge hudCharge(ServerPlayer player,boolean spear){return hudCharge(player,spear?1:0);}
+    static HudCharge hudCharge(ServerPlayer player,int kind){
         if(api==null)return null;
         try{
             Object patch=api.patch.invoke(null,player,api.player);
@@ -47,7 +48,7 @@ final class EchoFinisher {
             Object slot=api.getSlot.invoke(patch,api.innate);
             if(slot==null||(boolean)api.disabled.invoke(slot))return null;
             Object skill=api.getSkill.invoke(slot);
-            if(skill==null||!(spear?GungnirEpic.ID:ID).equals(String.valueOf(api.id.invoke(skill))))return null;
+            if(skill==null||!(kind==2?BerserkerEpic.ID:kind==1?GungnirEpic.ID:ID).equals(String.valueOf(api.id.invoke(skill))))return null;
             return new HudCharge((int)api.getStack.invoke(slot),(int)api.max.invoke(skill),
                     Math.round((float)api.getResource.invoke(slot)),Math.round((float)api.getMaxResource.invoke(slot)));
         }catch(ReflectiveOperationException|RuntimeException ex){return null;}
@@ -149,6 +150,17 @@ final class EchoFinisher {
                     if(skill==null)return;
                     String skillId=String.valueOf(id.invoke(skill));
                     boolean echo=ID.equals(skillId), spear=GungnirEpic.ID.equals(skillId);
+                    boolean axe=BerserkerEpic.ID.equals(skillId);
+                    if(axe){
+                        if((boolean)canceled.invoke(event))return;
+                        if(!(owner.getMainHandItem().getItem() instanceof BerserkerItem)){cancelCast.invoke(event,true);return;}
+                        if(owner.experienceLevel<BerserkerRules.UNLOCK||CombatCast.busy(owner)){
+                            cancelCast.invoke(event,true);return;
+                        }
+                        if(!(boolean)executable.invoke(event)||((int)getStack.invoke(equipped)<=0&&!owner.isCreative()))return;
+                        if(CombatCast.start(owner,24)==null)cancelCast.invoke(event,true);
+                        return;
+                    }
                     if((!echo&&!spear) || (echo&&!(owner.getMainHandItem().getItem() instanceof VoidScytheItem))
                             || (spear&&!(owner.getMainHandItem().getItem() instanceof GungnirItem)))return;
                     if((boolean)canceled.invoke(event))return;
@@ -331,7 +343,7 @@ final class EchoFinisher {
 
     static void tick(TickEvent.PlayerTickEvent event) {
         if (unavailable || event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
-        if (!p.isAlive() || (!(p.getMainHandItem().getItem() instanceof VoidScytheItem) && !(p.getMainHandItem().getItem() instanceof GungnirItem))) {
+        if (!p.isAlive() || (!(p.getMainHandItem().getItem() instanceof VoidScytheItem) && !(p.getMainHandItem().getItem() instanceof GungnirItem) && !(p.getMainHandItem().getItem() instanceof BerserkerItem))) {
             TRANSFERS.remove(p);
             State state = STATES.get(p);
             if (state != null) {

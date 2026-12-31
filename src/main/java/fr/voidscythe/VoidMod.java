@@ -26,6 +26,8 @@ public class VoidMod {
 
     public static final RegistryObject<Item> GUNGNIR=ITEMS.register("gungnir",
             () -> new GungnirItem(new Item.Properties().durability(800).rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> BERSERKER=ITEMS.register("berserker",
+            () -> new BerserkerItem(new Item.Properties().durability(800).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredRegister<EntityType<?>> ENTITIES=DeferredRegister.create(ForgeRegistries.ENTITY_TYPES,MOD_ID);
     public static final RegistryObject<EntityType<GungnirProjectile>> GUNGNIR_PROJECTILE=ENTITIES.register("gungnir_projectile",
             () -> EntityType.Builder.<GungnirProjectile>of(GungnirProjectile::new,MobCategory.MISC)
@@ -38,6 +40,7 @@ public class VoidMod {
         VoidParticles.TYPES.register(bus);
         EchoDuVide.install(bus);
         GungnirEpic.install(bus);
+        BerserkerEpic.install(bus);
         ModNetwork.register();
     }
 }

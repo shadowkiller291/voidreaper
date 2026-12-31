@@ -1,0 +1,9 @@
+{
+  "name": "Tranchant Impitoyable",
+  "description": "Une exécution frontale circulaire à 165 % de dégâts. Niveau joueur 50, six cibles maximum.",
+  "animation": "voidscythe:biped/skill/berserker_innate",
+  "icon": "voidscythe:textures/gui/skills/weapon_innate/tranchant_impitoyable.png",
+  "consumption": 600,
+  "max_stacks": 1,
+  "max_strikes": 6
+}

@@ -1,0 +1,46 @@
+{
+  "trail": {
+    "color": [
+      255,
+      22,
+      55
+    ],
+    "begin_pos": [
+      0.24,
+      0,
+      -0.52
+    ],
+    "end_pos": [
+      0.57,
+      0,
+      -0.35
+    ],
+    "lifetime": 4,
+    "interpolations": 3,
+    "texture_path": "epicfight:textures/particle/swing_trail.png",
+    "particle_type": "epicfight:swing_trail"
+  },
+  "appeared_in_afterimage": false,
+  "transforms": {
+    "mainhand": {
+      "Tool_R": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "alwaysInHand": true
+}

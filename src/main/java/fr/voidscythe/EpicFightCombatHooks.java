@@ -72,7 +72,7 @@ public final class EpicFightCombatHooks {
             Api a=api;if(a==null)a=initialize();
             Player p=mainHandOwner(a,patch,phase);
             if(p==null||(!(p.getMainHandItem().getItem() instanceof VoidScytheItem)
-                    && !(p.getMainHandItem().getItem() instanceof GungnirItem)))return hits;
+                    && !(p.getMainHandItem().getItem() instanceof GungnirItem) && !(p.getMainHandItem().getItem() instanceof BerserkerItem)))return hits;
             return removeProtected(p,hits);
         }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return hits;}
     }

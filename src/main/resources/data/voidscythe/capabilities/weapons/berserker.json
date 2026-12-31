@@ -1,0 +1,15 @@
+{
+  "type": "voidscythe:berserker",
+  "attributes": {
+    "common": {
+      "armor_negation": 5.0,
+      "impact": 2.4,
+      "max_strikes": 5
+    },
+    "two_hand": {
+      "armor_negation": 5.0,
+      "impact": 2.4,
+      "max_strikes": 5
+    }
+  }
+}

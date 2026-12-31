@@ -1,0 +1,5 @@
+newmtl berserker
+Kd 1 1 1
+d 1
+illum 1
+map_Kd voidscythe:item/berserker_material
