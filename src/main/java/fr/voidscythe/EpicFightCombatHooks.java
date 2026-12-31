@@ -36,6 +36,7 @@ public final class EpicFightCombatHooks {
     }
     private static final String MOUNT="epicfight:biped/combat/spear_mount_attack";
     private static boolean sharedSpear(String id){return id.startsWith("wom:biped/combat/napoleon_auto_")||id.equals(MOUNT);}
+    private static boolean sharedAxe(String id){return id.startsWith("wom:biped/combat/torment_auto_")||id.equals("wom:biped/combat/torment_dash")||id.equals("wom:biped/combat/torment_airslam");}
     private static boolean sharedScythe(String id){return id.startsWith("wom:biped/combat/agony_")||id.equals(MOUNT);}
     public static int strikeLimit(Object animation,Object patch,Object phase){
         try{
@@ -47,6 +48,7 @@ public final class EpicFightCombatHooks {
             boolean spear=p.getMainHandItem().getItem() instanceof GungnirItem
                     && (sharedSpear(id)||id.startsWith("voidscythe:biped/combat/gungnir_"));
             // Never enable the zero-damage native Serment phase.
+            if(p.getMainHandItem().getItem() instanceof BerserkerItem && sharedAxe(id))return 6;
             return CombatPolicy.sharedStrikeLimit(scythe,spear);
         }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return 0;}
     }
@@ -64,6 +66,8 @@ public final class EpicFightCombatHooks {
                 return removeProtected(p,ScytheBlade.collide(patch,animation,from,to,speed));
             if(p.getMainHandItem().getItem() instanceof GungnirItem && sharedSpear(id))
                 return removeProtected(p,SpearBlade.collide(patch,animation,from,to,speed));
+            if(p.getMainHandItem().getItem() instanceof BerserkerItem && sharedAxe(id))
+                return removeProtected(p,BerserkerBlade.collide(patch,animation,from,to,speed));
             return null;
         }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return null;}
     }

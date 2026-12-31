@@ -31,12 +31,12 @@
   },
   "combos": {
     "two_hand": [
-      "voidscythe:biped/combat/berserker_auto_1",
-      "voidscythe:biped/combat/berserker_auto_2",
-      "voidscythe:biped/combat/berserker_auto_3",
-      "voidscythe:biped/combat/berserker_auto_4",
-      "voidscythe:biped/combat/berserker_dash",
-      "voidscythe:biped/combat/berserker_air"
+      "wom:biped/combat/torment_auto_1",
+      "wom:biped/combat/torment_auto_2",
+      "wom:biped/combat/torment_auto_3",
+      "wom:biped/combat/torment_auto_4",
+      "wom:biped/combat/torment_dash",
+      "wom:biped/combat/torment_airslam"
     ],
     "mount": [
       "epicfight:biped/combat/sword_mount_attack"

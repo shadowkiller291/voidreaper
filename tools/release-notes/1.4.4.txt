@@ -1,0 +1,2 @@
+FR : Berserker : refonte 1.4.3 + liaison native des attaques Torment de WoM (quatre clics gauche, dash et aérien). Hitbox de la hache dédiée, six cibles par phase, garde et skills originaux conservés. Aucun asset WoM redistribué.
+EN: Berserker overhaul plus native WoM Torment attack references (four basic cuts, dash, aerial); axe-specific blade collider, six targets per phase, independent guard and custom skills. No WoM assets redistributed.
