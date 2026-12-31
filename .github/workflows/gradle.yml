@@ -330,7 +330,7 @@ jobs:
                       assert texts['key.categories.voidscythe']=='Astral Paradox'
                       assert texts['tooltip.voidscythe.subtitle']=='The Boundless Abyss'
                   assert 'fr/voidscythe/ClientTooltipTheme.class' in z.namelist()
-                  for cls in ('GungnirItem','GungnirRules','GungnirSkills','GungnirFx','GungnirProjectile','GungnirRenderer','GungnirEpic'):
+                  for cls in ('GungnirItem','GungnirRules','GungnirSkills','GungnirFx','GungnirProjectile','GungnirRenderer','GungnirEpic','GungnirGuard'):
                       assert 'fr/voidscythe/'+cls+'.class' in z.namelist()
                   spear=json.loads(z.read(data+'capabilities/weapons/types/gungnir.json'))
                   assert spear['category']=='spear' and len(spear['combos']['two_hand'])==6
@@ -362,6 +362,10 @@ jobs:
                   assert json.loads(z.read(data+'weapon_innate_skills/serment_des_runes.json'))['consumption']==1000
                   assert b'serment_des_runes' in z.read('fr/voidscythe/GungnirEpic.class')
                   assert b'bindFractureContact' in z.read('fr/voidscythe/GungnirEpic.class')
+                  assert b'gungnir_counter' in z.read('fr/voidscythe/GungnirEpic.class')
+                  assert b'gungnir_counter' in z.read('fr/voidscythe/GungnirGuard.class')
+                  counter_data=json.loads(z.read(a+'animmodels/animations/biped/skill/data/gungnir_counter.json'))
+                  assert counter_data['trail_effects']==[{'start_time':.23,'end_time':.42,'joint':'Tool_R','item_skin_hand':'main_hand'}]
                   assert b'resolveInnate' in z.read('fr/voidscythe/GungnirSkills.class')
                   assert 'fr/voidscythe/ClientGungnirFracture.class' in z.namelist()
                   assert a+'particles/gungnir_fracture.json' in z.namelist()
@@ -386,7 +390,29 @@ jobs:
                       tracks=json.loads(z.read(a+'animmodels/animations/'+local+'.json'))['animation']
                       assert {t['name'] for t in tracks}==set(pose)
                       assert all(t['transform'][0]==t['transform'][-1] for t in tracks)
-                  motions+=['biped/skill/gungnir_serment']+['biped/skill/gungnir_cast_'+str(i) for i in range(8)]
+                  # Verify the actual tool trajectory, not just the presence of animation JSON.
+                  def gtracks(name):
+                      return {t['name']:t for t in json.loads(z.read(a+'animmodels/animations/biped/'+name+'.json'))['animation']}
+                  def matmul(a,b):
+                      return [sum(a[i*4+k]*b[k*4+j] for k in range(4)) for i in range(4) for j in range(4)]
+                  def spear_tip(tracks,i):
+                      m=tracks['Root']['transform'][i]
+                      for bone in ('Torso','Chest','Shoulder_R','Arm_R','Hand_R','Tool_R'):
+                          m=matmul(m,tracks[bone]['transform'][i])
+                      return tuple(m[row*4+3]-1.51*m[row*4+2] for row in range(3))
+                  guard=gtracks('skill/gungnir_guard')
+                  gt=guard['Root']['time']
+                  gtip=[spear_tip(guard,i) for i in range(len(gt))]
+                  assert .75<=gt[-1]<=.85 and len(gt)>=40
+                  assert min(t[2] for t in gtip)>.02
+                  assert min(t[0] for t in gtip)<-.9 and max(t[0] for t in gtip)>1.3
+                  assert max(t[2] for t in gtip)>2.8
+                  assert max(t[1] for t in gtip)-min(t[1] for t in gtip)<.1
+                  counter=gtracks('skill/gungnir_counter')
+                  ct=counter['Root']['time']
+                  assert all(counter[n]['transform'][-1]==gtracks('living/gungnir_hold')[n]['transform'][0] for n in counter)
+                  assert max(spear_tip(counter,i)[1] for i,t in enumerate(ct) if .25<=t<=.4)>1.55
+                  motions+=['biped/skill/gungnir_serment','biped/skill/gungnir_counter']+['biped/skill/gungnir_cast_'+str(i) for i in range(8)]
                   for motion in motions:
                       path=a+'animmodels/animations/'+motion+'.json'
                       tracks=json.loads(z.read(path))['animation']

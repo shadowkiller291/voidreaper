@@ -25,6 +25,7 @@ final class GungnirEpic {
     static final String NAME="serment_des_runes";
     static final String ID=VoidMod.MOD_ID+":"+NAME;
     static final String INNATE="biped/skill/gungnir_serment";
+    static final String COUNTER="biped/skill/gungnir_counter";
     static final String NAPOLEON_FINISH="biped/combat/gungnir_napoleon_finish";
     private static final String EF="yesman.epicfight.";
     private static final Logger LOG=LogUtils.getLogger();
@@ -47,6 +48,8 @@ final class GungnirEpic {
         pose(builder,"biped/living/gungnir_walk",true);
         pose(builder,"biped/living/gungnir_run",true);
         pose(builder,"biped/skill/gungnir_guard",false);
+        // Original reactive thrust. No innate fracture callback or damage-based charge.
+        attack(builder,COUNTER,false,new float[][]{{0,.17f,.25f,.40f,.69f,Float.MAX_VALUE}},new float[]{1f});
         // Original finisher, retaining the registered combo slot and damage multiplier.
         attack(builder,NAPOLEON_FINISH,true,new float[][]{{0,.34f,.43f,.60f,.96f,Float.MAX_VALUE}},new float[]{1.85f});
         attack(builder,"biped/combat/gungnir_dash",true,new float[][]{{0,.10f,.16f,.34f,.48f,Float.MAX_VALUE}},new float[]{1f});
@@ -75,6 +78,8 @@ final class GungnirEpic {
         Class<?> phase=Class.forName(EF+"api.animation.types.AttackAnimation$Phase");
         Class<?> type=Class.forName(EF+"api.animation.types."+(basic?"BasicAttackAnimation":"AttackAnimation"));
         var ctor=type.getConstructor(float.class,accessor,asset,phase.arrayType());
+        boolean counter=path.equals(COUNTER);
+        boolean damaging=basic||counter;
         var make=phase.getConstructor(float.class,float.class,float.class,float.class,float.class,float.class,
             Class.forName(EF+"api.animation.Joint"),Class.forName(EF+"api.collider.Collider"));
         Object rig=Class.forName(EF+"gameasset.Armatures").getField("BIPED").get(null);
@@ -89,11 +94,11 @@ final class GungnirEpic {
                 for(int i=0;i<windows.length;i++){
                     float[] w=windows[i];
                     Object hit=make.newInstance(w[0],w[1],w[2],w[3],w[4],w[5],tool,null);
-                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,basic?1024f:0f));
+                    addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,damaging?1024f:0f));
                     addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
                     Array.set(phases,i,hit);
                 }
-                if(basic)SpearBlade.attach(phases,tool);
+                if(damaging)SpearBlade.attach(phases,tool);
                 Object anim=ctor.newInstance(.09f,a,rig,phases);
                 boolean napoleonFinish=path.equals(NAPOLEON_FINISH);
                 type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,VoidMod.MOD_ID,path);
@@ -103,7 +108,7 @@ final class GungnirEpic {
                 if(basic)add.invoke(anim,attackProp.getField("BASIS_ATTACK_SPEED").get(null),napoleonFinish?1.0f:2.0f);
                 if(!basic){
                     add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
-                    bindFractureContact(anim);
+                    if(!counter)bindFractureContact(anim);
                 }
                 return anim;
             }catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}

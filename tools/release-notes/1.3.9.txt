@@ -1,0 +1,2 @@
+EN — Gungnir: new continuous defensive spear wheel and a fast, blade-colliding timed riposte with a short gold trail. Existing guard reduction, hit combos, Runic Oath charge, scythe and HUD unchanged.
+FR — Gungnir : nouvelle garde tournoyante continue et contre rapide sur parade synchronisée, avec contact de la lame et courte traînée dorée. La réduction de dégâts, les combos, le Serment des Runes, la faux et le HUD restent inchangés.

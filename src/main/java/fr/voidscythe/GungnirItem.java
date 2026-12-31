@@ -51,7 +51,8 @@ public final class GungnirItem extends SwordItem {
         tip.add(gold("30 dégâts • 37,5 au combo maximal"));
         tip.add(muted("+5 % par impact • max +25 % • décharge au 5e"));
         tip.add(muted("Lancer : 250 blocs max • Durabilité : 800"));
-        tip.add(muted("Clic droit maintenu : garde"));
+        tip.add(muted("Clic droit maintenu : garde tournoyante"));
+        tip.add(muted("Parade au bon moment : contre-attaque frontale"));
         tip.add(gold("⚔  Techniques  |  G = gauche · D = droit"));
         for(int i=0;i<8;i++){
             String key=(i<4?"":"Maj + ")+new String[]{"Z","X","C","V"}[i%4];
