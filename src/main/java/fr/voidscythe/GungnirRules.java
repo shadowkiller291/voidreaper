@@ -7,6 +7,8 @@ final class GungnirRules {
     static final int[] COOLDOWN={160,100,100,200,240,160,440,400};
     static final int INNATE_HITS=100;
     static final int INNATE_CHARGE=1000;
+    /** One elimination is one point; damage never enters this calculation. */
+    static float killCharge(float previous){return Math.min(INNATE_CHARGE,Math.max(0,previous)+1f);}
     static final double INNATE_RANGE=7.5;
     // Aim cone: generous melee width near the grip, narrowing angularly at distance.
     static boolean fractureCone(double forward,double lateralSquared,double distanceSquared){

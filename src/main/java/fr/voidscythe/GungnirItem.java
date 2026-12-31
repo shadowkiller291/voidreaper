@@ -58,7 +58,8 @@ public final class GungnirItem extends SwordItem {
             tip.add(muted(GungnirRules.NAMES[i]+"  ["+key+" / "+GungnirRules.COMBOS[i]+"]"));
         }
         tip.add(gold("Innate • Serment des Runes"));
-        tip.add(muted(GungnirRules.INNATE_CHARGE+" points de charge • 100 impacts simultanés • toutes les cibles dans le cône"));
+        tip.add(muted(GungnirRules.INNATE_CHARGE+" éliminations • 1 point par mob, quels que soient ses PV"));
+        tip.add(muted("100 impacts simultanés • toutes les cibles dans le cône"));
         tip.add(muted("Fracture spatiale : cône de 7,5 blocs • ennemis visibles"));
         tip.add(gold("Souffle de Gungnir"));
         tip.add(muted("Foudre runique à chaque impact • décharge tous les 5 coups."));

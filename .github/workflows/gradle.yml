@@ -183,17 +183,39 @@ jobs:
               assert GungnirRules.RANGE==250;
               assert GungnirRules.INNATE_HITS==100;
               assert GungnirRules.INNATE_CHARGE==1000;
+              float charge=0;
+              for(int i=1;i<=1000;i++){
+                charge=GungnirRules.killCharge(charge);
+                assert charge==i;
+              }
+              assert GungnirRules.killCharge(1000)==1000;
+              for(boolean spear:new boolean[]{false,true}){
+                for(int[] size:new int[][]{{320,240},{854,480},{1920,1080}}){
+                  var base=HudPlacement.bounds(null,size[0],size[1],spear);
+                  assert base.x()==7 && base.y()>=0;
+                  var top=HudPlacement.position(-300,-300,size[0],size[1],spear);
+                  var bottom=HudPlacement.position(100000,100000,size[0],size[1],spear);
+                  assert top.x()==0 && top.y()==0;
+                  assert bottom.x()==1 && bottom.y()==1;
+                  var b=HudPlacement.bounds(bottom,size[0],size[1],spear);
+                  assert b.x()+b.width()<=size[0] && b.y()+b.height()<=size[1];
+                  var center=new HudPlacement.Position(.5,.5);
+                  var c=HudPlacement.bounds(center,size[0],size[1],spear);
+                  var restored=HudPlacement.position(c.x(),c.y(),size[0],size[1],spear);
+                  assert Math.abs(restored.x()-.5)<.01 && Math.abs(restored.y()-.5)<.01;
+                }
+              }
 
               assert GungnirRules.fractureCone(6,1,37);
               assert GungnirRules.fractureCone(.2,.8,.84);
               assert !GungnirRules.fractureCone(-3,0,9);
               assert !GungnirRules.fractureCone(8,0,64);
               assert !GungnirRules.fractureCone(3,19,28);
-              System.out.println("Gungnir eight unique combos, 25% cap, 250 block range: OK");
+              System.out.println("Gungnir combos, 1000 one-point kills, responsive HUD clamping: OK");
             }
           }
           JAVA
-          javac -d /tmp/gungnir src/main/java/fr/voidscythe/GungnirRules.java /tmp/gungnir/GungnirCheck.java
+          javac -d /tmp/gungnir src/main/java/fr/voidscythe/GungnirRules.java src/main/java/fr/voidscythe/HudPlacement.java /tmp/gungnir/GungnirCheck.java
           java -ea -cp /tmp/gungnir fr.voidscythe.GungnirCheck
       - name: Build Forge JAR (retry transient downloads)
         timeout-minutes: 30
@@ -328,7 +350,10 @@ jobs:
                   assert b'changeWeaponInnateSkill' in z.read('fr/voidscythe/GungnirEpic$Binding.class')
                   assert 'astralparadox.mixins.json' in z.namelist()
                   assert b'MixinConfigs: astralparadox.mixins.json' in z.read('META-INF/MANIFEST.MF')
-                  for cls in ('ScytheBlade','EpicFightCombatHooks','mixin/AttackAnimationMixin','mixin/AttackPhaseMixin'):
+                  assert 'GungnirChargeMixin' in json.loads(z.read('astralparadox.mixins.json'))['mixins']
+                  assert b'creditKill' in z.read('fr/voidscythe/GungnirEpic.class')
+                  assert b'lambda$onJoinWorld$0' in z.read('fr/voidscythe/mixin/GungnirChargeMixin.class')
+                  for cls in ('ScytheBlade','EpicFightCombatHooks','mixin/AttackAnimationMixin','mixin/AttackPhaseMixin','mixin/GungnirChargeMixin','ClientHudLayout','HudPlacement','HudEditorScreen','ClientCombatHud'):
                       assert 'fr/voidscythe/'+cls+'.class' in z.namelist()
                   assert b'ScytheBlade' in z.read('fr/voidscythe/EchoDuVide.class')
                   assert 'INNATE_TARGETS' not in z.read('fr/voidscythe/GungnirSkills.class').decode('latin1')

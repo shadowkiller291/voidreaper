@@ -76,5 +76,12 @@ public final class EpicFightCombatHooks {
             return removeProtected(p,hits);
         }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return hits;}
     }
+    /** Skip only Epic Fight's native damage-to-innate-resource listener, for Gungnir alone. */
+    public static boolean suppressSpearDamageCharge(Object patch){
+        try{
+            Api a=api;if(a==null)a=initialize();
+            return a.owner.invoke(patch) instanceof ServerPlayer p && GungnirSkills.held(p);
+        }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return false;}
+    }
     private EpicFightCombatHooks(){}
 }

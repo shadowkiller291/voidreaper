@@ -1,6 +1,10 @@
 package fr.voidscythe;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.commands.Commands;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
@@ -15,7 +19,20 @@ public final class ClientCombatHud {
     private static CombatHudPacket data;
     private static net.minecraft.client.multiplayer.ClientLevel world;
     private static long received;
+    private static boolean openEditor;
     private ClientCombatHud(){}
+    @SubscribeEvent public static void registerCommand(RegisterClientCommandsEvent event){
+        event.getDispatcher().register(Commands.literal("gui").executes(context->{openEditor=true;return 1;}));
+    }
+    @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event){
+        if(event.phase!=TickEvent.Phase.END||!openEditor)return;
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null){openEditor=false;return;}
+        // Wait until chat has closed, so its closure cannot dismiss the editor.
+        if(mc.screen!=null)return;
+        openEditor=false;
+        mc.setScreen(new HudEditorScreen(mc.player.getMainHandItem().getItem() instanceof GungnirItem));
+    }
     static void accept(CombatHudPacket msg){
         Minecraft mc=Minecraft.getInstance();
         if(mc.level==null)return;
@@ -30,17 +47,21 @@ public final class ClientCombatHud {
         if(data.spear()?!(item instanceof GungnirItem):!(item instanceof VoidScytheItem))return;
         long age=world.getGameTime()-received;
         if(age<0||age>30)return;
+        int sw=event.getWindow().getGuiScaledWidth(),sh=event.getWindow().getGuiScaledHeight();
+        var box=HudPlacement.bounds(ClientHudLayout.get(data.spear()),sw,sh,data.spear());
+        if(sw<box.width()||sh<box.height())return;
+        drawPanel(event.getGuiGraphics(),data,age,box);
+    }
+    static void drawPanel(GuiGraphics g,CombatHudPacket data,long age,HudPlacement.Bounds box){
+        Minecraft mc=Minecraft.getInstance();
         String[] names=data.spear()?SPEAR:VOID;
         int n=names.length;
-        int width=145,x=7,y=event.getWindow().getGuiScaledHeight()-58-(n*11+23);
-        // Keep the entire HUD on-screen and away from the hotbar.
-        if(y<8||event.getWindow().getGuiScaledWidth()<270)return;
+        int width=box.width(),x=box.x(),y=box.y();
         int accent=data.spear()?0xFFFFCF65:0xFFD8B5FF;
-        var g=event.getGuiGraphics();
         g.fill(x,y,x+width,y+21+n*11,0x990B0B12);
         g.fill(x,y,x+width,y+1,accent);
         String label=data.spear()?"Serment":"Écho";
-        String charge=data.stacks()<0?"—":data.stacks()+"/"+data.max()+"  "+data.resource()+"/"+data.capacity();
+        String charge=data.stacks()<0?"—":data.spear()?(data.stacks()>=data.max()?"Prêt":data.resource()+"/"+data.capacity()):data.stacks()+"/"+data.max()+"  "+data.resource()+"/"+data.capacity();
         g.drawString(mc.font,label+"  "+charge,x+5,y+5,accent,false);
         for(int i=0;i<n;i++){
             int remain=(int)Math.max(0,data.cooldowns()[i]-age);

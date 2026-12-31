@@ -18,5 +18,5 @@
   "item.voidscythe.gungnir": "Gungnir",
   "entity.voidscythe.gungnir_projectile": "Gungnir",
   "skill.voidscythe.serment_des_runes": "Serment des Runes",
-  "skill.voidscythe.serment_des_runes.tooltip": "1000 points de charge. Déchaîne une fracture spatiale : 100 impacts simultanés sur chaque ennemi visible dans un cône de 7,5 blocs."
+  "skill.voidscythe.serment_des_runes.tooltip": "1000 éliminations de mobs avec Gungnir : +1 point par mob, indépendamment des dégâts et des PV. Déchaîne une fracture spatiale : 100 impacts simultanés sur chaque ennemi visible dans un cône de 7,5 blocs."
 }

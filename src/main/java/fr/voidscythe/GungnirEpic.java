@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
@@ -35,6 +37,7 @@ final class GungnirEpic {
             bus.addListener(EventPriority.LOWEST,false,event,GungnirEpic::registerSkill);
             MinecraftForge.EVENT_BUS.addListener(GungnirEpic::checkBinding);
             MinecraftForge.EVENT_BUS.addListener(GungnirEpic::refreshBinding);
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST,false,LivingDeathEvent.class,GungnirEpic::creditKill);
         }catch(ReflectiveOperationException|LinkageError ex){LOG.error("Gungnir skill registration unavailable",ex);}
     }
     // Epic Fight permits exactly one AnimationBuilder per namespace. Called from the existing builder,
@@ -194,6 +197,9 @@ final class GungnirEpic {
         final Object innate=type("skill.SkillSlots").getField("WEAPON_INNATE").get(null);
         final Method getSkill=container.getMethod("getSkill");
         final Method disabled=container.getMethod("isDisabled");
+        final Method resource=container.getMethod("getResource");
+        final Method full=container.getMethod("isFull");
+        final Method consumption=type("skill.Skill").getMethod("setConsumptionSynchronize",container,float.class);
         Binding() throws ReflectiveOperationException {}
         boolean correct(Object cap,Object player,ItemStack stack,Object expected) throws ReflectiveOperationException {
             return expected!=null && cap!=null && category.invoke(cap)==spear && bound.invoke(cap,player,stack)==expected;
@@ -251,6 +257,34 @@ final class GungnirEpic {
                 LOG.error("Could not synchronize {}",ID,ex);
                 bindingErrorLogged=true;
             }
+        }
+    }
+    private static boolean chargeErrorLogged;
+    /** A successful, uncancelled mob death is the sole source of new Serment charge.
+     * Direct player damage includes the lance's native swings and custom techniques.
+     * No PvP, offhand kills, unrelated projectiles, or damage amounts are credited. */
+    private static void creditKill(LivingDeathEvent event){
+        if(!(event.getEntity() instanceof Mob)
+            || !(event.getSource().getEntity() instanceof ServerPlayer p)
+            || event.getSource().getDirectEntity()!=p || !GungnirSkills.held(p))return;
+        try{
+            Binding b=binding();
+            Object expected=b.registered.invoke(null,ID);
+            Object patch=b.patch.invoke(null,p,b.serverPatch);
+            if(expected==null||patch==null)return;
+            ItemStack held=p.getMainHandItem();
+            Object cap=b.capabilityOf.invoke(null,held);
+            if(!b.correct(cap,patch,held,expected))return;
+            Object slot=b.getSlot.invoke(patch,b.innate);
+            if(slot!=null && (b.getSkill.invoke(slot)!=expected || (boolean)b.disabled.invoke(slot))){
+                b.equip.invoke(cap,patch,held);
+                slot=b.getSlot.invoke(patch,b.innate);
+            }
+            if(slot==null||b.getSkill.invoke(slot)!=expected||(boolean)b.disabled.invoke(slot)||(boolean)b.full.invoke(slot))return;
+            float next=GungnirRules.killCharge((float)b.resource.invoke(slot));
+            b.consumption.invoke(expected,slot,next);
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){
+            if(!chargeErrorLogged){LOG.error("Could not credit a Gungnir elimination",ex);chargeErrorLogged=true;}
         }
     }
     static boolean innateHit(Object source){
