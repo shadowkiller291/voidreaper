@@ -1,1 +1,8 @@
-{"layer":"BASE_LAYER","priority":"HIGHEST"}
+{
+  "layer": "COMPOSITE_LAYER",
+  "priority": "HIGH",
+  "masks": [
+    {"livingmotion": "ALL", "type": "root_upper_joints"},
+    {"livingmotion": "IDLE", "type": "none"}
+  ]
+}

@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       publish_version: ${{ steps.release_version.outputs.version }}
+      publish_suffix: ${{ steps.release_version.outputs.suffix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +41,15 @@ jobs:
           previous=version(old.stdout)
           if tuple(map(int,current.split('.')))>tuple(map(int,previous.split('.'))):
               with open(os.environ['GITHUB_OUTPUT'],'a') as out: print('version='+current,file=out)
-          else: print('No version increase; no CurseForge upload')
+          else:
+              # An explicit, uniquely named hotfix may deliberately retain the internal mod version.
+              subject=subprocess.check_output(['git','log','-1','--format=%s'],text=True).strip()
+              hotfix=re.fullmatch(r'Release hotfix (\d+\.\d+\.\d+)-([a-z0-9]+(?:-[a-z0-9]+)*): .+',subject)
+              if hotfix and current==previous==hotfix.group(1) and pathlib.Path('tools/release-notes',current+'-'+hotfix.group(2)+'.txt').is_file():
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+                      print('version='+current,file=out)
+                      print('suffix=-'+hotfix.group(2),file=out)
+              else: print('No version increase or explicit hotfix; no CurseForge upload')
           PY
       - uses: actions/setup-python@v5
         with:
@@ -351,6 +360,11 @@ jobs:
                   assert 'astralparadox.mixins.json' in z.namelist()
                   assert b'MixinConfigs: astralparadox.mixins.json' in z.read('META-INF/MANIFEST.MF')
                   assert 'GungnirChargeMixin' in json.loads(z.read('astralparadox.mixins.json'))['mixins']
+                  assert 'GungnirGuardMixin' in json.loads(z.read('astralparadox.mixins.json'))['mixins']
+                  assert 'fr/voidscythe/mixin/GungnirGuardMixin.class' in z.namelist()
+                  assert b'nativeParry' in z.read('fr/voidscythe/GungnirGuard.class')
+                  assert b'getLastChargingTick' in z.read('fr/voidscythe/GungnirGuard$Api.class')
+                  assert json.loads(z.read(a+'animmodels/animations/biped/skill/data/gungnir_guard.json'))['layer']=='COMPOSITE_LAYER'
                   assert b'creditKill' in z.read('fr/voidscythe/GungnirEpic.class')
                   assert b'lambda$onJoinWorld$0' in z.read('fr/voidscythe/mixin/GungnirChargeMixin.class')
                   for cls in ('ScytheBlade','EpicFightCombatHooks','mixin/AttackAnimationMixin','mixin/AttackPhaseMixin','mixin/GungnirChargeMixin','ClientHudLayout','HudPlacement','HudEditorScreen','ClientCombatHud'):
@@ -509,14 +523,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.publish_version }}
+          SUFFIX: ${{ needs.build.outputs.publish_suffix }}
         shell: bash
         run: |
           set -euo pipefail
           mapfile -t jars < <(find release -type f -name "astral-paradox-${VERSION}.jar")
           test "${#jars[@]}" -eq 1
           jar="${jars[0]}"
-          tag="v$VERSION"
-          notes="tools/release-notes/$VERSION.txt"
+          tag="v$VERSION$SUFFIX"
+          notes="tools/release-notes/$VERSION$SUFFIX.txt"
           if [ ! -f "$notes" ]; then
             notes="$RUNNER_TEMP/release-notes.txt"
             git log -1 --format=%s > "$notes"
@@ -528,7 +543,7 @@ jobs:
             cmp "$jar" "$RUNNER_TEMP/previous-release/astral-paradox-${VERSION}.jar"
             echo "Verified existing GitHub release $tag"
           else
-            gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "Astral Paradox $VERSION" --notes-file "$notes"
+            gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "Astral Paradox $VERSION$SUFFIX" --notes-file "$notes"
           fi
           sha256sum "$jar"
 
@@ -570,6 +585,7 @@ jobs:
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           VERSION: ${{ needs.build.outputs.publish_version }}
+          SUFFIX: ${{ needs.build.outputs.publish_suffix }}
         run: |
           python - <<'PY'
           import json, os, pathlib, re, subprocess, zipfile
@@ -583,12 +599,17 @@ jobs:
           with zipfile.ZipFile(jar) as z:
               assert z.testzip() is None
               assert ('version="'+version+'"').encode() in z.read('META-INF/mods.toml')
-          notes=pathlib.Path('tools/release-notes',version+'.txt')
+          suffix=os.environ.get('SUFFIX','')
+          assert not suffix or re.fullmatch(r'-[a-z0-9]+(?:-[a-z0-9]+)*',suffix)
+          notes=pathlib.Path('tools/release-notes',version+suffix+'.txt')
           # Every version can supply bilingual notes; if absent, use the exact commit subject.
           subject=subprocess.check_output(['git','log','-1','--format=%s'],text=True).strip()
           changelog=notes.read_text() if notes.is_file() else 'EN: '+subject+'\nFR : Mise à jour '+version+' — '+subject
-          metadata=json.dumps(dict(displayName='Astral Paradox '+version,changelog=changelog,
+          metadata=json.dumps(dict(displayName='Astral Paradox '+version+(' ('+suffix[1:]+')' if suffix else ''),changelog=changelog,
               changelogType='text',releaseType='release',gameVersionNames=['1.20.1','Forge','Java 17','Client','Server']))
+          if suffix:
+              labeled=jar.with_name('astral-paradox-'+version+suffix+'.jar')
+              jar.rename(labeled);jar=labeled
           result=subprocess.run(['curl','--silent','--show-error','--fail','--max-time','180',
               '-H','X-Api-Token: '+token,'--form-string','metadata='+metadata,'-F','file=@'+str(jar),
               'https://minecraft.curseforge.com/api/projects/1917981/upload-file'],capture_output=True,text=True)

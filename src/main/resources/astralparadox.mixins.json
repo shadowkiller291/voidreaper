@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "fr.voidscythe.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["AttackAnimationMixin", "AttackPhaseMixin", "GungnirChargeMixin"],
+  "mixins": ["AttackAnimationMixin", "AttackPhaseMixin", "GungnirChargeMixin", "GungnirGuardMixin"],
   "injectors": {"defaultRequire": 0}
 }
