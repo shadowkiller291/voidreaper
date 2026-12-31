@@ -1,0 +1,3 @@
+EN: Gungnir's Serment des Runes now requires 1,000 weapon charge instead of 100. Its 100 aggregate impacts, damage, range and animations are unchanged. Includes shared combat hardening, segmented spear collision, directed lightning effects and combat HUD.
+
+FR : Le Serment des Runes de Gungnir nécessite désormais 1 000 points de charge au lieu de 100. Ses 100 impacts agrégés, ses dégâts, sa portée et ses animations restent inchangés. Inclut les correctifs de combat communs, la collision segmentée de la lance, les effets de foudre dirigés et le HUD de combat.
