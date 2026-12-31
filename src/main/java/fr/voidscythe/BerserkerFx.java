@@ -30,7 +30,7 @@ final class BerserkerFx {
         Vec3 right=new Vec3(f.z,0,-f.x);Vec3 origin=p.position().add(0,1.05,0);
         int n=reserve(lv,heavy?13:8);if(n<2)return;
         for(int i=0;i<n;i++){
-            double a=-1.05+2.10*i/(n-1),r=heavy?1.65:1.15;
+            double a=-1.05+2.10*i/(n-1),r=heavy?2.12:1.82;
             Vec3 q=vertical?origin.add(f.scale(Math.cos(a)*r)).add(0,Math.sin(a)*r*.67,0)
                 :origin.add(f.scale(Math.cos(a)*r)).add(right.scale(Math.sin(a)*r)).add(0,.15*Math.sin(a),0);
             lv.sendParticles(i%3==0?CORE:CRIMSON,q.x,q.y,q.z,1,0,0,0,0);

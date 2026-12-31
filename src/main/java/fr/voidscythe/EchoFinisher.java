@@ -158,7 +158,7 @@ final class EchoFinisher {
                             cancelCast.invoke(event,true);return;
                         }
                         if(!(boolean)executable.invoke(event)||((int)getStack.invoke(equipped)<=0&&!owner.isCreative()))return;
-                        if(CombatCast.start(owner,24)==null)cancelCast.invoke(event,true);
+                        if(CombatCast.start(owner,BerserkerRules.INNATE_TICKS)==null)cancelCast.invoke(event,true);
                         return;
                     }
                     if((!echo&&!spear) || (echo&&!(owner.getMainHandItem().getItem() instanceof VoidScytheItem))

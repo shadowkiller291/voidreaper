@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid=VoidMod.MOD_ID,value=Dist.CLIENT)
 public final class ClientCombatHud {
-    private static final String[] AXE={"Z Assaut","X Dévastateur","C Cri de rage","Innate Tranchant"};
+    private static final String[] AXE={"Z Rupture","X Cyclone","C Serment","Innate Carnage"};
     private static final String[] VOID={"Z Ronde","X Fente","C Singularité","V Éclipse"};
     private static final String[] SPEAR={"Z Lancer","X Frappe","C Saut","V Tempête","⇧Z Œil","⇧X Percussion","⇧C Courroux","⇧V Bénédiction"};
     private static final int[] LOCK={1,50,125,200};

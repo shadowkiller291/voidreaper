@@ -38,6 +38,7 @@ public final class BerserkerGuard {
         }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){return false;}
     }
     static int stamina(ServerPlayer p){State s=STATES.get(p);return s==null?MAX_GUARD:s.stamina;}
+    static void restore(ServerPlayer p,int amount){State s=STATES.get(p);if(s!=null)s.stamina=Math.min(MAX_GUARD,s.stamina+Math.max(0,amount));}
     static boolean blocking(ServerPlayer p){
         State s=STATES.get(p);return s!=null&&s.down&&p.isAlive()&&BerserkerSkills.held(p)&&s.token!=null&&s.token.valid()&&CombatCast.now(p)<=s.expires&&s.stamina>=18&&!CombatCast.busy(p);
     }
@@ -68,7 +69,7 @@ public final class BerserkerGuard {
         e.setCanceled(true);s.stamina=BerserkerGuardRules.spend(s.stamina,BerserkerGuardRules.PARRY_COST);s.down=false;s.needsRelease=true;s.nextStart=now+RECOVERY;s.nextCounter=now+RECOVERY;
         p.stopUsingItem();EchoDuVide.playTechnique(p,"berserker_counter");
         BerserkerFx.ring(p,false);p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.SHIELD_BLOCK,SoundSource.PLAYERS,.9f,.8f);
-        Scheduler.later(6,()->{
+        Scheduler.later(7,()->{
             if(!token.valid()||!BerserkerSkills.held(p)||!attacker.isAlive()||attacker.level()!=p.level()
                 ||!CombatTargets.direct(p,attacker)||p.distanceToSqr(attacker)>16||!p.hasLineOfSight(attacker))return;
             float dmg=(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*BerserkerGuardRules.COUNTER_DAMAGE;

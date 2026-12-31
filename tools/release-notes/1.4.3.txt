@@ -1,0 +1,2 @@
+FR : Refonte Berserker : prise en bout de manche, nouveau combo à quatre frappes, dash et attaque aérienne, garde et riposte, Carnage écarlate en trois frappes natives, Rupture, Cyclone carmin, Serment de fer et Fureur. Suppression du niveau 50, nouvelles descriptions.
+EN: Berserker overhaul: end grip, new four-hit combo, dash and aerial, guard and riposte, three-phase Scarlet Carnage, Rupture, Crimson Cyclone, Iron Vow and Fury. Removed level gate, updated tooltips.

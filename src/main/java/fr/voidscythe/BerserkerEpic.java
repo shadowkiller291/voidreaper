@@ -37,12 +37,15 @@ final class BerserkerEpic {
         pose(builder,"biped/living/berserker_run",true);
         pose(builder,"biped/skill/berserker_guard",false);
         String[] moves={"auto_1","auto_2","auto_3","auto_4","dash","air"};
-        float[][] timing={{0,.12f,.18f,.36f,.58f,Float.MAX_VALUE},{0,.13f,.20f,.38f,.61f,Float.MAX_VALUE},
-            {0,.18f,.25f,.44f,.69f,Float.MAX_VALUE},{0,.29f,.38f,.54f,.83f,Float.MAX_VALUE},
-            {0,.12f,.19f,.35f,.56f,Float.MAX_VALUE},{0,.23f,.30f,.47f,.66f,Float.MAX_VALUE}};
-        float[] damage={1f,1f,1.08f,1.2f,1.05f,1.10f};
+        float[][] timing={{0,.14f,.22f,.42f,.67f,Float.MAX_VALUE},{0,.10f,.19f,.38f,.59f,Float.MAX_VALUE},
+            {0,.16f,.25f,.48f,.76f,Float.MAX_VALUE},{0,.32f,.45f,.59f,.92f,Float.MAX_VALUE},
+            {0,.13f,.24f,.40f,.66f,Float.MAX_VALUE},{0,.27f,.43f,.56f,.80f,Float.MAX_VALUE}};
+        float[] damage={1.0f,.90f,1.12f,1.30f,1.12f,1.20f};
         for(int i=0;i<moves.length;i++)attack(builder,"biped/combat/berserker_"+moves[i],true,new float[][]{timing[i]},new float[]{damage[i]});
-        attack(builder,INNATE,false,new float[][]{{0,.36f,.47f,.67f,1.08f,Float.MAX_VALUE}},new float[]{BerserkerRules.INNATE});
+        attack(builder,INNATE,false,new float[][]{
+            {0,.13f,.24f,.39f,.44f,.48f},
+            {.48f,.58f,.70f,.86f,.91f,.96f},
+            {.96f,1.11f,1.24f,1.41f,1.78f,Float.MAX_VALUE}},BerserkerRules.INNATE);
         for(int i=0;i<3;i++)action(builder,"biped/skill/berserker_cast_"+i,i!=0);
         action(builder,"biped/skill/berserker_guard_hold",false);
         action(builder,"biped/skill/berserker_counter",true);
@@ -93,13 +96,13 @@ final class BerserkerEpic {
                 if(!basic){
                     add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
                 }
-                bindSwing(anim,path,windows[0][2],!basic||path.endsWith("auto_4"));
+                bindSwing(anim,path,windows,!basic||path.endsWith("auto_4"));
                 return anim;
             }catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}
         };
         builder.getClass().getMethod("nextAccessor",String.class,Function.class).invoke(builder,path,factory);
     }
-    private static void bindSwing(Object anim,String path,float time,boolean heavy) throws ReflectiveOperationException{
+    private static void bindSwing(Object anim,String path,float[][] windows,boolean heavy) throws ReflectiveOperationException{
         String base=EF+"api.animation.property.AnimationEvent";
         Class<?> event=Class.forName(base), e0=Class.forName(base+"$E0");
         Class<?> eventInterface=Class.forName(base+"$Event"), side=Class.forName(base+"$Side");
@@ -117,9 +120,12 @@ final class BerserkerEpic {
             if(method.getName().equals("equals"))return proxy==args[0];
             return null;
         });
-        Object timed=Class.forName(base+"$InTimeEvent").getMethod("create",float.class,eventInterface,side)
-            .invoke(null,time,callback,side.getField("SERVER").get(null));
-        Object events=Array.newInstance(event,1);Array.set(events,0,timed);
+        Object events=Array.newInstance(event,windows.length);
+        for(int i=0;i<windows.length;i++){
+            Object timed=Class.forName(base+"$InTimeEvent").getMethod("create",float.class,eventInterface,side)
+                .invoke(null,windows[i][2],callback,side.getField("SERVER").get(null));
+            Array.set(events,i,timed);
+        }
         anim.getClass().getMethod("addEvents",event.arrayType()).invoke(anim,events);
     }
     private static void action(Object builder,String path,boolean stop) throws ReflectiveOperationException{

@@ -395,8 +395,16 @@ jobs:
                   axe=json.loads(z.read(data+'capabilities/weapons/types/berserker.json'))
                   assert axe['category']=='axe'
                   assert axe['innate_skills']['two_hand']=='voidscythe:tranchant_impitoyable'
-                  assert json.loads(z.read(data+'skill_parameters/tranchant_impitoyable.json'))=={'consumption':600.0,'max_stacks':1}
+                  assert json.loads(z.read(data+'skill_parameters/tranchant_impitoyable.json'))=={'consumption':360.0,'max_stacks':1}
                   assert len([l for l in z.read(a+'models/item/obj/berserker.obj').splitlines() if l.startswith(b'f ')])==1912
+                  axe_vertices=[tuple(map(float,l.split()[1:])) for l in z.read(a+'models/item/obj/berserker.obj').decode().splitlines() if l.startswith('v ')]
+                  lo=min(v[1] for v in axe_vertices);hi=max(v[1] for v in axe_vertices)
+                  assert 0<(.5-lo)/(hi-lo)<.10
+                  assert hi-lo>2.2
+                  innate_data=json.loads(z.read(a+'animmodels/animations/biped/skill/data/berserker_innate.json'))
+                  assert len(innate_data['trail_effects'])==3
+                  assert all(x['end_time']<y['start_time'] for x,y in zip(innate_data['trail_effects'],innate_data['trail_effects'][1:]))
+                  assert abs(json.loads(z.read(a+'animmodels/animations/biped/skill/berserker_innate.json'))['animation'][0]['time'][-1]-1.78)<.00001
                   for img in ('berserker','berserker_material'):
                       assert z.read(a+'textures/item/'+img+'.png').startswith(b'\x89PNG')
                   axe_motions=set(axe['combos']['two_hand']+list(axe['livingmotion_modifier']['two_hand'].values()))

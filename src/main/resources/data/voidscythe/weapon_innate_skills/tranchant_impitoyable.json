@@ -1,9 +1,9 @@
 {
-  "name": "Tranchant Impitoyable",
-  "description": "Une exécution frontale circulaire à 165 % de dégâts. Niveau joueur 50, six cibles maximum.",
+  "name": "Carnage écarlate",
+  "description": "Trois tailles successives à 75 %, 85 % et 130 %.",
   "animation": "voidscythe:biped/skill/berserker_innate",
   "icon": "voidscythe:textures/gui/skills/weapon_innate/tranchant_impitoyable.png",
-  "consumption": 600,
+  "consumption": 360,
   "max_stacks": 1,
   "max_strikes": 6
 }
