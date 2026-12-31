@@ -60,9 +60,10 @@ public final class BerserkerSkills {
         }
         Vec3 look=p.getLookAngle();Vec3 flat=new Vec3(look.x,0,look.z).normalize();
         if(skill==0){
+            final Vec3 initialFacing=flat;
             // Short physical lunge: movement remains subject to normal world collision.
             var target=CombatTargets.around(p,p.position().add(0,.8,0),6,true).stream()
-                .filter(t->flat.dot(t.position().subtract(p.position()).normalize())>.55).findFirst().orElse(null);
+                .filter(t->initialFacing.dot(t.position().subtract(p.position()).normalize())>.55).findFirst().orElse(null);
             if(target!=null){
                 Vec3 toward=target.position().subtract(p.position());flat=new Vec3(toward.x,0,toward.z).normalize();
             }
