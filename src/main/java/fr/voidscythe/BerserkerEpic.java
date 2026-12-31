@@ -83,7 +83,7 @@ final class BerserkerEpic {
                     float[] w=windows[i];
                     Object hit=make.newInstance(w[0],w[1],w[2],w[3],w[4],w[5],tool,null);
                     addPhase.invoke(hit,key.getField("MAX_STRIKES_MODIFIER").get(null),modifier.getMethod("setter",float.class).invoke(null,6f));
-                    addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
+                    addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,path.equals(INNATE)&&i==2?0f:strength[i]));
                     Array.set(phases,i,hit);
                 }
                 ScytheBlade.attach(phases,tool,BerserkerBlade.BOXES);
@@ -122,11 +122,40 @@ final class BerserkerEpic {
         });
         Object events=Array.newInstance(event,windows.length);
         for(int i=0;i<windows.length;i++){
+            Object selected=callback;
+            if(path.equals(INNATE)&&i==2) selected=java.lang.reflect.Proxy.newProxyInstance(e0.getClassLoader(),new Class<?>[]{e0},(proxy,method,args)->{
+                if(method.getName().equals("fire")){if(original.invoke(args[0]) instanceof ServerPlayer p&&BerserkerSkills.held(p)&&p.isAlive())smash(p);return null;}
+                return method.invoke(callback,args);
+            });
             Object timed=Class.forName(base+"$InTimeEvent").getMethod("create",float.class,eventInterface,side)
-                .invoke(null,windows[i][2],callback,side.getField("SERVER").get(null));
+                .invoke(null,windows[i][2],selected,side.getField("SERVER").get(null));
             Array.set(events,i,timed);
         }
         anim.getClass().getMethod("addEvents",event.arrayType()).invoke(anim,events);
+    }
+    private static void smash(ServerPlayer p){
+        var look=p.getLookAngle();
+        var forward=new net.minecraft.world.phys.Vec3(look.x,0,look.z).normalize();
+        var center=p.position().add(forward.scale(2.0));
+        var lv=p.serverLevel();
+        float damage=(float)p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)*2f;
+        for(var target:CombatTargets.around(p,center,8,true)){
+            if(Math.abs(target.getY()-center.y)>2.5)continue;
+            if(target.hurt(p.damageSources().playerAttack(p),damage))
+                target.knockback(1.1,center.x-target.getX(),center.z-target.getZ());
+        }
+        lv.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,net.minecraft.sounds.SoundSource.PLAYERS,1f,.65f);
+        BerserkerFx.impact(lv,center,true);
+        for(int ring=1;ring<=4;ring++){
+            final int step=ring;
+            Scheduler.later(ring*2,()->{
+                if(p.serverLevel()!=lv)return;
+                for(int i=0;i<24;i++){
+                    double a=i*Math.PI/12,r=step*2.0;
+                    BerserkerFx.sparks(lv,center.add(Math.cos(a)*r,.15,Math.sin(a)*r),1,.03);
+                }
+            });
+        }
     }
     private static void action(Object builder,String path,boolean stop) throws ReflectiveOperationException{
         var type=Class.forName(EF+"api.animation.types.ActionAnimation");
