@@ -80,7 +80,7 @@ final class BerserkerEpic {
                     addPhase.invoke(hit,key.getField("DAMAGE_MODIFIER").get(null),modifier.getMethod("multiplier",float.class).invoke(null,strength[i]));
                     Array.set(phases,i,hit);
                 }
-                ScytheBlade.attach(phases,tool,new double[][]{{.27,.10,.26,.25,0,-.55},{.17,.09,.19,.52,0,-.41}});
+                ScytheBlade.attach(phases,tool,new double[][]{{.29,.10,.26,.25,0,-.55},{.17,.09,.24,.52,0,-.39}});
                 Object anim=ctor.newInstance(.09f,a,rig,phases);
                 type.getMethod("setResourceLocation",String.class,String.class).invoke(anim,VoidMod.MOD_ID,path);
                 var property=Class.forName(EF+"api.animation.property.AnimationProperty");
