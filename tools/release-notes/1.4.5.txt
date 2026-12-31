@@ -1,0 +1,3 @@
+FR — Traînées lumineuses propres à chaque arme et à la forme Éclipse. Sceaux animés pour Éclipse du Néant, Gungnir et Berserker. Le dernier coup de Carnage écarlate frappe sur huit blocs et dessine des fissures rouges sans casser le terrain. Les motifs sont rendus côté client avec une qualité adaptative.
+
+EN — Distinct luminous trails for each weapon and the Eclipse form. Animated seals for Eclipse, Gungnir and Berserker. Scarlet Carnage ends with an eight-block ground slam and crimson fissures without breaking terrain. Client-side seals scale with the adaptive effects budget.

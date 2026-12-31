@@ -2,7 +2,7 @@
   "trail": {
     "color": [
       255,
-      213,
+      255,
       255
     ],
     "begin_pos": [
@@ -17,7 +17,7 @@
     ],
     "lifetime": 3,
     "interpolations": 4,
-    "texture_path": "voidscythe:textures/particle/void_scythe/weapon_trail/basic.png",
+    "texture_path": "voidscythe:textures/particle/astral_void_scythe_eclipse.png",
     "particle_type": "epicfight:swing_trail"
   },
   "appeared_in_afterimage": false,

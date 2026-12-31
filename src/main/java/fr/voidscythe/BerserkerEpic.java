@@ -146,16 +146,7 @@ final class BerserkerEpic {
         }
         lv.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,net.minecraft.sounds.SoundSource.PLAYERS,1f,.65f);
         BerserkerFx.impact(lv,center,true);
-        for(int ring=1;ring<=4;ring++){
-            final int step=ring;
-            Scheduler.later(ring*2,()->{
-                if(p.serverLevel()!=lv)return;
-                for(int i=0;i<24;i++){
-                    double a=i*Math.PI/12,r=step*2.0;
-                    BerserkerFx.sparks(lv,center.add(Math.cos(a)*r,.15,Math.sin(a)*r),1,.03);
-                }
-            });
-        }
+        AstralSeal.FAULT.ground(lv,center,8);
     }
     private static void action(Object builder,String path,boolean stop) throws ReflectiveOperationException{
         var type=Class.forName(EF+"api.animation.types.ActionAnimation");

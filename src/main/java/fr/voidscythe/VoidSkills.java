@@ -196,7 +196,7 @@ public final class VoidSkills {
             lv.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 2.0f, 0.5f);
             lv.playSound(null, p.blockPosition(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 2.0f, 0.6f);
             VoidVisuals.emit(lv,VoidVisuals.spark(),c.x,c.y+.65,c.z,8,.55,.42,.55,.04);
-            VoidVisuals.ring(lv,c,5.5,.15,0,24);
+            AstralSeal.ECLIPSE.ground(lv,c,5.5);
             for (LivingEntity e : targets(p, c, 14.0)) {
                 hurt(p, e, dmg);
                 e.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 2), p);
@@ -210,7 +210,8 @@ public final class VoidSkills {
                 int n=stage;
                 Scheduler.later(n*3, () -> {
                     if (form==null || !form.valid()) return;
-                    VoidVisuals.ring(lv,c,n==1?6:n==2?10:14,.10+n*.025,0,24);
+                    if(n==3)AstralSeal.ECLIPSE.ground(lv,c,14);
+                    else VoidVisuals.ring(lv,c,n==1?6:10,.10+n*.025,0,24);
                 });
             }
         });

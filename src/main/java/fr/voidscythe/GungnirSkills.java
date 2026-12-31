@@ -82,6 +82,7 @@ public final class GungnirSkills {
         if(s.inputHand!=null && !s.inputHand.valid()){s.input.setLength(0);s.inputHand=null;}
         if(t-s.lastHit>GungnirRules.RESET)s.combo=s.discharge=0;
         if(s.wrathUntil!=0 && t>=s.wrathUntil)clearWrath(p,s);
+        if(s.wrathUntil>t && (s.wrathUntil-t)%20==0)AstralSeal.SUN.aura(p,1.18);
         if(s.input.length()>0 && t-s.lastClick>=GungnirRules.WINDOW){
             int k=GungnirRules.skill(s.input.toString());s.input.setLength(0);
             if(k>=0)cast(p,k);
@@ -131,11 +132,13 @@ public final class GungnirSkills {
         }
         if(skill==6){
             s.wrathUntil=t+180;
+            AstralSeal.SUN.ground(p.serverLevel(),p.position(),2.15);
             var reach=p.getAttribute(ForgeMod.ENTITY_REACH.get());
             if(reach!=null){reach.removeModifier(WRATH_REACH);reach.addTransientModifier(new AttributeModifier(WRATH_REACH,"Courroux d’Asgard",2,AttributeModifier.Operation.ADDITION));}
             GungnirFx.shock(p.serverLevel(),p.position().add(0,1,0),12);
             GungnirFx.spiral(p.serverLevel(),p.position().add(0,.15,0),p.getLookAngle(),1.7);
         }else if(skill==7){
+            AstralSeal.SUN.ground(p.serverLevel(),p.position(),1.45);
             p.heal(6f);p.getFoodData().eat(2,.5f);
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,160,0,true,false));
             GungnirFx.sparks(p.serverLevel(),p.position().add(0,1,0),12,.6);
@@ -216,6 +219,7 @@ public final class GungnirSkills {
             });
         int hits=0;
         // One field for the whole cone, regardless of how many targets are hit.
+        AstralSeal.SUN.ground(p.serverLevel(),p.position(),2.65);
         GungnirFx.fracture(p.serverLevel(),origin.add(aim.scale(3.55)),aim,3.55);
         for(LivingEntity x:enemies){
             Vec3 at=x.getBoundingBox().getCenter();

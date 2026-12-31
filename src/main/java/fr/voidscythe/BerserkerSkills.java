@@ -115,7 +115,9 @@ public final class BerserkerSkills {
         if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer p)||!STATES.containsKey(p))return;
         State s=STATES.get(p);
         if(!held(p)||!p.isAlive()){s.vowUntil=0;s.fury=0;}
-        armor(p,vowed(p));
+        boolean active=vowed(p);
+        armor(p,active);
+        if(active && (s.vowUntil-CombatCast.now(p))%20==0)AstralSeal.IRON.aura(p,1.08);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){
         if(event.getEntity() instanceof ServerPlayer p){armor(p,false);STATES.remove(p);}

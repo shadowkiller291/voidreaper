@@ -71,12 +71,7 @@ public final class VoidVisuals {
                 || !(p.getMainHandItem().getItem() instanceof VoidScytheItem)) return;
         ServerLevel lv=p.serverLevel(); double t=p.tickCount*.29;
         boolean form=EclipseForm.active(p);
-        if(form && p.tickCount%10==0) {
-            for(int i=0;i<1;i++) {
-                double a=t+i*Math.PI;
-                point(lv,p.getX()+Math.cos(a)*.95,p.getY()+.28,p.getZ()+Math.sin(a)*.95,i);
-            }
-        }
+        if(form && p.tickCount%20==0)AstralSeal.ECLIPSE.aura(p,1.28);
         if(p.isUsingItem() && p.getUseItem().getItem() instanceof VoidScytheItem && p.tickCount%5==0) {
             Vec3 f=p.getLookAngle().multiply(1,0,1).normalize();
             Vec3 s=new Vec3(-f.z,0,f.x);

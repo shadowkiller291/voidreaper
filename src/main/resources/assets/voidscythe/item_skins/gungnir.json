@@ -2,8 +2,8 @@
   "trail": {
     "color": [
       255,
-      225,
-      155
+      255,
+      255
     ],
     "begin_pos": [
       0,
@@ -17,7 +17,7 @@
     ],
     "lifetime": 3,
     "interpolations": 3,
-    "texture_path": "epicfight:textures/particle/swing_trail.png",
+    "texture_path": "voidscythe:textures/particle/astral_gungnir.png",
     "particle_type": "epicfight:swing_trail"
   },
   "appeared_in_afterimage": false,

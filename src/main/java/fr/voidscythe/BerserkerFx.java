@@ -37,12 +37,7 @@ final class BerserkerFx {
         }
     }
     static void ring(ServerPlayer p,boolean rage){
-        ServerLevel lv=p.serverLevel();int n=reserve(lv,rage?16:10);if(n<3)return;
-        Vec3 c=p.position().add(0,rage?.15:1.05,0);
-        for(int i=0;i<n;i++){
-            double a=i*Math.PI*2/n,r=rage?1.4:.75;
-            lv.sendParticles(i%3==0?CORE:CRIMSON,c.x+Math.cos(a)*r,c.y,c.z+Math.sin(a)*r,1,0,0,0,0);
-        }
+        AstralSeal.IRON.ground(p.serverLevel(),p.position(),rage?1.65:1.05);
     }
     private BerserkerFx(){}
 }
