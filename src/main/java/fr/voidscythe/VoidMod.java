@@ -16,6 +16,7 @@ public class VoidMod {
     public static final String MOD_ID = "voidscythe";
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final RegistryObject<Item> GUIDE=ITEMS.register("astral_codex",AstralCodex::new);
     public static final RegistryObject<Item> JIKU=ITEMS.register("jiku_zangetsu",KatanaItem::new);
 
     // Pas dans l'onglet créatif : exemplaire unique, obtenu avec /voidscythe
@@ -44,6 +45,7 @@ public class VoidMod {
             .title(net.minecraft.network.chat.Component.literal("Astral Paradox"))
             .icon(()->new net.minecraft.world.item.ItemStack(JIKU.get()))
             .displayItems((params,out)->{
+                out.accept(GUIDE.get());
                 out.accept(VOID_SCYTHE.get());
                 out.accept(GUNGNIR.get());
                 out.accept(BERSERKER.get());

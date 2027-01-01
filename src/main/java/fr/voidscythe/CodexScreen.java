@@ -1,0 +1,106 @@
+package fr.voidscythe;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import org.lwjgl.glfw.GLFW;
+
+final class CodexScreen extends Screen {
+    private int chapter,page;
+    private static final int INK=0xff33233e, GOLD=0xffffd990;
+    private static Component tr(String id){return Component.translatable("codex."+id);}
+    private CodexScreen(){super(tr("title"));}
+    static void open(){Minecraft.getInstance().setScreen(new CodexScreen());}
+    private int x(){return (width-304)/2;}
+    private int y(){return (height-220)/2;}
+    private int last(){return chapter==0?2:chapter==4?6:5;}
+    private void turn(int delta){
+        if(page+delta>last()){chapter=(chapter+1)%5;page=0;}
+        else if(page+delta<0){chapter=(chapter+4)%5;page=last();}
+        else page+=delta;
+    }
+    @Override public boolean isPauseScreen(){return false;}
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        if(key==GLFW.GLFW_KEY_LEFT || key==GLFW.GLFW_KEY_RIGHT){turn(key==GLFW.GLFW_KEY_LEFT?-1:1);return true;}
+        return super.keyPressed(key,scan,mods);
+    }
+    @Override public boolean mouseScrolled(double mx,double my,double delta){turn(delta>0?-1:1);return true;}
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        int u=(int)mx-x(),v=(int)my-y();
+        if(button!=0)return false;
+        if(u>=280&&u<304&&v>=0&&v<24){onClose();return true;}
+        if(u>=6&&u<110&&v>=39&&v<189){chapter=(v-39)/30;page=0;return true;}
+        if(v>=190&&v<217&&u>=119&&u<298){turn(u<208?-1:1);return true;}
+        if(chapter>0&&v>=32&&v<55&&u>=120&&u<296){page=Math.min(last(),(u-120)*(last()+1)/176);return true;}
+        return false;
+    }
+    private ItemStack icon(int i){return new ItemStack(i==0?VoidMod.GUIDE.get():LegendaryForge.weapons.get(i-1).get());}
+    private ItemStack part(int n){return new ItemStack(LegendaryForge.parts.get((chapter-1)*4+n).get());}
+    private void paragraph(GuiGraphics g,Component text,int top){
+        var lines=font.split(text,162);
+        float scale=Math.min(1f,(187-top)/(float)Math.max(1,lines.size()*10));
+        var pose=g.pose();
+        pose.pushPose();
+        pose.translate(x()+127,y()+top,0);
+        pose.scale(scale,scale,1);
+        int j=0;
+        for(var line:lines){g.drawString(font,line,0,j,INK,false);j+=10;}
+        pose.popPose();
+    }
+    @Override public void render(GuiGraphics g,int mx,int my,float partial){
+        renderBackground(g);
+        int l=x(),t=y(),c=l+208;
+        g.fill(l-2,t-2,l+306,t+222,0xffb88745);
+        g.fillGradient(l,t,l+304,t+220,0xff261739,0xff100c20);
+        g.fillGradient(l+116,t+27,l+300,t+216,0xfffff1cb,0xffdfc494);
+        g.drawCenteredString(font,"Astral Paradox",l+57,t+14,GOLD);
+        g.drawCenteredString(font,chapter==0?tr("title"):icon(chapter).getHoverName(),c,t+10,GOLD);
+        g.drawString(font,"×",l+288,t+9,GOLD);
+        for(int i=0;i<5;i++){
+            int y=t+39+i*30;
+            if(chapter==i)g.fill(l+4,y,l+111,y+27,0xff513667);
+            g.renderItem(icon(i),l+8,y+5);
+            g.drawString(font,tr("nav"+i),l+28,y+9,chapter==i?GOLD:0xffe7d8fa);
+        }
+        g.drawCenteredString(font,tr("scroll"),l+57,t+198,0xffd0bfee);
+        g.fill(l+123,t+189,l+293,t+190,0xffad8659);
+        g.drawCenteredString(font,"<       "+(page+1)+" / "+(last()+1)+"       >",c,t+198,0xff54325f);
+        if(chapter==0){
+            g.drawString(font,tr("head"+page),l+127,t+42,INK,false);
+            paragraph(g,tr("intro"+page),64);return;
+        }
+        ItemStack tip=ItemStack.EMPTY;
+        for(int i=0;i<=last();i++){
+            int a=l+120+i*176/(last()+1),b=l+120+(i+1)*176/(last()+1);
+            g.fill(a,t+32,b-1,t+54,i==page?0xffaa7950:0xffd6b780);
+            var stack=i<4?part(i):i==4?icon(chapter):new ItemStack(i==5?Items.ENCHANTED_BOOK:Items.CLOCK);
+            g.renderItem(stack,(a+b)/2-8,t+35);
+            if(mx>=a&&mx<b&&my>=t+32&&my<t+54)tip=stack;
+        }
+        if(page>=4)paragraph(g,tr("weapon"+chapter+"."+page),64);
+        else {
+            var output=part(page);
+            g.drawCenteredString(font,output.getHoverName().getString(),c,t+62,0xff48295a);
+            var key=LegendaryForge.parts.get((chapter-1)*4+page).getId();
+            var recipe=minecraft.level.getRecipeManager().byKey(key).orElse(null);
+            if(recipe instanceof ShapedRecipe shaped){
+                for(int j=0;j<9;j++){
+                    int col=j%3,row=j/3,x=l+143+col*20,y=t+80+row*20;
+                    g.fill(x,y,x+19,y+19,0xff9f805f);
+                    if(col>=shaped.getWidth()||row>=shaped.getHeight())continue;
+                    var items=shaped.getIngredients().get(row*shaped.getWidth()+col).getItems();
+                    if(items.length==0)continue;
+                    g.renderItem(items[0],x+1,y+1);
+                    if(mx>=x&&mx<x+19&&my>=y&&my<y+19)tip=items[0];
+                }
+                g.drawString(font,"→",l+214,t+105,INK,false);
+                g.renderItem(output,l+244,t+101);
+                paragraph(g,tr(page==3?(chapter==4?"egg":"ritual"):"recipe"),148);
+            }else paragraph(g,tr("missing"),90);
+        }
+        if(!tip.isEmpty())g.renderTooltip(font,tip.getHoverName(),mx,my);
+    }
+}
