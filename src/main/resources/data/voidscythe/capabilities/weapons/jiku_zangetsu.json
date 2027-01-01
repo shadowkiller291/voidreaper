@@ -1,0 +1,15 @@
+{
+  "type": "voidscythe:jiku_zangetsu",
+  "attributes": {
+    "common": {
+      "armor_negation": 30.0,
+      "impact": 1.35,
+      "max_strikes": 4
+    },
+    "two_hand": {
+      "armor_negation": 30.0,
+      "impact": 1.35,
+      "max_strikes": 4
+    }
+  }
+}
