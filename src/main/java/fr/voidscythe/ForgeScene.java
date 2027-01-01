@@ -21,10 +21,11 @@ public final class ForgeScene {
     final int kind;
     final ItemStack[] visuals=new ItemStack[4];
     final DustParticleOptions dust;
+    final boolean enchanting;
     int tick;
     ForgeScene(ForgeCue c){
         at=Vec3.atCenterOf(c.pos()).add(0,1.65,0);
-        kind=c.type();
+        enchanting=c.type()>=4;kind=c.type()%4;
         for(int i=0;i<3;i++)visuals[i]=new ItemStack(LegendaryForge.parts.get(kind*4+i).get());
         visuals[3]=new ItemStack(LegendaryForge.weapons.get(kind).get());
         dust=new DustParticleOptions(switch(kind){
@@ -35,7 +36,7 @@ public final class ForgeScene {
         },.86f);
     }
     static void begin(ForgeCue c){
-        if(c.type()>=LegendaryForge.weapons.size())return;
+        if(c.type()>=8)return;
         if(scenes.size()>=8)scenes.remove(0);
         scenes.add(new ForgeScene(c));
     }
@@ -45,11 +46,18 @@ public final class ForgeScene {
     @SubscribeEvent public static void update(TickEvent.ClientTickEvent e){
         var mc=Minecraft.getInstance();
         if(e.phase!=TickEvent.Phase.END || mc.level==null || mc.isPaused())return;
-        scenes.removeIf(s->++s.tick>340);
+        scenes.removeIf(s->++s.tick>(s.enchanting?80:340));
         for(var s:scenes)s.emit();
     }
     void emit(){
         var mc=Minecraft.getInstance();var lv=mc.level;
+        if(enchanting){
+            for(int i=0;i<5;i++){
+                double a=tick*.2+i*1.257,r=1.45*Math.max(0,1-tick/68.);
+                lv.addParticle(dust,at.x+r*Math.cos(a),at.y-.9+tick*.014,at.z+r*Math.sin(a),0,0,0);
+            }
+            return;
+        }
         if(tick>240)return;
         int n=mc.getFps()<40 || scenes.size()>2?5:14;
         if(tick==60 || tick==120 || tick==186 || (kind==2 && tick<180 && tick%12==1))
@@ -76,6 +84,18 @@ public final class ForgeScene {
         for(var s:scenes){
             Vec3 p=s.at.subtract(e.getCamera().getPosition());
             float t=s.tick+e.getPartialTick();
+            if(s.enchanting){
+                RitualSeal.draw(pose,p,t*3,s.kind);
+                pose.pushPose();
+                pose.translate(p.x,p.y+.13*Math.sin(t*.15),p.z);
+                pose.mulPose(Axis.YP.rotation(t*.095f));
+                pose.mulPose(Axis.ZP.rotation(-.78f));
+                float scale=Math.max(.01f,Math.min(1.6f,Math.min(t,80-t)*.13f));
+                pose.scale(scale,scale,scale);
+                mc.getItemRenderer().renderStatic(s.visuals[3],ItemDisplayContext.FIXED,15728880,OverlayTexture.NO_OVERLAY,pose,buffers,mc.level,3);
+                pose.popPose();
+                continue;
+            }
             if(t>=240)continue;
             RitualSeal.draw(pose,p,t,s.kind);
             for(int i=t<185?0:3;i<(t<185?3:4);i++){
@@ -104,6 +124,7 @@ public final class ForgeScene {
         ForgeScene chosen=null;
         double best=24*24;
         for(var scene:scenes){
+            if(scene.enchanting)continue;
             double dist=mc.player.position().distanceToSqr(scene.at);
             if(dist<=best){chosen=scene;best=dist;}
         }

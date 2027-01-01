@@ -1,0 +1,10 @@
+{
+  "final_boss": {
+    "sounds": [
+      {
+        "name": "voidscythe:final_boss",
+        "stream": true
+      }
+    ]
+  }
+}

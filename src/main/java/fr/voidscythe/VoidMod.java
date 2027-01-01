@@ -38,6 +38,7 @@ public class VoidMod {
     public VoidMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         LegendaryForge.register();
+        AstralAltar.BLOCKS.register(bus);AstralAltar.SOUNDS.register(bus);AstralAltar.TYPES.register(bus);
         ITEMS.register(bus);
         DeferredRegister<net.minecraft.world.item.CreativeModeTab> tabs=DeferredRegister.create(
             net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB,MOD_ID);
@@ -46,6 +47,7 @@ public class VoidMod {
             .icon(()->new net.minecraft.world.item.ItemStack(JIKU.get()))
             .displayItems((params,out)->{
                 out.accept(GUIDE.get());
+                out.accept(AstralAltar.ITEM.get());out.accept(AstralAltar.DISC.get());
                 out.accept(VOID_SCYTHE.get());
                 out.accept(GUNGNIR.get());
                 out.accept(BERSERKER.get());

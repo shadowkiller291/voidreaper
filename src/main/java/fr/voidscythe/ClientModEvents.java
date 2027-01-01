@@ -21,6 +21,7 @@ public final class ClientModEvents {
 
     private ClientModEvents() {}
     @SubscribeEvent public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers e){e.registerEntityRenderer(VoidMod.GUNGNIR_PROJECTILE.get(),GungnirRenderer::new);}
+        e.registerBlockEntityRenderer(AstralAltar.TOME.get(),ctx->new TomeRenderer());
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent e) {

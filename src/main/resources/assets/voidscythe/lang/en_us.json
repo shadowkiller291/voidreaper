@@ -132,5 +132,15 @@
   "codex.weapon3.5": "Scarlet Carnage • Innate\n\nBuild 360 Epic Fight points. Three cuts at 75%, 85% and 130%. Six targets per cut.\n\nRight click to guard. Parry within the first seven ticks to strengthen your counter.",
   "codex.weapon4.4": "V • Cast or cancel\nG = left, D = right\n\nDDGGD • Blade wave\nGGDDG • Time skip\nDGDD • Save\nDGDGGD • Load\nGDDGDG • Time stop\n\nClick in the green zone. Stand still. Five mistakes cancel the spell.",
   "codex.weapon4.5": "Mutilation • Innate\n\nEach successful rhythm game grants a charge. While holding the katana each charge adds 2% damage and reduces incoming damage by 2%.\n\nAt five charges Temporal Rupture unlocks Mutilation. The first slash spends them.",
-  "codex.weapon4.6": "Time point\n\nOn solid ground use V then DGDD to save position, facing and HP. A new point replaces the old one.\n\nUse V then DGDGGD and pass the rhythm game in the same dimension. HP returns to its saved value. Inventory stays unchanged."
+  "codex.weapon4.6": "Time point\n\nOn solid ground use V then DGDD to save position, facing and HP. A new point replaces the old one.\n\nUse V then DGDGGD and pass the rhythm game in the same dimension. HP returns to its saved value. Inventory stays unchanged.",
+  "block.voidscythe.astral_altar": "Astral Enchanting Table",
+  "altar.hold": "Hold an astral weapon in your main hand",
+  "altar.cost": "%s levels + %s lapis",
+  "altar.invalid": "Max or incompatible",
+  "item.voidscythe.final_boss": "Music Disc",
+  "item.voidscythe.final_boss.desc": "Astral Paradox — Final Boss",
+  "codex.head3": "Astral enchanting",
+  "codex.intro3": "Top to bottom\nAmethyst • Gold • Amethyst\nEcho • Table • Echo\n3 obsidian\n\nUse amethyst blocks, one gold ingot, two echo shards and an enchanting table. Right-click with your weapon to select an enchantment.",
+  "codex.head4": "Disc • Final Boss",
+  "codex.intro4": "Center a note block between two echo shards. Put gold ingots above and below.\n\nPlay the disc in a jukebox."
 }

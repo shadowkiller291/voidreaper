@@ -31,10 +31,34 @@ final class RitualSeal {
     }
     private void glyph(int k,float t,int layer){
         ring(1);ring(.955);ring(.76);
-        int points=k==2?5:k==1?8:k==0?7:12;
-        for(int i=0;i<points;i++){
-            double a=2*Math.PI*i/points;
-            line(a,.735,a+2*Math.PI*(k==2?2:3)/points,.735,.012);
+        if(k==0){
+            for(int sign:new int[]{-1,1})for(int i=0;i<40;i++){
+                double x=(i-20)*.036,y=x+.036;
+                double z=sign*.39*(1-x*x/.5184),w=sign*.39*(1-y*y/.5184);
+                line(Math.atan2(z,x),Math.hypot(x,z),Math.atan2(w,y),Math.hypot(y,w),.013);
+            }
+            ring(.27);ring(.22);line(1.57,.18,-1.57,.18,.035);
+        }else if(k==1){
+            ring(.34);ring(.42);
+            for(int i=0;i<12;i++){
+                double a=i*Math.PI/6;
+                line(a-.15,.42,a,.735,.012);line(a,.735,a+.15,.42,.012);
+                line(a,.19,a,.32,.018);
+            }
+        }else if(k==2){
+            for(int sign:new int[]{-1,1}){
+                double a=sign*1.57;
+                line(a,.7,a+.82,.46,.025);line(a,.7,a-.82,.46,.025);
+                line(a+.82,.46,a+.35,.32,.018);line(a-.82,.46,a-.35,.32,.018);
+                line(a,.53,a,.11,.025);
+                line(a+1.57,.69,a+1.05,.51,.025);
+                line(a+1.57,.69,a+2.09,.51,.025);
+            }
+            ring(.15);
+        }else{
+            ring(.68);ring(.56);
+            for(int i=0;i<12;i++)line(i*Math.PI/6,.56,i*Math.PI/6,.71,i%3==0?.025:.01);
+            line(.8,.74,1.3,.32,.014);line(1.3,.32,.7,.21,.014);line(.7,.21,-2.4,.74,.014);
         }
         for(int i=0;i<32;i++){
             double a=i*Math.PI/16;

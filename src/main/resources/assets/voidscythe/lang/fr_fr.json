@@ -132,5 +132,15 @@
   "codex.weapon3.5": "Carnage écarlate • Innée\n\nCharge 360 points Epic Fight. Trois frappes à 75 %, 85 % et 130 %. Six cibles par frappe.\n\nGarde frontale au clic droit. Une parade dans les 7 premiers ticks renforce le contre.",
   "codex.weapon4.4": "V • Incantation ou annulation\nG = gauche, D = droit\n\nDDGGD • Onde tranchante\nGGDDG • Saut temporel\nDGDD • Sauvegarder\nDGDGGD • Charger\nGDDGDG • Arrêt du temps\n\nClique dans la zone verte. Reste sur place. À 5 erreurs, le sort échoue.",
   "codex.weapon4.5": "Mutilation • Innée\n\nChaque minijeu réussi donne une charge. Katana en main, chaque charge ajoute 2 % de dégâts et réduit les dégâts reçus de 2 %.\n\nÀ 5 charges, Rupture temporelle débloque Mutilation. Le premier slash les consomme.",
-  "codex.weapon4.6": "Point temporel\n\nV puis DGDD sur sol stable enregistre position, orientation et PV. Un nouveau point remplace le précédent.\n\nV puis DGDGGD et réussis le rythme dans la même dimension. Tes PV reprennent la valeur enregistrée. L’inventaire reste intact."
+  "codex.weapon4.6": "Point temporel\n\nV puis DGDD sur sol stable enregistre position, orientation et PV. Un nouveau point remplace le précédent.\n\nV puis DGDGGD et réussis le rythme dans la même dimension. Tes PV reprennent la valeur enregistrée. L’inventaire reste intact.",
+  "block.voidscythe.astral_altar": "Table d’enchantement astrale",
+  "altar.hold": "Tiens une arme astrale en main principale",
+  "altar.cost": "%s niveaux + %s lapis",
+  "altar.invalid": "Max ou incompatible",
+  "item.voidscythe.final_boss": "Disque de musique",
+  "item.voidscythe.final_boss.desc": "Astral Paradox — Final Boss",
+  "codex.head3": "Enchantement astral",
+  "codex.intro3": "Établi, de haut en bas\nAméthyste • Or • Améthyste\nÉcho • Table • Écho\n3 obsidiennes\n\nUtilise des blocs d’améthyste, un lingot d’or, deux éclats d’écho et une table d’enchantement. Clic droit avec ton arme pour choisir son enchantement.",
+  "codex.head4": "Disque • Final Boss",
+  "codex.intro4": "Place un bloc musical au centre, un lingot d’or au-dessus et un autre dessous. Ajoute un éclat d’écho à gauche et à droite.\n\nInsère le disque dans un jukebox."
 }
