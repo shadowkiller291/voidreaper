@@ -32,4 +32,25 @@ public final class AstralCodex extends Item {
         tag.putBoolean("AstralGuideGiven",true);
         data.put(Player.PERSISTED_NBT_TAG,tag);
     }
+    @SubscribeEvent public static void crafted(PlayerEvent.ItemCraftedEvent e){
+        if(!(e.getEntity() instanceof ServerPlayer p)||!e.getCrafting().is(VoidMod.GUIDE.get()))return;
+        var lv=p.serverLevel();
+        var at=p.position();
+        ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->p),new CodexSpark());
+        lv.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE,
+            net.minecraft.sounds.SoundSource.PLAYERS,.8f,1.15f);
+        for(int i=1;i<=24;i++){
+            int t=i;
+            Scheduler.later(i,()->{
+                if(p.isRemoved()||p.serverLevel()!=lv)return;
+                double r=1.15*(1-t/25.);
+                for(int j=0;j<3;j++){
+                    double a=t*.39+j*Math.PI*2/3;
+                    lv.sendParticles(net.minecraft.core.particles.ParticleTypes.WITCH,
+                        at.x+r*Math.cos(a),at.y+t*.076,at.z+r*Math.sin(a),1,0,0,0,0);
+                }
+                if(t==24)lv.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,at.x,at.y+1.8,at.z,18,.2,.2,.2,.07);
+            });
+        }
+    }
 }

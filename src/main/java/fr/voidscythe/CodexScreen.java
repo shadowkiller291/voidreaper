@@ -10,6 +10,12 @@ import org.lwjgl.glfw.GLFW;
 
 final class CodexScreen extends Screen {
     private int chapter,page;
+    private final long opened=net.minecraft.Util.getMillis();
+    private long turned=-1000;
+    private void rustle(){
+        turned=net.minecraft.Util.getMillis();
+        if(minecraft.player!=null)minecraft.player.playSound(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,.55f,1f);
+    }
     private static final int INK=0xff33233e, GOLD=0xffffd990;
     private static Component tr(String id){return Component.translatable("codex."+id);}
     private CodexScreen(){super(tr("title"));}
@@ -18,6 +24,7 @@ final class CodexScreen extends Screen {
     private int y(){return (height-220)/2;}
     private int last(){return chapter==0?2:chapter==4?6:5;}
     private void turn(int delta){
+        rustle();
         if(page+delta>last()){chapter=(chapter+1)%5;page=0;}
         else if(page+delta<0){chapter=(chapter+4)%5;page=last();}
         else page+=delta;
@@ -32,9 +39,9 @@ final class CodexScreen extends Screen {
         int u=(int)mx-x(),v=(int)my-y();
         if(button!=0)return false;
         if(u>=280&&u<304&&v>=0&&v<24){onClose();return true;}
-        if(u>=6&&u<110&&v>=39&&v<189){chapter=(v-39)/30;page=0;return true;}
+        if(u>=6&&u<110&&v>=39&&v<189){rustle();chapter=(v-39)/30;page=0;return true;}
         if(v>=190&&v<217&&u>=119&&u<298){turn(u<208?-1:1);return true;}
-        if(chapter>0&&v>=32&&v<55&&u>=120&&u<296){page=Math.min(last(),(u-120)*(last()+1)/176);return true;}
+        if(chapter>0&&v>=32&&v<55&&u>=120&&u<296){rustle();page=Math.min(last(),(u-120)*(last()+1)/176);return true;}
         return false;
     }
     private ItemStack icon(int i){return new ItemStack(i==0?VoidMod.GUIDE.get():LegendaryForge.weapons.get(i-1).get());}
@@ -52,6 +59,33 @@ final class CodexScreen extends Screen {
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         renderBackground(g);
+        long now=net.minecraft.Util.getMillis();
+        float t=(now-opened)/780f;
+        var pose=g.pose();
+        if(t<.5f){
+            pose.pushPose();pose.translate(width/2f,height/2f,0);
+            CodexMagic.cover(g,5+7*t,(.5f-t)*1.8f);
+            pose.popPose();return;
+        }
+        pose.pushPose();
+        if(t<1){
+            float f=1-(2-2*t)*(2-2*t);
+            pose.translate(width/2f,height/2f,0);
+            pose.scale(.24f+.76f*f,.6f+.4f*f,1);
+            pose.translate(-width/2f,-height/2f,0);
+        }
+        contents(g,mx,my);
+        pose.popPose();
+        float flip=(now-turned)/240f;
+        if(flip>=0 && flip<1){
+            pose.pushPose();pose.translate(x()+116,y()+27,330);
+            pose.mulPose(com.mojang.math.Axis.YP.rotation(-flip*1.57f));
+            g.fillGradient(0,0,184,161,0xfffff3d4,0xffd2ae76);
+            g.fill(175,4,177,157,0xffb98a46);
+            pose.popPose();
+        }
+    }
+    private void contents(GuiGraphics g,int mx,int my){
         int l=x(),t=y(),c=l+208;
         g.fill(l-2,t-2,l+306,t+222,0xffb88745);
         g.fillGradient(l,t,l+304,t+220,0xff261739,0xff100c20);
