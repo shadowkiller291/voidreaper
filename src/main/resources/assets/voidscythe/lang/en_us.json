@@ -35,5 +35,9 @@
   "tooltip.voidscythe.berserker.innate": "Innate — Scarlet Carnage • three strikes",
   "tooltip.voidscythe.berserker.charge": "360 Epic Fight charge • 75 / 85 / 130% • 6 targets per strike",
   "tooltip.voidscythe.berserker.lore": "“Every strike is an iron vow.”",
-  "tooltip.voidscythe.berserker.guard": "Hold right click: frontal guard • 7-tick perfect parry • +30% counter"
+  "tooltip.voidscythe.berserker.guard": "Hold right click: frontal guard • 7-tick perfect parry • +30% counter",
+  "item.voidscythe.jiku_zangetsu": "Jikū Zangetsu",
+  "skill.voidscythe.zankai": "Zankai • Mutilation",
+  "skill.voidscythe.zankai.tooltip": "Six cuts and a final rupture.",
+  "tooltip.voidscythe.jiku": "V • Cast / cancel | G left • D right"
 }
