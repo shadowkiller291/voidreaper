@@ -45,27 +45,28 @@ public final class ForgeScene {
     @SubscribeEvent public static void update(TickEvent.ClientTickEvent e){
         var mc=Minecraft.getInstance();
         if(e.phase!=TickEvent.Phase.END || mc.level==null || mc.isPaused())return;
-        scenes.removeIf(s->++s.tick>90);
+        scenes.removeIf(s->++s.tick>340);
         for(var s:scenes)s.emit();
     }
     void emit(){
         var mc=Minecraft.getInstance();var lv=mc.level;
+        if(tick>240)return;
         int n=mc.getFps()<40 || scenes.size()>2?5:14;
-        if(tick==53 || (kind==2 && tick<50 && tick%12==1))
-            lv.playLocalSound(at.x,at.y,at.z,tick==53?SoundEvents.ANVIL_LAND:SoundEvents.WARDEN_HEARTBEAT,SoundSource.BLOCKS,.65f,.7f+kind*.14f,false);
-        if(tick==52 && (kind==3 || kind==0))
+        if(tick==60 || tick==120 || tick==186 || (kind==2 && tick<180 && tick%12==1))
+            lv.playLocalSound(at.x,at.y,at.z,kind==0?SoundEvents.ENDERMAN_TELEPORT:kind==1?SoundEvents.BEACON_POWER_SELECT:kind==3?SoundEvents.GLASS_BREAK:tick==186?SoundEvents.ANVIL_LAND:SoundEvents.WARDEN_HEARTBEAT,SoundSource.BLOCKS,.65f,.7f+kind*.14f,false);
+        if(tick==185 && (kind==3 || kind==0))
             lv.addParticle(VoidParticles.GUNGNIR_FRACTURE.get(),at.x,at.y,at.z,1,4,0);
         for(int i=0;i<n;i++){
             double a=6.283*i/n+tick*.19,u=i/(double)n;
-            double radius=tick<52?1.8*(1-tick/52.):.15+(tick-52)*.08;
+            double radius=tick<185?1.8*(1-tick/185.):.15+(tick-185)*.08;
             double x=Math.cos(a)*radius,z=Math.sin(a)*radius,y=.24*Math.sin(a*3);
             switch(kind){
                 case 0->{y=z*Math.cos(tick*.12);z*=Math.sin(tick*.12);}
                 case 1->{if(i%2==0){x*=.1;z*=.1;y=u*6-1;}else y=Math.sin(tick*.14);}
-                case 2->{y=tick<52?u*1.7-1:-1.1;x*=1+.22*Math.sin(tick*.5);z*=1+.22*Math.sin(tick*.5);}
+                case 2->{y=tick<185?u*1.7-1:-1.1;x*=1+.22*Math.sin(tick*.5);z*=1+.22*Math.sin(tick*.5);}
                 default->{double angle=Math.floor(tick/7.)*2.4;x=(u-.5)*4*Math.cos(angle);y=(u-.5)*4*Math.sin(angle);z*=.3;}
             }
-            lv.addParticle(tick==53?ParticleTypes.END_ROD:dust,at.x+x,at.y+y,at.z+z,0,0,0);
+            lv.addParticle(tick==186?ParticleTypes.END_ROD:dust,at.x+x,at.y+y,at.z+z,0,0,0);
         }
     }
     @SubscribeEvent public static void draw(RenderLevelStageEvent e){
@@ -75,18 +76,20 @@ public final class ForgeScene {
         for(var s:scenes){
             Vec3 p=s.at.subtract(e.getCamera().getPosition());
             float t=s.tick+e.getPartialTick();
-            for(int i=t<52?0:3;i<(t<52?3:4);i++){
-                float a=i*2.0944f+t*t*.004f;
-                double r=i==3?0:1.55*(1-t/52);
+            if(t>=240)continue;
+            RitualSeal.draw(pose,p,t,s.kind);
+            for(int i=t<185?0:3;i<(t<185?3:4);i++){
+                float a=i*2.0944f+t*t*.00084f;
+                double r=i==3?0:1.55*(1-t/185);
                 double y=i<3?.42*Math.sin(2*a):switch(s.kind){
-                    case 1->Math.max(0,2-(t-52)*.12);
-                    case 2->Math.max(-.5,1.5-(t-52)*.27);
+                    case 1->Math.max(0,2-(t-185)*.12);
+                    case 2->Math.max(-.5,1.5-(t-185)*.27);
                     default->.2*Math.sin(t*.16);
                 };
-                float size=i<3?.65f:Math.max(.01f,Math.min(2,Math.min((t-52)*.29f,(91-t)*.22f)));
+                float size=i<3?.65f:Math.max(.01f,Math.min(2,Math.min((t-185)*.29f,(241-t)*.22f)));
                 pose.pushPose();
                 pose.translate(p.x+r*Math.cos(a),p.y+y,p.z+r*Math.sin(a));
-                pose.mulPose(Axis.YP.rotation(i==3?t*.105f:a));
+                pose.mulPose(Axis.YP.rotation(i==3?t*.067f:a));
                 pose.mulPose(Axis.ZP.rotation(i==3?-.52f:a*.4f));
                 pose.scale(size,size,size);
                 mc.getItemRenderer().renderStatic(s.visuals[i],ItemDisplayContext.FIXED,15728880,OverlayTexture.NO_OVERLAY,pose,buffers,mc.level,i);
@@ -94,5 +97,40 @@ public final class ForgeScene {
             }
         }
         buffers.endBatch();
+    }
+    @SubscribeEvent public static void words(net.minecraftforge.client.event.RenderGuiEvent.Post event){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||scenes.isEmpty()||mc.screen!=null)return;
+        ForgeScene chosen=null;
+        double best=24*24;
+        for(var scene:scenes){
+            double dist=mc.player.position().distanceToSqr(scene.at);
+            if(dist<=best){chosen=scene;best=dist;}
+        }
+        if(chosen==null)return;
+        var gui=event.getGuiGraphics();
+        var font=mc.font;
+        int t=chosen.tick,stage=Math.min(4,t/60);
+        float time=t-stage*60+mc.getFrameTime();
+        float fade=Math.min(1,Math.min(time/6,((stage==4?100:60)-time)/8));
+        if(fade<.03)return;
+        String id=LegendaryForge.weapons.get(chosen.kind).getId().getPath();
+        var msg=net.minecraft.network.chat.Component.translatable(stage==4?"forge.quote."+id:"forge.verse."+id+"."+stage);
+        int color=RitualSeal.colors[chosen.kind]|((int)(fade*255)<<24);
+        int x=gui.guiWidth()/2,y=gui.guiHeight()/2+(stage==4?0:gui.guiHeight()/5);
+        var lines=font.split(msg,Math.min(310,gui.guiWidth()-34));
+        int w=lines.stream().mapToInt(line->font.width(line)).max().orElse(0)/2+10;
+        gui.fill(x-w,y-5,x+w,y+lines.size()*11+3,(int)(fade*155)<<24);
+        gui.fill(x-w,y-6,x+w,y-5,color);
+        if(stage>=3){
+            var pose=gui.pose();
+            pose.pushPose();pose.translate(x,y-26,0);pose.scale(1.55f,1.55f,1);
+            gui.drawCenteredString(font,chosen.visuals[3].getHoverName(),0,0,color);
+            pose.popPose();
+        }
+        for(var line:lines){
+            gui.drawString(font,line,x-font.width(line)/2,y,color,true);
+            y+=11;
+        }
     }
 }

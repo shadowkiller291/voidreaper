@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/glowstone_dust"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"voidscythe:item/gungnir_heart"}}

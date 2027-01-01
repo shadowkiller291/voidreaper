@@ -49,7 +49,7 @@ public final class LegendaryForge {
                 p.displayClientMessage(Component.translatable("forge.egg"),true);return InteractionResult.FAIL;
             }
             var tag=new net.minecraft.nbt.CompoundTag();
-            tag.putString("weapon",weapon.getId().getPath());tag.putInt("ticks",80);
+            tag.putString("weapon",weapon.getId().getPath());tag.putInt("ticks",240);
             p.getPersistentData().put(PENDING,tag);
             if(!p.isCreative())c.getItemInHand().shrink(1);
             ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(()->new PacketDistributor.TargetPoint(

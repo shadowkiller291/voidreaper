@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/redstone"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"voidscythe:item/berserker_heart"}}

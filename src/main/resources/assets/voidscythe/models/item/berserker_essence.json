@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/netherite_ingot"
-  }
-}
+{"parent":"minecraft:item/generated","textures":{"layer0":"voidscythe:item/berserker_essence"}}
