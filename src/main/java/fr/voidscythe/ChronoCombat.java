@@ -132,11 +132,27 @@ public final class ChronoCombat {
         if(p.getTicksUsingItem()>6){e.setAmount(e.getAmount()*.35f);return;}
         p.stopUsingItem();p.getCooldowns().addCooldown(VoidMod.JIKU.get(),18);e.setCanceled(true);
         EchoDuVide.playTechnique(p,"jiku_4");
-        cut(p,2);foe.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*1.25f);
+        cut(p,2,false);foe.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*1.25f);
         foe.knockback(.75,p.getX()-foe.getX(),p.getZ()-foe.getZ());
     }
     private static final int[] ANGLES={-38,29,-9,73,-57,16,-44};
-    static void cut(ServerPlayer p,int phase){
+    // Epic Fight owns hit deduplication, damage, and the six-strike cap for each phase.
+    static List<Entity> zankaiTargets(ServerPlayer p){
+        Vec3 origin=p.getEyePosition().add(0,-.52,0);
+        Vec3 end=origin.add(p.getLookAngle().scale(2.65));
+        List<Entity> hits=new ArrayList<>();
+        for(LivingEntity target:p.serverLevel().getEntitiesOfClass(LivingEntity.class,new AABB(origin,end).inflate(1.1))){
+            if(!CombatTargets.direct(p,target) || !p.hasLineOfSight(target))continue;
+            AABB box=target.getBoundingBox();
+            if(CombatTargets.distanceSquared(target,origin)>2.65*2.65)continue;
+            if(box.getCenter().subtract(origin).dot(p.getLookAngle())<0 && !box.contains(origin))continue;
+            AABB sweep=box.inflate(.95,.65,.95);
+            if(sweep.contains(origin) || sweep.clip(origin,end).isPresent())hits.add(target);
+        }
+        hits.sort(Comparator.comparingDouble(e->e.distanceToSqr(p)));
+        return hits;
+    }
+    static void cut(ServerPlayer p,int phase,boolean innate){
         Vec3 forward=p.getLookAngle();
         Vec3 right=p.getViewVector(1).cross(new Vec3(0,1,0)).normalize();
         Vec3 up=right.cross(forward);
@@ -145,7 +161,7 @@ public final class ChronoCombat {
             double angle=Math.toRadians(ANGLES[phase]+i*61);
             Vec3 span=right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle))).scale(phase==6?2.45:1.75);
             Vec3 mid=center.add(forward.scale(i*.32)).add(0,(phase%3-1)*.18+i*.12,0);
-            CutPacket.send(p,mid.subtract(span),mid.add(span),phase==6);
+            CutPacket.send(p,mid.subtract(span),mid.add(span),phase==6,innate && i==0?p.getId():-1);
         }
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)

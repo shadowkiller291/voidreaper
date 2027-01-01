@@ -61,6 +61,10 @@ public final class EpicFightCombatHooks {
             Api a=api;if(a==null)a=initialize();
             Player p=mainHandOwner(a,patch,phase);
             if(p==null)return null;
+            if(p instanceof ServerPlayer owner && ChronoCombat.held(owner)
+                    && (animation==KatanaEpic.zankaiAnimation ||
+                        (VoidMod.MOD_ID+":"+KatanaEpic.INNATE).equals(String.valueOf(a.name.invoke(animation)))))
+                return ChronoCombat.zankaiTargets(owner);
             String id=String.valueOf(a.name.invoke(animation));
             if(p.getMainHandItem().getItem() instanceof VoidScytheItem && sharedScythe(id))
                 return removeProtected(p,ScytheBlade.collide(patch,animation,from,to,speed));

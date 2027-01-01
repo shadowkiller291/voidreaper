@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 
 /** Independent custom native innate, animation phases and blade collision. */
 final class KatanaEpic {
+    static volatile Object zankaiAnimation;
     static final String NAME="zankai", ID=VoidMod.MOD_ID+":"+NAME;
     static final String INNATE="biped/skill/zankai";
     private static final String EF="yesman.epicfight.";
@@ -75,6 +76,7 @@ final class KatanaEpic {
                     add.invoke(anim,attackProp.getField("ATTACK_SPEED_FACTOR").get(null),0f);
                 }
                 bindSwing(anim,path,windows,!basic||path.endsWith("auto_4"));
+                if(INNATE.equals(path))zankaiAnimation=anim;
                 return anim;
             }catch(ReflectiveOperationException ex){throw new IllegalStateException(path,ex);}
         };
@@ -92,7 +94,7 @@ final class KatanaEpic {
                 if(method.getName().equals("fire")){
                     try{
                         if(original.invoke(args[0]) instanceof ServerPlayer p&&ChronoCombat.held(p))
-                            ChronoCombat.cut(p,phase);
+                            ChronoCombat.cut(p,phase,INNATE.equals(path));
                     }catch(ReflectiveOperationException|RuntimeException ex){LOG.error("Katana swing effect failed",ex);}
                     return null;
                 }
