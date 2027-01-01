@@ -128,6 +128,8 @@ final class EchoDuVide {
                     addMotion(builder, "biped/skill/echo_reversal", false);
                     GungnirEpic.registerAnimations(builder);
                     BerserkerEpic.registerAnimations(builder);
+                    KatanaEpic.registerAnimations(builder);
+                    for(int i=0;i<5;i++)technique(builder,"jiku_"+i);
                 } catch (ReflectiveOperationException ex) {
                     throw new IllegalStateException("Cannot construct isolated Echo animations", ex);
                 }
