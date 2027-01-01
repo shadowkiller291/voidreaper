@@ -26,7 +26,7 @@ public final class AstralAltar extends Block implements EntityBlock {
     static final RegistryObject<Block> TABLE=BLOCKS.register("astral_altar",AstralAltar::new);
     static final RegistryObject<Item> ITEM=VoidMod.ITEMS.register("astral_altar",()->new BlockItem(TABLE.get(),new Item.Properties().rarity(Rarity.RARE)));
     static final RegistryObject<SoundEvent> TRACK=SOUNDS.register("final_boss",()->SoundEvent.createVariableRangeEvent(new ResourceLocation(VoidMod.MOD_ID,"final_boss")));
-    static final RegistryObject<Item> DISC=VoidMod.ITEMS.register("final_boss",()->new RecordItem(14,TRACK,new Item.Properties().stacksTo(1).rarity(Rarity.EPIC),720));
+    static final RegistryObject<Item> DISC=VoidMod.ITEMS.register("final_boss",()->new RecordItem(14,TRACK,new Item.Properties().stacksTo(1).rarity(Rarity.EPIC),4241));
     static final DeferredRegister<BlockEntityType<?>> TYPES=DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES,VoidMod.MOD_ID);
     static final RegistryObject<BlockEntityType<Tome>> TOME=TYPES.register("astral_altar",()->BlockEntityType.Builder.of(Tome::new,TABLE.get()).build(null));
     static final class Tome extends BlockEntity {
