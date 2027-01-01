@@ -43,6 +43,7 @@ public final class ClientCuts {
         if(current!=level){strokes.clear();hiddenUntil.clear();level=current;}
         if(level==null)return;
         if(cut.vanishId()>=0){
+            ZankaiEcho.add(cut);
             if(Minecraft.getInstance().player!=null && cut.vanishId()==Minecraft.getInstance().player.getId())
                 ZankaiScreen.strike(cut.heavy());
             long now=level.getGameTime();

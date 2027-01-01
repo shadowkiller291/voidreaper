@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  B",
+    " A ",
+    "C  "
+  ],
+  "key": {
+    "A": {
+      "item": "voidscythe:jiku_zangetsu_heart"
+    },
+    "B": {
+      "item": "voidscythe:jiku_zangetsu_crystal"
+    },
+    "C": {
+      "item": "voidscythe:jiku_zangetsu_essence"
+    }
+  },
+  "result": {
+    "item": "voidscythe:jiku_zangetsu_sigil"
+  }
+}

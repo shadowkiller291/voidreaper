@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BCB",
+    " A ",
+    " C "
+  ],
+  "key": {
+    "A": {
+      "item": "voidscythe:berserker_heart"
+    },
+    "B": {
+      "item": "voidscythe:berserker_crystal"
+    },
+    "C": {
+      "item": "voidscythe:berserker_essence"
+    }
+  },
+  "result": {
+    "item": "voidscythe:berserker_sigil"
+  }
+}

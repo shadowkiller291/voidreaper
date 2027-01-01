@@ -1,0 +1,31 @@
+{
+  "parent": "voidscythe:forge",
+  "display": {
+    "icon": {
+      "item": "voidscythe:void_scythe"
+    },
+    "title": {
+      "translate": "forge.title.void_scythe"
+    },
+    "description": {
+      "translate": "forge.quote.void_scythe"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "legend": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "voidscythe:void_scythe"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

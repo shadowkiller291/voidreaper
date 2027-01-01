@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " BC",
+    " AB",
+    "C  "
+  ],
+  "key": {
+    "A": {
+      "item": "voidscythe:void_scythe_heart"
+    },
+    "B": {
+      "item": "voidscythe:void_scythe_crystal"
+    },
+    "C": {
+      "item": "voidscythe:void_scythe_essence"
+    }
+  },
+  "result": {
+    "item": "voidscythe:void_scythe_sigil"
+  }
+}

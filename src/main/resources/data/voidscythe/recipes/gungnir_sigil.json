@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "CAC",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "voidscythe:gungnir_heart"
+    },
+    "B": {
+      "item": "voidscythe:gungnir_crystal"
+    },
+    "C": {
+      "item": "voidscythe:gungnir_essence"
+    }
+  },
+  "result": {
+    "item": "voidscythe:gungnir_sigil"
+  }
+}

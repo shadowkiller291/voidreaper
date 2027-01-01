@@ -1,0 +1,31 @@
+{
+  "parent": "voidscythe:forge",
+  "display": {
+    "icon": {
+      "item": "voidscythe:gungnir"
+    },
+    "title": {
+      "translate": "forge.title.gungnir"
+    },
+    "description": {
+      "translate": "forge.quote.gungnir"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "legend": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "voidscythe:gungnir"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

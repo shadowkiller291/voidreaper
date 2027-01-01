@@ -1,0 +1,31 @@
+{
+  "parent": "voidscythe:forge",
+  "display": {
+    "icon": {
+      "item": "voidscythe:berserker"
+    },
+    "title": {
+      "translate": "forge.title.berserker"
+    },
+    "description": {
+      "translate": "forge.quote.berserker"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "legend": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "voidscythe:berserker"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

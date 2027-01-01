@@ -36,6 +36,7 @@ public class VoidMod {
 
     public VoidMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        LegendaryForge.register();
         ITEMS.register(bus);
         DeferredRegister<net.minecraft.world.item.CreativeModeTab> tabs=DeferredRegister.create(
             net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB,MOD_ID);
@@ -47,6 +48,7 @@ public class VoidMod {
                 out.accept(GUNGNIR.get());
                 out.accept(BERSERKER.get());
                 out.accept(JIKU.get());
+                LegendaryForge.parts.forEach(part->out.accept(part.get()));
             }).build());
         tabs.register(bus);
         ENTITIES.register(bus);

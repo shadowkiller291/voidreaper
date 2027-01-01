@@ -179,6 +179,11 @@ public final class ChronoCombat {
         Vec3 right=p.getViewVector(1).cross(new Vec3(0,1,0)).normalize();
         Vec3 up=right.cross(forward);
         Vec3 center=p.getEyePosition().add(forward.scale(1.85)).add(0,-.52,0);
+        if(innate){
+            var hits=zankaiTargets(p);
+            if(!hits.isEmpty())center=hits.get(0).getBoundingBox().getCenter();
+            p.serverLevel().playSound(null,p.blockPosition(),phase==6?SoundEvents.GLASS_BREAK:SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,.65f,.92f+phase*.13f);
+        }
         for(int i=0;i<(phase==6?3:2);i++){
             double angle=Math.toRadians(ANGLES[phase]+i*61);
             Vec3 span=right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle))).scale(phase==6?2.45:1.75);

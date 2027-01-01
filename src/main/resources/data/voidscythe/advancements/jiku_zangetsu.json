@@ -1,0 +1,31 @@
+{
+  "parent": "voidscythe:forge",
+  "display": {
+    "icon": {
+      "item": "voidscythe:jiku_zangetsu"
+    },
+    "title": {
+      "translate": "forge.title.jiku_zangetsu"
+    },
+    "description": {
+      "translate": "forge.quote.jiku_zangetsu"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "legend": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "voidscythe:jiku_zangetsu"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
