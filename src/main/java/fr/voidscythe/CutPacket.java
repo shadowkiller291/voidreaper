@@ -19,7 +19,8 @@ record CutPacket(Vec3 start, Vec3 end, boolean heavy, int vanishId) {
     }
     static void encode(CutPacket m,FriendlyByteBuf b){
         for(Vec3 v:new Vec3[]{m.start,m.end})b.writeDouble(v.x).writeDouble(v.y).writeDouble(v.z);
-        b.writeBoolean(m.heavy).writeVarInt(m.vanishId);
+        b.writeBoolean(m.heavy);
+        b.writeVarInt(m.vanishId);
     }
     private static Vec3 point(FriendlyByteBuf b){return new Vec3(b.readDouble(),b.readDouble(),b.readDouble());}
     static CutPacket decode(FriendlyByteBuf b){return new CutPacket(point(b),point(b),b.readBoolean(),b.readVarInt());}
