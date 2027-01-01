@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 /** Independent custom native innate, animation phases and blade collision. */
 final class KatanaEpic {
     static volatile Object zankaiAnimation;
+    static final String CONVERGENCE="biped/skill/astral_convergence";
     static final String NAME="zankai", ID=VoidMod.MOD_ID+":"+NAME;
     static final String INNATE="biped/skill/zankai";
     private static final String EF="yesman.epicfight.";
@@ -39,6 +40,14 @@ final class KatanaEpic {
             steps[i]=new float[]{i==0?0:t,t+.01f,t+.05f,t+.14f,t+.15f,t+.16f};
         }
         steps[6]=new float[]{1.09f,1.22f,1.32f,1.46f,1.64f,Float.MAX_VALUE};
+        for(int i=0;i<7;i++){
+            attack(builder,"biped/combat/astral_"+i,true,new float[][]{{0,.06f,.13f,.24f,.34f,Float.MAX_VALUE}},new float[]{1f});
+        }
+        attack(builder,CONVERGENCE,false,new float[][]{
+            {0,.09f,.18f,.28f,.33f,.34f},
+            {.34f,.38f,.46f,.55f,.61f,.62f},
+            {.62f,.72f,.88f,1.02f,1.17f,Float.MAX_VALUE}
+        },new float[]{.8f,1f,2f});
         attack(builder,INNATE,false,steps,new float[]{.35f,.35f,.35f,.35f,.35f,.35f,1.55f});
     }
     private static void attack(Object builder,String path,boolean basic,float[][] windows,float[] strength) throws ReflectiveOperationException{
@@ -93,8 +102,10 @@ final class KatanaEpic {
             Object callback=java.lang.reflect.Proxy.newProxyInstance(e0.getClassLoader(),new Class<?>[]{e0},(proxy,method,args)->{
                 if(method.getName().equals("fire")){
                     try{
-                        if(original.invoke(args[0]) instanceof ServerPlayer p&&ChronoCombat.held(p))
-                            ChronoCombat.cut(p,phase,INNATE.equals(path));
+                        if(original.invoke(args[0]) instanceof ServerPlayer p){
+                            if(CONVERGENCE.equals(path)&&Finality.mode(p)>0)Finality.innate(p,phase);
+                            else if(ChronoCombat.held(p))ChronoCombat.cut(p,phase,INNATE.equals(path));
+                        }
                     }catch(ReflectiveOperationException|RuntimeException ex){LOG.error("Katana swing effect failed",ex);}
                     return null;
                 }
@@ -111,10 +122,14 @@ final class KatanaEpic {
         anim.getClass().getMethod("addEvents",event.arrayType()).invoke(anim,events);
     }
     private static void registerSkill(Event event){
+        buildSkill(event,NAME,INNATE);
+        buildSkill(event,"astral_convergence",CONVERGENCE);
+    }
+    private static void buildSkill(Event event,String skillName,String path){
         try{
             var manager=Class.forName(EF+"api.animation.AnimationManager");
             var accessor=Class.forName(manager.getName()+"$AnimationAccessor");
-            Object animation=Objects.requireNonNull(manager.getMethod("byKey",String.class).invoke(null,VoidMod.MOD_ID+":"+INNATE),INNATE);
+            Object animation=Objects.requireNonNull(manager.getMethod("byKey",String.class).invoke(null,VoidMod.MOD_ID+":"+path),path);
             var type=Class.forName(EF+"skill.weaponinnate.SimpleWeaponInnateSkill");
             Object builder=type.getMethod("createSimpleWeaponInnateBuilder").invoke(null);
             var bt=builder.getClass();
@@ -126,9 +141,9 @@ final class KatanaEpic {
             };
             var worker=event.getClass().getMethod("createRegistryWorker",String.class).invoke(event,VoidMod.MOD_ID);
             worker.getClass().getMethod("build",String.class,Function.class,Class.forName(EF+"skill.SkillBuilder"))
-                .invoke(worker,NAME,factory,builder);
-            LOG.info("Registered {} as a native katana innate",ID);
-        }catch(Exception|LinkageError ex){LOG.error("Could not register {}",ID,ex);}
+                .invoke(worker,skillName,factory,builder);
+            LOG.info("Registered {} as a native weapon innate",skillName);
+        }catch(Exception|LinkageError ex){LOG.error("Could not register {}",skillName,ex);}
     }
     // Cache the API lookup and inspect only held Katana, once per second.
     // The datapack remains the source of truth: never apply an artificial skill to a sword.
@@ -184,9 +199,43 @@ final class KatanaEpic {
             bindingErrorLogged=true;
         }
     }
+    static void chargeFinality(ServerPlayer p){
+        if(!ModList.get().isLoaded("epicfight"))return;
+        try{
+            Binding b=binding();
+            Object patch=b.patch.invoke(null,p,b.serverPatch);
+            if(patch==null)return;
+            Object slot=b.getSlot.invoke(patch,b.innate);
+            Object skill=b.registered.invoke(null,VoidMod.MOD_ID+":astral_convergence");
+            if(skill!=null&&slot!=null&&b.getSkill.invoke(slot)==skill&&!(boolean)b.full.invoke(slot))
+                b.consumption.invoke(skill,slot,(float)b.resource.invoke(slot)+1f);
+        }catch(ReflectiveOperationException ex){
+            if(!bindingErrorLogged)LOG.error("Convergence gauge unavailable",ex);
+            bindingErrorLogged=true;
+        }
+    }
     private static void refreshBinding(TickEvent.PlayerTickEvent event){
         if(event.phase!=TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)
-            || p.tickCount%5!=0 || !ChronoCombat.held(p))return;
+            || p.tickCount%5!=0)return;
+        if(Finality.mode(p)>0){
+            try{
+                Binding b=binding();
+                Object patch=b.patch.invoke(null,p,b.serverPatch);
+                Object skill=b.registered.invoke(null,VoidMod.MOD_ID+":astral_convergence");
+                if(patch==null||skill==null)return;
+                Object slot=b.getSlot.invoke(patch,b.innate);
+                if(slot==null||b.getSkill.invoke(slot)!=skill||(boolean)b.disabled.invoke(slot)){
+                    var held=p.getMainHandItem();
+                    Object cap=b.capabilityOf.invoke(null,held);
+                    if(cap!=null&&b.bound.invoke(cap,patch,held)==skill)b.equip.invoke(cap,patch,held);
+                }
+            }catch(ReflectiveOperationException ex){
+                if(!bindingErrorLogged)LOG.error("Convergence binding failed",ex);
+                bindingErrorLogged=true;
+            }
+            return;
+        }
+        if(!ChronoCombat.held(p))return;
         try{
             Binding b=binding();
             Object expected=b.registered.invoke(null,ID);

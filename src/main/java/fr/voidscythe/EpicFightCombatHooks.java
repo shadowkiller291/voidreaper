@@ -61,6 +61,9 @@ public final class EpicFightCombatHooks {
             Api a=api;if(a==null)a=initialize();
             Player p=mainHandOwner(a,patch,phase);
             if(p==null)return null;
+            if(p instanceof ServerPlayer caster && Finality.mode(caster)>0 &&
+                    (VoidMod.MOD_ID+":"+KatanaEpic.CONVERGENCE).equals(String.valueOf(a.name.invoke(animation))))
+                return ChronoCombat.zankaiTargets(caster);
             if(p instanceof ServerPlayer owner && ChronoCombat.held(owner)
                     && (animation==KatanaEpic.zankaiAnimation ||
                         (VoidMod.MOD_ID+":"+KatanaEpic.INNATE).equals(String.valueOf(a.name.invoke(animation)))))
@@ -88,7 +91,7 @@ public final class EpicFightCombatHooks {
     public static boolean suppressSpearDamageCharge(Object patch){
         try{
             Api a=api;if(a==null)a=initialize();
-            return a.owner.invoke(patch) instanceof ServerPlayer p && (GungnirSkills.held(p) || ChronoCombat.held(p));
+            return a.owner.invoke(patch) instanceof ServerPlayer p && (GungnirSkills.held(p) || ChronoCombat.held(p) || Finality.mode(p)>0);
         }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return false;}
     }
     private EpicFightCombatHooks(){}

@@ -56,7 +56,10 @@ public final class Finality {
     }
     private static void motion(ServerPlayer p,State s,int id,int ticks){
         s.lock=now(p)+ticks;
-        if(!EchoDuVide.playTechnique(p,"finality_"+id))p.swing(net.minecraft.world.InteractionHand.MAIN_HAND,true);
+        if(!EchoDuVide.playTechnique(p,"finality_"+id)){
+            p.swing(net.minecraft.world.InteractionHand.MAIN_HAND,true);
+            if(p.tickCount%40<8)p.displayClientMessage(Component.translatable("finality.combat"),true);
+        }
     }
     private static void move(ServerPlayer p,State s,double forward,double y){
         Vec3 d=p.getLookAngle().multiply(1,0,1).normalize();
@@ -137,7 +140,9 @@ public final class Finality {
         }else p.displayClientMessage(Component.translatable("finality.need"),true);
     }
     private static void hit(ServerPlayer p,State s){
-        if(s.mode!=3||now(p)<s.burst)return;
+        if(now(p)<s.burst)return;
+        KatanaEpic.chargeFinality(p);
+        if(s.mode!=3)return;
         s.energy=Math.min(100,s.energy+5);
         if(s.fracture>now(p)){
             if(--s.descent<=0){
@@ -203,6 +208,20 @@ public final class Finality {
             Vec3 q=p.getEyePosition().subtract(p.getLookAngle()).add(side.scale(r*Math.cos(a))).add(0,r*Math.sin(a),0);
             p.serverLevel().sendParticles(ParticleTypes.END_ROD,q.x,q.y,q.z,1,0,0,0,0);
         }
+    }
+    static void innate(ServerPlayer p,int phase){
+        State s=states.computeIfAbsent(p,q->new State());
+        s.mode=mode(p);
+        s.lock=now(p)+new int[]{21,15,6}[phase];
+        ChronoCombat.cut(p,phase==2?6:phase+1,false);
+        halo(p,1+phase*.6);
+        if(s.mode!=1){
+            long saved=s.burst;
+            s.burst=Math.max(saved,now(p)+18);
+            shoot(p,s,phase==2);
+        }
+        p.serverLevel().playSound(null,p.blockPosition(),phase==2?SoundEvents.GENERIC_EXPLODE:SoundEvents.PLAYER_ATTACK_SWEEP,
+            SoundSource.PLAYERS,.65f,1.5f-phase*.25f);
     }
     private static void finish(ServerPlayer p,State s){
         halo(p,3);

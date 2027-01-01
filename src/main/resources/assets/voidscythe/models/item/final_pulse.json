@@ -1,1 +1,128 @@
-{"parent":"minecraft:block/block","textures":{"black":"minecraft:block/black_concrete","white":"minecraft:block/quartz_block_side","gold":"minecraft:block/gold_block","core":"minecraft:block/amethyst_block","particle":"minecraft:block/gold_block"},"elements":[{"from":[3,1,6.5],"to":[6,9,9.5],"faces":{"up":{"texture":"#black","uv":[0,0,16,16]},"down":{"texture":"#black","uv":[0,0,16,16]},"east":{"texture":"#black","uv":[0,0,16,16]},"west":{"texture":"#black","uv":[0,0,16,16]},"north":{"texture":"#black","uv":[0,0,16,16]},"south":{"texture":"#black","uv":[0,0,16,16]}}},{"from":[2,1,6],"to":[7,2,10],"faces":{"up":{"texture":"#gold","uv":[0,0,16,16]},"down":{"texture":"#gold","uv":[0,0,16,16]},"east":{"texture":"#gold","uv":[0,0,16,16]},"west":{"texture":"#gold","uv":[0,0,16,16]},"north":{"texture":"#gold","uv":[0,0,16,16]},"south":{"texture":"#gold","uv":[0,0,16,16]}}},{"from":[2,8,6],"to":[15,12,10],"faces":{"up":{"texture":"#white","uv":[0,0,16,16]},"down":{"texture":"#white","uv":[0,0,16,16]},"east":{"texture":"#white","uv":[0,0,16,16]},"west":{"texture":"#white","uv":[0,0,16,16]},"north":{"texture":"#white","uv":[0,0,16,16]},"south":{"texture":"#white","uv":[0,0,16,16]}}},{"from":[5,9,5.7],"to":[16,10.6,10.3],"faces":{"up":{"texture":"#core","uv":[0,0,16,16]},"down":{"texture":"#core","uv":[0,0,16,16]},"east":{"texture":"#core","uv":[0,0,16,16]},"west":{"texture":"#core","uv":[0,0,16,16]},"north":{"texture":"#core","uv":[0,0,16,16]},"south":{"texture":"#core","uv":[0,0,16,16]}}},{"from":[2,11,6.4],"to":[16,12.7,9.6],"faces":{"up":{"texture":"#black","uv":[0,0,16,16]},"down":{"texture":"#black","uv":[0,0,16,16]},"east":{"texture":"#black","uv":[0,0,16,16]},"west":{"texture":"#black","uv":[0,0,16,16]},"north":{"texture":"#black","uv":[0,0,16,16]},"south":{"texture":"#black","uv":[0,0,16,16]}}},{"from":[14,8,6],"to":[16,12,10],"faces":{"up":{"texture":"#gold","uv":[0,0,16,16]},"down":{"texture":"#gold","uv":[0,0,16,16]},"east":{"texture":"#gold","uv":[0,0,16,16]},"west":{"texture":"#gold","uv":[0,0,16,16]},"north":{"texture":"#gold","uv":[0,0,16,16]},"south":{"texture":"#gold","uv":[0,0,16,16]}}},{"from":[16,9,7],"to":[17,11,9],"faces":{"up":{"texture":"#core","uv":[0,0,16,16]},"down":{"texture":"#core","uv":[0,0,16,16]},"east":{"texture":"#core","uv":[0,0,16,16]},"west":{"texture":"#core","uv":[0,0,16,16]},"north":{"texture":"#core","uv":[0,0,16,16]},"south":{"texture":"#core","uv":[0,0,16,16]}}},{"from":[6,5,7.5],"to":[9,6,8.5],"faces":{"up":{"texture":"#gold","uv":[0,0,16,16]},"down":{"texture":"#gold","uv":[0,0,16,16]},"east":{"texture":"#gold","uv":[0,0,16,16]},"west":{"texture":"#gold","uv":[0,0,16,16]},"north":{"texture":"#gold","uv":[0,0,16,16]},"south":{"texture":"#gold","uv":[0,0,16,16]}}},{"from":[8,6,7.5],"to":[9,8,8.5],"faces":{"up":{"texture":"#gold","uv":[0,0,16,16]},"down":{"texture":"#gold","uv":[0,0,16,16]},"east":{"texture":"#gold","uv":[0,0,16,16]},"west":{"texture":"#gold","uv":[0,0,16,16]},"north":{"texture":"#gold","uv":[0,0,16,16]},"south":{"texture":"#gold","uv":[0,0,16,16]}}},{"from":[3,12,7],"to":[4,14,9],"faces":{"up":{"texture":"#gold","uv":[0,0,16,16]},"down":{"texture":"#gold","uv":[0,0,16,16]},"east":{"texture":"#gold","uv":[0,0,16,16]},"west":{"texture":"#gold","uv":[0,0,16,16]},"north":{"texture":"#gold","uv":[0,0,16,16]},"south":{"texture":"#gold","uv":[0,0,16,16]}}},{"from":[5,12,7],"to":[6,14,9],"faces":{"up":{"texture":"#gold","uv":[0,0,16,16]},"down":{"texture":"#gold","uv":[0,0,16,16]},"east":{"texture":"#gold","uv":[0,0,16,16]},"west":{"texture":"#gold","uv":[0,0,16,16]},"north":{"texture":"#gold","uv":[0,0,16,16]},"south":{"texture":"#gold","uv":[0,0,16,16]}}},{"from":[7,12,7],"to":[8,14,9],"faces":{"up":{"texture":"#gold","uv":[0,0,16,16]},"down":{"texture":"#gold","uv":[0,0,16,16]},"east":{"texture":"#gold","uv":[0,0,16,16]},"west":{"texture":"#gold","uv":[0,0,16,16]},"north":{"texture":"#gold","uv":[0,0,16,16]},"south":{"texture":"#gold","uv":[0,0,16,16]}}}],"display":{"gui":{"rotation":[12,25,18],"translation":[0,-2,0],"scale":[0.84,0.84,0.84]},"thirdperson_righthand":{"rotation":[0,90,0],"translation":[0,3,1],"scale":[0.85,0.85,0.85]},"firstperson_righthand":{"rotation":[0,90,0],"translation":[0,3,1],"scale":[0.85,0.85,0.85]},"thirdperson_lefthand":{"rotation":[0,90,0],"translation":[0,3,1],"scale":[0.85,0.85,0.85]},"firstperson_lefthand":{"rotation":[0,90,0],"translation":[0,3,1],"scale":[0.85,0.85,0.85]}}}
+{
+  "loader": "forge:obj",
+  "model": "voidscythe:models/item/obj/final_pulse.obj",
+  "materialLibraryOverride": "final_pulse.mtl",
+  "flip-v": true,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        78,
+        0
+      ],
+      "translation": [
+        2,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        78,
+        0
+      ],
+      "translation": [
+        2,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        18,
+        14
+      ],
+      "translation": [
+        -3,
+        0,
+        0
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        18,
+        14
+      ],
+      "translation": [
+        -3,
+        0,
+        0
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        18,
+        14
+      ],
+      "translation": [
+        -3,
+        0,
+        0
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    }
+  },
+  "render_type": "minecraft:solid"
+}

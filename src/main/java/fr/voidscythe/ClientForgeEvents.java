@@ -36,7 +36,8 @@ public final class ClientForgeEvents {
         int mode=Finality.mode(mc.player);
         if(mode==0||mc.player.isSpectator()||(mode==1&&e.getButton()==1))return;
         if(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit &&
-            hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && !mc.player.isShiftKeyDown())return;
+            hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && (mc.player.isShiftKeyDown() ||
+                (e.getButton()==1 && (mc.level.getBlockState(hit.getBlockPos()).is(AstralAltar.TABLE.get()) || mc.level.getBlockState(hit.getBlockPos()).getMenuProvider(mc.level,hit.getBlockPos())!=null))))return;
         e.setCanceled(true);
         ModNetwork.CHANNEL.sendToServer(new SkillPacket(8+e.getButton()));
     }

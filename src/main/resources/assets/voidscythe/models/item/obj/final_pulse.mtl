@@ -1,0 +1,5 @@
+newmtl enamel
+Kd 1 1 1
+d 1
+illum 1
+map_Kd voidscythe:item/final_pulse_palette
