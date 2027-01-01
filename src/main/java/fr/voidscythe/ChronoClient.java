@@ -12,7 +12,11 @@ import net.minecraftforge.fml.common.Mod;
 public final class ChronoClient {
     private static ChronoPacket state;
     private static int predicted;
+    private static float displayed;
     private static long begin,updated;
+    private static String spell(int i){
+        return net.minecraft.network.chat.Component.translatable("tooltip.voidscythe.jiku."+i).getString();
+    }
     private static boolean held(){
         var mc=Minecraft.getInstance();
         return mc.player!=null && mc.player.isAlive() && mc.player.getMainHandItem().getItem() instanceof KatanaItem;
@@ -22,6 +26,7 @@ public final class ChronoClient {
         updated=Minecraft.getInstance().level.getGameTime();
         if(state==null || state.mode()!=packet.mode() || state.bits()!=packet.bits()){
             begin=updated-packet.elapsed();
+            displayed=packet.elapsed();
             predicted=0;
         }
         predicted=Math.max(predicted,packet.index());
@@ -40,7 +45,12 @@ public final class ChronoClient {
         if(!casting() || Minecraft.getInstance().screen!=null || e.getButton()<0 || e.getButton()>1)return;
         if(e.getAction()==1){
             e.setCanceled(true);
-            if(state.mode()>=0)predicted++;
+            if(state.mode()>=0){
+                int m=state.mode();
+                if(predicted>=ChronoRules.COUNT[m] || displayed<ChronoRules.due(m,predicted)-ChronoRules.window(m))return;
+                ModNetwork.CHANNEL.sendToServer(new ClickPacket(4+e.getButton(),predicted++,displayed));
+                return;
+            }
             ModNetwork.CHANNEL.sendToServer(new ClickPacket(4+e.getButton()));
         }
     }
@@ -61,22 +71,26 @@ public final class ChronoClient {
             for(int i=0;i<4;i++){
                 long t=Math.max(0,state.cd()[i]-(mc.level.getGameTime()-updated));
                 String value=t>0?((t+19)/20)+"s":ChronoRules.CODE[i];
-                g.drawString(f,ChronoRules.NAMES[i],left,top+11+10*i,0xb4cce5);
-                g.drawString(f,value,left+111,top+11+10*i,t>0?0xff927d:0x84faff);
+                g.drawString(f,spell(i),left,top+11+10*i,0xb4cce5);
+                g.drawString(f,value,left+144,top+11+10*i,t>0?0xff927d:0x84faff);
             }
             return;
         }
         int n=Math.min(predicted,ChronoRules.COUNT[m]);
-        float t=mc.level.getGameTime()-begin+mc.getFrameTime();
+        float t=displayed=mc.level.getGameTime()-begin+mc.getFrameTime();
+        while(n<ChronoRules.COUNT[m] && t>ChronoRules.due(m,n)+ChronoRules.window(m))n++;
+        predicted=n;
         g.fill(x-110,y-4,x+110,y+48,0xce061222);
-        g.drawCenteredString(f,ChronoRules.NAMES[m]+"  "+n+"/"+ChronoRules.COUNT[m]+"   × "+state.errors()+"/5",x,y,0xe4faff);
+        g.drawCenteredString(f,spell(m)+"  "+n+"/"+ChronoRules.COUNT[m]+"   × "+state.errors()+"/5",x,y,0xe4faff);
         int w=(int)(ChronoRules.window(m)*5);
         g.fill(x-62-w,y+13,x-61+w,y+32,0x9951bbcd);
         for(int i=n;i<ChronoRules.COUNT[m];i++){
-            int dx=(int)((ChronoRules.due(m,i)-t)*5);
+            int dx=Math.round((ChronoRules.due(m,i)-t)*5);
             if(dx>158)break;
             if(dx< -38)continue;
             boolean right=((state.bits()>>>i)&1)!=0;
+            if(i==n && Math.abs(ChronoRules.due(m,i)-t)<=ChronoRules.window(m))
+                g.fill(x-67+dx,y+15,x-57+dx,y+29,0xff126451);
             g.drawCenteredString(f,right?"D":"G",x-62+dx,y+18,right?0xffbd70:0x5afaff);
         }
         g.drawCenteredString(f,"▲",x-62,y+32,0xffffff);

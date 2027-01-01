@@ -85,21 +85,22 @@ final class KatanaEpic {
         Class<?> event=Class.forName(base), e0=Class.forName(base+"$E0");
         Class<?> eventInterface=Class.forName(base+"$Event"), side=Class.forName(base+"$Side");
         var original=Class.forName(EF+"world.capabilities.entitypatch.LivingEntityPatch").getMethod("getOriginal");
-        Object callback=java.lang.reflect.Proxy.newProxyInstance(e0.getClassLoader(),new Class<?>[]{e0},(proxy,method,args)->{
-            if(method.getName().equals("fire")){
-                try{
-                    if(original.invoke(args[0]) instanceof ServerPlayer p&&ChronoCombat.held(p))
-                        ChronoCombat.cut(p);
-                }catch(ReflectiveOperationException|RuntimeException ex){LOG.error("Katana swing effect failed",ex);}
-                return null;
-            }
-            if(method.getName().equals("toString"))return "Katana swing";
-            if(method.getName().equals("hashCode"))return System.identityHashCode(proxy);
-            if(method.getName().equals("equals"))return proxy==args[0];
-            return null;
-        });
         Object events=Array.newInstance(event,windows.length);
         for(int i=0;i<windows.length;i++){
+            final int phase=i;
+            Object callback=java.lang.reflect.Proxy.newProxyInstance(e0.getClassLoader(),new Class<?>[]{e0},(proxy,method,args)->{
+                if(method.getName().equals("fire")){
+                    try{
+                        if(original.invoke(args[0]) instanceof ServerPlayer p&&ChronoCombat.held(p))
+                            ChronoCombat.cut(p,phase);
+                    }catch(ReflectiveOperationException|RuntimeException ex){LOG.error("Katana swing effect failed",ex);}
+                    return null;
+                }
+                if(method.getName().equals("toString"))return "Katana swing";
+                if(method.getName().equals("hashCode"))return System.identityHashCode(proxy);
+                if(method.getName().equals("equals"))return proxy==args[0];
+                return null;
+            });
             Object selected=callback;
             Object timed=Class.forName(base+"$InTimeEvent").getMethod("create",float.class,eventInterface,side)
                 .invoke(null,windows[i][2],selected,side.getField("SERVER").get(null));

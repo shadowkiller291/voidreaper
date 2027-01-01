@@ -16,9 +16,14 @@ final class KatanaItem extends SwordItem {
         return InteractionResultHolder.consume(p.getItemInHand(hand));
     }
     @Override public void appendHoverText(ItemStack s,Level level,List<Component> lines,TooltipFlag flags){
-        lines.add(Component.literal("§b☾  The Moon that Severed Space-Time"));
-        lines.add(Component.translatable("tooltip.voidscythe.jiku"));
-        for(int i=0;i<4;i++)lines.add(Component.literal("§7"+ChronoRules.NAMES[i]+"  §b"+ChronoRules.CODE[i]));
-        lines.add(Component.literal("§dZankai • Mutilation  §7|  300"));
+        String key="tooltip.voidscythe.jiku";
+        for(String part:new String[]{".title",".combo",".guard",".innate","",".rules"})
+            lines.add(Component.translatable(key+part));
+        for(int i=0;i<4;i++){
+            lines.add(Component.literal("§b"+ChronoRules.CODE[i]+" §7"+ChronoRules.NAMES[i]+" • ")
+                .append(Component.translatable(key+"."+i)));
+            lines.add(Component.literal("  §7").append(Component.translatable(key+"."+i+".effect"))
+                .append(" • "+ChronoRules.CD[i]/20+" s"));
+        }
     }
 }

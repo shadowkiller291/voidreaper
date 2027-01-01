@@ -10,9 +10,9 @@ final class ChronoRules {
     static int due(int spell,int n){
         int t=20;
         for(int i=0;i<n;i++)t+=10-spell-(i*3/COUNT[spell])+(i%5==2?1:0);
-        return t;
+        return Math.round(t*1.2f);
     }
-    static double window(int spell){return 3-.5*spell;}
+    static double window(int spell){return 4-.5*spell;}
     static boolean correct(int spell,int index,int bits,int button,double elapsed){
         return ((bits>>>index)&1)==button && Math.abs(elapsed-due(spell,index))<=window(spell);
     }

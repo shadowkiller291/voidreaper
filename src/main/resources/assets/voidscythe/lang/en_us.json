@@ -39,5 +39,18 @@
   "item.voidscythe.jiku_zangetsu": "Jikū Zangetsu",
   "skill.voidscythe.zankai": "Zankai • Mutilation",
   "skill.voidscythe.zankai.tooltip": "Six cuts and a final rupture.",
-  "tooltip.voidscythe.jiku": "V • Cast / cancel | G left • D right"
+  "tooltip.voidscythe.jiku": "V • Cast / cancel | G left • D right",
+  "tooltip.voidscythe.jiku.title": "§b☾ The Moon that Severed Space-Time",
+  "tooltip.voidscythe.jiku.combo": "Left click • 3 cuts, Harusaki (early spring) and Tsukuyomi (moon)",
+  "tooltip.voidscythe.jiku.guard": "Right click • Frontal guard −65 % • Counter within 6 ticks at 125 %",
+  "tooltip.voidscythe.jiku.innate": "§dZankai • Mutilation • 300 charge • 6 × 35 % then 155 %",
+  "tooltip.voidscythe.jiku.rules": "§7Follow the beat • 5 mistakes cancel the spell",
+  "tooltip.voidscythe.jiku.0": "Space-Time Severance",
+  "tooltip.voidscythe.jiku.0.effect": "Cut 15 blocks at 200 % and slow for 2 s",
+  "tooltip.voidscythe.jiku.1": "Time Skip",
+  "tooltip.voidscythe.jiku.1.effect": "Dash up to 8 blocks and strike at 100 %",
+  "tooltip.voidscythe.jiku.2": "Rewind",
+  "tooltip.voidscythe.jiku.2.effect": "Restore position and HP up to 5 s before casting",
+  "tooltip.voidscythe.jiku.3": "Time Stop",
+  "tooltip.voidscythe.jiku.3.effect": "Freeze nearby mobs and projectiles for up to 10 s"
 }

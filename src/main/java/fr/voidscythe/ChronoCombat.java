@@ -52,25 +52,34 @@ public final class ChronoCombat {
         p.stopUsingItem();s.mode=-1;s.blade=p.getMainHandItem();s.start=now(p);
         s.index=s.errors=s.bits=0;s.prefix="";sync(p,s);
     }
-    static void input(ServerPlayer p,int key){
+    static void input(ServerPlayer p,int key,int note,float displayed){
         State s=STATES.get(p);
         if(s==null || s.mode==-2)return;
         if(key==6 || s.blade!=p.getMainHandItem()){stop(p,s);return;}
         if(key!=4 && key!=5)return;
         if(s.mode==-1){
+            if(note!=-1)return;
             s.prefix+=key==4?"G":"D";
             int select=ChronoRules.selection(s.prefix);
             if(select==-2){s.prefix="";sync(p,s);return;}
             if(select==-1){sync(p,s);return;}
             if(remaining(p,select)>0 || (select==2 && (s.past.isEmpty() || now(p)-s.past.getFirst().tick<60))){
-                p.displayClientMessage(Component.literal("§c⌛ "+ChronoRules.NAMES[select]),true);stop(p,s);return;
+                p.displayClientMessage(Component.literal("§c⌛ ").append(Component.translatable("tooltip.voidscythe.jiku."+select)),true);stop(p,s);return;
             }
             p.getPersistentData().putLong("AstralRitualLock",now(p)+100);s.mode=select;s.bits=p.getRandom().nextInt();s.start=now(p);s.origin=p.position();
             s.lag=Math.min(6,Math.max(0,Math.round(p.latency/50f)));
             sync(p,s);
             clearTargets(p);return;
         }
-        if(!ChronoRules.correct(s.mode,s.index,s.bits,key-4,now(p)-s.start-s.lag))s.errors++;
+        // Ignore late packets for expired notes. Only accept the displayed time within bounded network jitter.
+        double elapsed=now(p)-s.start-s.lag;
+        if(!Float.isFinite(displayed) || Math.abs(elapsed-displayed)>2.5)return;
+        if(note==s.index+1 && displayed>ChronoRules.due(s.mode,s.index)+ChronoRules.window(s.mode)){
+            s.errors++;
+            advance(p,s);
+        }
+        if(s.mode<0 || note!=s.index)return;
+        if(!ChronoRules.correct(s.mode,s.index,s.bits,key-4,displayed))s.errors++;
         advance(p,s);
     }
     private static void advance(ServerPlayer p,State s){
@@ -104,13 +113,13 @@ public final class ChronoCombat {
         if(s.last==0 || (s.mode==-2 && t%20==0))sync(p,s);
         s.last=t;
         s.past.addLast(new Snap(t,p.position(),p.getHealth()));
-        while(s.past.size()>240)s.past.removeFirst();
+        while(s.past.size()>400)s.past.removeFirst();
         if(s.mode==-2)return;
         if(s.blade!=p.getMainHandItem() || p.isPassenger() || (s.mode==-1 && t-s.start>120)){stop(p,s);return;}
         if(s.mode<0)return;
         if(p.position().distanceToSqr(s.origin)>4){stop(p,s);return;}
         clearTargets(p);
-        if(t-s.start-s.lag>ChronoRules.due(s.mode,s.index)+ChronoRules.window(s.mode)){
+        if(t-s.start-s.lag>ChronoRules.due(s.mode,s.index)+ChronoRules.window(s.mode)+2.5){
             s.errors++;advance(p,s);
         }
     }
@@ -123,12 +132,29 @@ public final class ChronoCombat {
         if(p.getTicksUsingItem()>6){e.setAmount(e.getAmount()*.35f);return;}
         p.stopUsingItem();p.getCooldowns().addCooldown(VoidMod.JIKU.get(),18);e.setCanceled(true);
         EchoDuVide.playTechnique(p,"jiku_4");
-        cut(p);foe.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*1.25f);
+        cut(p,2);foe.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*1.25f);
         foe.knockback(.75,p.getX()-foe.getX(),p.getZ()-foe.getZ());
     }
-    static void cut(ServerPlayer p){
-        Vec3 at=p.getEyePosition().add(p.getLookAngle().scale(1.7));
-        p.serverLevel().sendParticles(ICE,at.x,at.y,at.z,7,.55,.42,.55,.04);
+    private static final int[] ANGLES={-38,29,-9,73,-57,16,-44};
+    static void cut(ServerPlayer p,int phase){
+        Vec3 forward=p.getLookAngle();
+        Vec3 right=p.getViewVector(1).cross(new Vec3(0,1,0)).normalize();
+        Vec3 up=right.cross(forward);
+        Vec3 center=p.getEyePosition().add(forward.scale(1.85)).add(0,-.52,0);
+        for(int i=0;i<(phase==6?3:2);i++){
+            double angle=Math.toRadians(ANGLES[phase]+i*61);
+            Vec3 span=right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle))).scale(phase==6?2.45:1.75);
+            Vec3 mid=center.add(forward.scale(i*.32)).add(0,(phase%3-1)*.18+i*.12,0);
+            CutPacket.send(p,mid.subtract(span),mid.add(span),phase==6);
+        }
+    }
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void impact(LivingHurtEvent e){
+        if(e.getSource().getDirectEntity() instanceof ServerPlayer p && held(p) && e.getAmount()>0){
+            Vec3 mid=e.getEntity().getBoundingBox().getCenter();
+            Vec3 span=p.getLookAngle().cross(new Vec3(0,1,0)).normalize().add(0,p.tickCount%2==0?.58:-.58,0);
+            CutPacket.send(p,mid.subtract(span),mid.add(span),false);
+        }
     }
     private static boolean safe(ServerPlayer p,Vec3 at){
         var lv=p.serverLevel();
@@ -165,23 +191,21 @@ public final class ChronoCombat {
                 if(along>=0 && along<=dest.distanceTo(p.position())+1 && rel.subtract(d.scale(along)).lengthSqr()<2.25)
                     foe.hurt(p.damageSources().playerAttack(p),attack*power);
             }
+            CutPacket.send(p,p.position().add(0,.8,0),dest.add(0,1.3,0),true);
             p.teleportTo(dest.x,dest.y,dest.z);
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,6,2,false,false));
         }else{
+            Vec3 end=lv.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(dir.scale(15)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getLocation();
             for(var foe:CombatTargets.around(p,p.position(),15,true)){
                 var box=foe.getBoundingBox().inflate(.85);
-                if(box.contains(eye)||box.clip(eye,eye.add(dir.scale(15))).isPresent()){
+                if(box.contains(eye)||box.clip(eye,end).isPresent()){
                     if(foe.hurt(p.damageSources().playerAttack(p),attack*2*power))
                         foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1,false,false));
                 }
             }
-            for(int i=1;i<=15;i++){
-                var q=eye.add(dir.scale(i));
-                if(lv.getBlockState(net.minecraft.core.BlockPos.containing(q)).isSolid())break;
-                lv.sendParticles(ICE,q.x,q.y,q.z,3,.12,.43,.12,0);
-            }
+            if(eye.distanceToSqr(end)>.36)CutPacket.send(p,eye.add(dir.scale(.6)).add(0,-.28,0),end,true);
         }
-        cut(p);
         lv.sendParticles(ParticleTypes.REVERSE_PORTAL,p.getX(),p.getY()+1,p.getZ(),30,.45,.8,.45,.1);
     }
     // Snapshot only nearby hostiles and hostile shots. No server tick-rate or AI flag changes.
