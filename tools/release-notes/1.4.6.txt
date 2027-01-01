@@ -1,0 +1,13 @@
+FR — Éclairage des traînées et effets de combat
+• Traînées lumineuses avec reflets temporaires sur les surfaces opaques proches. Rendu local adaptatif, sans modification de blocs.
+• Éclipse du Néant : Vitesse III, Force II et Chute lente pendant 15 s. L’impact ralentit les cibles en plus du Wither.
+• Gungnir : Vitesse II et Célérité III (Courroux, 9 s), Absorption II (Bénédiction, 8 s). La décharge et le Serment des Runes appliquent Faiblesse et une brève immobilisation.
+• Berserker : Force III, Résistance II et Régénération I (Serment de fer, 6 s). Fureur et le dernier impact de Carnage infligent Hémorragie et réduisent l’armure de 20 % pendant 4 s.
+• Trois nouvelles icônes de malus. Mettre à jour le client et le serveur.
+
+EN — Trail lighting and combat effects
+• Full-bright trails cast brief colored reflections on nearby opaque surfaces. Adaptive client rendering, no block changes.
+• Eclipse grants Speed III, Strength II and Slow Falling for 15 s. The blast adds Slowness to Wither.
+• Gungnir grants Speed II and Haste III (Wrath, 9 s), Absorption II (Blessing, 8 s). Discharge and Rune Oath inflict Weakness and a brief movement lock.
+• Berserker grants Strength III, Resistance II and Regeneration I (Iron Vow, 6 s). Fury and Carnage’s slam cause bleeding and reduce armor by 20% for 4 s.
+• Three custom debuff icons. Update both client and server.

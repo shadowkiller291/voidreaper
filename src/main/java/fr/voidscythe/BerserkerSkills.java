@@ -45,6 +45,7 @@ public final class BerserkerSkills {
             Scheduler.later(6,()->{
                 if(!token.valid()||!held(p))return;
                 s.vowUntil=CombatCast.now(p)+BerserkerRules.VOW_DURATION;
+                AstralEffects.vow(p);
                 armor(p,true);BerserkerGuard.restore(p,BerserkerRules.VOW_GUARD);
                 BerserkerFx.ring(p,true);
                 p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.SHIELD_BLOCK,SoundSource.PLAYERS,.9f,.65f);
@@ -100,6 +101,7 @@ public final class BerserkerSkills {
             s.fury=BerserkerRules.nextFury(s.fury,expired);
             if(s.fury==BerserkerRules.FURY_HITS){
                 s.fury=0;s.nextReward=now+BerserkerRules.FURY_RECOVERY;
+                AstralEffects.wound(target);
                 p.heal(BerserkerRules.FURY_HEAL);BerserkerGuard.restore(p,BerserkerRules.FURY_GUARD);
                 BerserkerFx.ring(p,false);
             }

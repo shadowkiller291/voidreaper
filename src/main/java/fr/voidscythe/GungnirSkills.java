@@ -132,6 +132,7 @@ public final class GungnirSkills {
         }
         if(skill==6){
             s.wrathUntil=t+180;
+            AstralEffects.wrath(p);
             AstralSeal.SUN.ground(p.serverLevel(),p.position(),2.15);
             var reach=p.getAttribute(ForgeMod.ENTITY_REACH.get());
             if(reach!=null){reach.removeModifier(WRATH_REACH);reach.addTransientModifier(new AttributeModifier(WRATH_REACH,"Courroux d’Asgard",2,AttributeModifier.Operation.ADDITION));}
@@ -140,6 +141,7 @@ public final class GungnirSkills {
         }else if(skill==7){
             AstralSeal.SUN.ground(p.serverLevel(),p.position(),1.45);
             p.heal(6f);p.getFoodData().eat(2,.5f);
+            AstralEffects.blessing(p);
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,160,0,true,false));
             GungnirFx.sparks(p.serverLevel(),p.position().add(0,1,0),12,.6);
             GungnirFx.sigil(p.serverLevel(),p.position().add(0,1,0),p.getLookAngle(),1.15);
@@ -225,6 +227,7 @@ public final class GungnirSkills {
             Vec3 at=x.getBoundingBox().getCenter();
             if(damage(p,x,GungnirRules.INNATE_HITS)){
                 hits++;
+                AstralEffects.discharge(x);
                 GungnirFx.sparks(p.serverLevel(),at,2,.20);
             }
         }
@@ -259,6 +262,7 @@ public final class GungnirSkills {
             s.discharge=0;
             // One electrical bonus on the fifth confirmed impact; the custom bolt cannot cause fire or friendly damage.
             e.setAmount(e.getAmount()+6f);
+            AstralEffects.discharge(e.getEntity());
             GungnirFx.shock(p.serverLevel(),at,10);
             GungnirFx.sigil(p.serverLevel(),at,p.getLookAngle(),1.1);
             p.serverLevel().playSound(null,e.getEntity().blockPosition(),SoundEvents.TRIDENT_THUNDER,SoundSource.PLAYERS,.6f,1.6f);

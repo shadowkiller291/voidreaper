@@ -141,8 +141,10 @@ final class BerserkerEpic {
         float damage=(float)p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)*2f;
         for(var target:CombatTargets.around(p,center,8,true)){
             if(Math.abs(target.getY()-center.y)>2.5)continue;
-            if(target.hurt(p.damageSources().playerAttack(p),damage))
+            if(target.hurt(p.damageSources().playerAttack(p),damage)){
                 target.knockback(1.1,center.x-target.getX(),center.z-target.getZ());
+                AstralEffects.wound(target);
+            }
         }
         lv.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,net.minecraft.sounds.SoundSource.PLAYERS,1f,.65f);
         BerserkerFx.impact(lv,center,true);

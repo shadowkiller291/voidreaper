@@ -1,4 +1,7 @@
 {
+  "effect.voidscythe.static_lock": "Paralysie statique",
+  "effect.voidscythe.bleed": "Hémorragie",
+  "effect.voidscythe.sunder": "Armure fracturée",
   "item.voidscythe.void_scythe": "Mukyoku Shin'en",
   "key.categories.voidscythe": "Astral Paradox",
   "key.voidscythe.skill0": "Ronde des Âmes",

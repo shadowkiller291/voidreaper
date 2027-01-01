@@ -38,6 +38,7 @@ public class VoidMod {
         ITEMS.register(bus);
         ENTITIES.register(bus);
         VoidParticles.TYPES.register(bus);
+        AstralEffects.TYPES.register(bus);
         EchoDuVide.install(bus);
         GungnirEpic.install(bus);
         BerserkerEpic.install(bus);

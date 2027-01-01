@@ -1,5 +1,7 @@
 {
   "trail": {
+    "block_light": 15,
+    "sky_light": 15,
     "color": [
       255,
       255,

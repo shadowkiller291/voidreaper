@@ -46,6 +46,7 @@ public final class EclipseForm {
         p.stopUsingItem();
         p.setItemInHand(InteractionHand.MAIN_HAND, form);
         EchoFinisher.transferCharge(p,form,charge);
+        AstralEffects.eclipse(p);
         p.getInventory().setChanged();
         p.displayClientMessage(Component.literal("ÉCLIPSE • 15 secondes"), true);
     }

@@ -1,4 +1,7 @@
 {
+  "effect.voidscythe.static_lock": "Static Lock",
+  "effect.voidscythe.bleed": "Hemorrhage",
+  "effect.voidscythe.sunder": "Shattered Armor",
   "item.voidscythe.void_scythe": "Mukyoku Shin'en",
   "key.categories.voidscythe": "Astral Paradox",
   "key.voidscythe.skill0": "Round of Souls",

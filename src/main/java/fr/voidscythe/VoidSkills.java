@@ -200,6 +200,7 @@ public final class VoidSkills {
             for (LivingEntity e : targets(p, c, 14.0)) {
                 hurt(p, e, dmg);
                 e.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 2), p);
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,80,1,false,false,true),p);
                 e.setDeltaMovement(0, 1.1, 0);
                 e.hurtMarked = true;
             }
