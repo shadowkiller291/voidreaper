@@ -187,7 +187,8 @@
   "finality.move.35": "Repli balistique",
   "finality.move.36": "Salve ternaire",
   "finality.move.37": "Rayon du crépuscule",
-  "codex.weapon5.7": "« Sans sa jumelle, chaque arme demeure endormie. »\n\nAube terminale en main principale • Pulsar en seconde main\n\nRetirer une arme interrompt le combo et les techniques en cours.",
-  "codex.weapon6.7": "« Sans sa jumelle, chaque arme demeure endormie. »\n\nAube terminale en main principale • Pulsar en seconde main\n\nRetirer une arme interrompt le combo et les techniques en cours.",
-  "finality.twins": "« Sans sa jumelle, chaque arme demeure endormie. »"
+  "codex.weapon5.7": "Garde des jumelles • G par défaut\n\nMaintiens la touche pour réduire de 75 % les dégâts frontaux blocables. Parade de mêlée dans les 0,25 premières secondes à 4 blocs maximum. Réarmement après 1 seconde.",
+  "codex.weapon6.7": "Riposte • Après une parade parfaite, garde la cible en vue. Aube taille devant toi puis Pulsar tire dans ta ligne de mire. Retirer une arme interrompt le contre.",
+  "finality.twins": "« Sans sa jumelle, chaque arme demeure endormie. »",
+  "key.voidscythe.twin_guard": "Garde des jumelles"
 }

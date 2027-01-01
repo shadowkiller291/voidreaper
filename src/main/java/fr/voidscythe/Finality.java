@@ -30,15 +30,72 @@ public final class Finality {
     private static final Map<ServerPlayer,State> states=new WeakHashMap<>();
     private static class State {
         int step,descent,wave,energy,stance,mode;
+        long until,perfect,rearm,nextPose;
         long lock,last,fracture,evade,dodge,air,landing,burst;
     }
     private static long now(ServerPlayer p){return p.level().getGameTime();}
+    static void guard(ServerPlayer p,boolean down){
+        State s=states.get(p);
+        long t=now(p);
+        if(!down){
+            if(s!=null && s.until>t){
+                s.until=0;
+                if(mode(p)==3 && t>=s.lock)motion(p,s,35,4);
+            }
+            return;
+        }
+        if(mode(p)!=3||p.isSpectator()||p.isPassenger()||!p.isAlive())return;
+        if(s==null){s=new State();states.put(p,s);}
+        if(t<s.lock)return;
+        s.mode=3;
+        if(t>=s.until){
+            s.perfect=t>=s.rearm?t+5:0;
+            s.rearm=t+20;
+            s.nextPose=t;
+        }
+        s.until=t+10;
+        if(t>=s.nextPose){
+            cue(p,32,12);
+            s.nextPose=t+12;
+        }
+    }
+    private static boolean facing(ServerPlayer p,net.minecraft.world.damagesource.DamageSource d){
+        State s=states.get(p);
+        if(s==null||s.until<=now(p)||mode(p)!=3||p.isSpectator()||p.isPassenger()
+            ||d.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)
+            ||d.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+            ||d.getEntity()==null||d.getSourcePosition()==null)return false;
+        Vec3 dir=d.getSourcePosition().subtract(p.position()).multiply(1,0,1).normalize();
+        return dir.dot(Vec3.directionFromRotation(0,p.getYRot()))>.35;
+    }
+    @SubscribeEvent public static void mitigate(net.minecraftforge.event.entity.living.LivingHurtEvent e){
+        if(e.getEntity() instanceof ServerPlayer p && facing(p,e.getSource())){
+            e.setAmount(e.getAmount()*.25f);
+            p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.SHIELD_BLOCK,SoundSource.PLAYERS,.65f,1.3f);
+        }
+    }
+    private static void parry(ServerPlayer p,State s,LivingAttackEvent e){
+        if(s==null||s.perfect<=now(p)||e.getAmount()<=0||!facing(p,e.getSource())
+            ||!(e.getSource().getDirectEntity() instanceof LivingEntity foe)
+            ||foe!=e.getSource().getEntity()||!CombatTargets.direct(p,foe)
+            ||p.distanceToSqr(foe)>16||!p.hasLineOfSight(foe))return;
+        e.setCanceled(true);
+        s.until=s.perfect=0;
+        motion(p,s,33,5);
+        s.lock=now(p)+19;
+        p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.TRIDENT_HIT_GROUND,SoundSource.PLAYERS,1,1.8f);
+        halo(p,.85);
+        later(p,s,5,()->motion(p,s,34,14));
+        later(p,s,9,()->slash(p,s,1,26,true));
+        later(p,s,14,()->shoot(p,s,false));
+    }
     @SubscribeEvent public static void hurt(LivingAttackEvent e){
         if(e.getSource().getDirectEntity() instanceof ServerPlayer source && twin(source.getMainHandItem()) && mode(source)==0){
             e.setCanceled(true);return;
         }
         if(e.getEntity() instanceof ServerPlayer p){
             State s=states.get(p);
+            parry(p,s,e);
             if(s!=null&&mode(p)==s.mode&&(now(p)<s.fracture||now(p)<s.evade)
                 &&!e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))e.setCanceled(true);
         }
@@ -49,12 +106,13 @@ public final class Finality {
         if(s==null)return;
         long t=now(p);
         if(!p.isAlive()||p.isSpectator()||p.isRemoved()){states.remove(p);return;}
-        if(mode(p)!=s.mode){s.mode=0;s.fracture=s.evade=s.burst=s.air=0;return;}
+        if(mode(p)!=s.mode){states.remove(p);return;}
         if(t<s.landing)p.fallDistance=0;
         if(t<s.air&&!p.onGround()&&p.getDeltaMovement().y<0){
             p.setDeltaMovement(p.getDeltaMovement().multiply(1,0,1));p.hurtMarked=true;
         }
         if(s.fracture>0&&t>=s.fracture){s.fracture=0;s.descent=0;}
+        if(s.until>t && p.isPassenger())s.until=0;
         if(t%10==0&&s.mode==3)
             p.displayClientMessage(Component.translatable("finality.hud",Component.translatable("finality.stance."+(s.fracture>0?2:s.stance)),s.descent,s.fracture>0?5:8,s.wave,s.energy),true);
     }
@@ -66,6 +124,10 @@ public final class Finality {
     }
     private static void motion(ServerPlayer p,State s,int id,int ticks){
         s.lock=now(p)+ticks;
+        s.until=s.perfect=0;
+        cue(p,id,ticks);
+    }
+    private static void cue(ServerPlayer p,int id,int ticks){
         ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->p),new MotionCue(id,ticks));
         if(!FinalityMotion.play(p,id)){
             p.swing(net.minecraft.world.InteractionHand.MAIN_HAND,true);
@@ -83,7 +145,7 @@ public final class Finality {
         if(m!=3){p.displayClientMessage(Component.translatable("finality.pair"),true);return;}
         State s=states.computeIfAbsent(p,q->new State());
         long t=now(p);
-        if(t<s.lock)return;
+        if(t<s.lock||t<s.until)return;
         if(m!=s.mode){s.mode=m;s.step=s.wave=s.descent=s.energy=s.stance=0;s.fracture=s.burst=0;}
         if(key>=8){
             boolean gun=key==9;
@@ -134,7 +196,7 @@ public final class Finality {
             motion(p,s,27,17);later(p,s,8,()->shoot(p,s,true));
         }else if((key==3||key==7)&&s.energy>=100&&s.fracture==0){
             s.energy=0;s.burst=t+48;
-            motion(p,s,key==3?28:29,48);
+            motion(p,s,key==3?28:29,40);
             move(p,s,.12,.58);s.air=t+34;s.landing=t+70;
             for(int i=0;i<10;i++){
                 int n=i;
@@ -144,7 +206,7 @@ public final class Finality {
                     else slash(p,s,n,25,false);
                 });
             }
-            later(p,s,40,()->{motion(p,s,31,13);s.air=0;move(p,s,.4,-1.2);});
+            later(p,s,40,()->{motion(p,s,key==3?31:36,13);s.air=0;move(p,s,.4,-1.2);});
             later(p,s,45,()->finish(p,s));
         }else p.displayClientMessage(Component.translatable("finality.need"),true);
     }
@@ -222,6 +284,7 @@ public final class Finality {
         if(mode(p)!=3)return;
         if(phase==0)ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->p),new MotionCue(38,23));
         State s=states.computeIfAbsent(p,q->new State());
+        s.until=s.perfect=0;
         s.mode=mode(p);
         s.lock=now(p)+new int[]{21,15,6}[phase];
         ChronoCombat.cut(p,phase==2?6:phase+1,false);

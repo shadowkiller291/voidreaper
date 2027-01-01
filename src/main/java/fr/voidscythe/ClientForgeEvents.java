@@ -9,6 +9,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = VoidMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientForgeEvents {
     private static boolean axeGuard;
+    private static boolean twinGuard;
+    private static int twinHeartbeat;
     private static int guardHeartbeat;
     private ClientForgeEvents() {}
 
@@ -17,6 +19,11 @@ public final class ClientForgeEvents {
         if (e.phase != TickEvent.Phase.END) return;
         if(Minecraft.getInstance().player==null){axeGuard=false;guardHeartbeat=0;return;}
         Minecraft mc=Minecraft.getInstance();
+        boolean twins=mc.screen==null && Finality.mode(mc.player)==3 && ClientModEvents.TWIN_GUARD.isDown();
+        if(twins!=twinGuard || (twins && ++twinHeartbeat>=4)){
+            ModNetwork.CHANNEL.sendToServer(new SkillPacket(twins?10:11));
+            twinGuard=twins;twinHeartbeat=0;
+        }
         boolean guard=mc.screen==null && mc.player.getMainHandItem().getItem() instanceof BerserkerItem && mc.options.keyUse.isDown();
         if(guard!=axeGuard || (guard&&++guardHeartbeat>=7)){
             ModNetwork.CHANNEL.sendToServer(new ClickPacket(guard?2:3));guardHeartbeat=0;axeGuard=guard;

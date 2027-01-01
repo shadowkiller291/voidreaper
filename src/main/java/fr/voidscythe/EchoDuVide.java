@@ -130,6 +130,9 @@ final class EchoDuVide {
                     BerserkerEpic.registerAnimations(builder);
                     KatanaEpic.registerAnimations(builder);
                     for(int i=0;i<5;i++)technique(builder,"jiku_"+i);
+                    addPose(builder,"biped/living/twin_idle",false);
+                    addPose(builder,"biped/living/twin_walk",true);
+                    addPose(builder,"biped/living/twin_run",true);
                     for(int i=0;i<38;i++)technique(builder,"finality_"+i);
                 } catch (ReflectiveOperationException ex) {
                     throw new IllegalStateException("Cannot construct isolated Echo animations", ex);

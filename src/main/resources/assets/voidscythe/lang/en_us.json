@@ -187,7 +187,8 @@
   "finality.move.35": "Recoil step",
   "finality.move.36": "Triple volley",
   "finality.move.37": "Twilight beam",
-  "codex.weapon5.7": "“Without its twin, each weapon lies dormant.”\n\nDawn in main hand • Pulsar in off hand\n\nRemoving either weapon interrupts combos and active techniques.",
-  "codex.weapon6.7": "“Without its twin, each weapon lies dormant.”\n\nDawn in main hand • Pulsar in off hand\n\nRemoving either weapon interrupts combos and active techniques.",
-  "finality.twins": "“Without its twin, each weapon lies dormant.”"
+  "codex.weapon5.7": "Twin guard • G by default\n\nHold to reduce blockable frontal damage by 75%. Parry melee within the first 0.25 seconds at up to 4 blocks. Rearms after 1 second.",
+  "codex.weapon6.7": "Counter • After a perfect parry, keep aiming. Dawn cuts ahead, then Pulsar fires at your crosshair. Removing either weapon interrupts the counter.",
+  "finality.twins": "“Without its twin, each weapon lies dormant.”",
+  "key.voidscythe.twin_guard": "Twin guard"
 }

@@ -31,19 +31,30 @@ public final class FinalityHands {
         int id=cue.move();
         boolean left=(e.getHand()==InteractionHand.OFF_HAND)^(p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
         float side=left?-1:1;
-        double lift=Math.sin(Math.PI*t);
-        int beats=switch(id){case 23,28,29->4;case 26,33,36,38->3;case 24,34->2;default->1;};
-        double sweep=Math.sin(2*Math.PI*beats*t)*lift;
-        double recoil=Math.pow(Math.max(0,Math.sin(2*Math.PI*beats*t-.75)),3)*lift;
-        if(id==37||id==27)recoil=Math.exp(-150*Math.pow(t-(id==37?.68:.49),2));
+        float angle=TwinView.at(id,t,2);
+        float pitch=TwinView.at(id,t,3);
+        float lift=TwinView.at(id,t,5);
+        float extension=TwinView.at(id,t,6);
+        float recoil=TwinView.at(id,t,7);
+        float bank=TwinView.at(id,t,10);
+        float depth=TwinView.at(id,t,4);
+        float drop=TwinView.at(id,t,8);
+        float blend=id==32||id==33?1f:id==35?1-t:Math.min(1,Math.min(t,1-t)*9);
         e.setCanceled(true);
         var pose=e.getPoseStack();
         pose.pushPose();
         try{
-            pose.translate(side*(.37-(gun?.18:.26)*lift),-.31+.09*lift+(gun?.08*recoil:.14*sweep),-.72+.12*recoil);
-            pose.mulPose(Axis.YP.rotationDegrees((float)(side*(gun?76:12+46*sweep))));
-            pose.mulPose(Axis.ZP.rotationDegrees((float)(gun?18*recoil:side*(-32+85*sweep+(id==33?360*t:0)))));
-            pose.mulPose(Axis.XP.rotationDegrees(gun?0:-38));
+            if(gun){
+                pose.translate(side*(.4-.21*extension),-.34+.12*extension+.07*recoil,-.62-.21*extension+.12*recoil);
+                pose.mulPose(Axis.YP.rotationDegrees(side*(69+18*extension)));
+                pose.mulPose(Axis.XP.rotationDegrees(19*recoil-9*(1-extension)));
+                pose.mulPose(Axis.ZP.rotationDegrees(side*(6+bank*.35f)));
+            }else{
+                pose.translate(side*(.37+blend*(angle-68)*.0021),-.32+.39*lift-.32*drop,-.72-depth*.48);
+                pose.mulPose(Axis.YP.rotationDegrees(side*(9+blend*angle*.29f)));
+                pose.mulPose(Axis.ZP.rotationDegrees(side*(-26+blend*(56-.8f*angle+bank))));
+                pose.mulPose(Axis.XP.rotationDegrees(-43+blend*(pitch*.58f-21)));
+            }
             float size=gun?.63f:.57f;
             pose.scale(size,size,size);
             mc.getItemRenderer().renderStatic(stack,ItemDisplayContext.NONE,e.getPackedLight(),OverlayTexture.NO_OVERLAY,pose,e.getMultiBufferSource(),mc.level,p.getId());

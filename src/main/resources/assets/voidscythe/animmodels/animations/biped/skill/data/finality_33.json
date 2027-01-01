@@ -1,1 +1,1 @@
-{"layer":"BASE_LAYER","priority":"HIGHEST","trail_effects":[{"start_time":0.15,"end_time":0.35,"joint":"Tool_R","item_skin_hand":"main_hand"},{"start_time":0.45,"end_time":0.65,"joint":"Tool_R","item_skin_hand":"main_hand"},{"start_time":0.75,"end_time":0.95,"joint":"Tool_R","item_skin_hand":"main_hand"}]}
+{"layer":"BASE_LAYER","priority":"HIGHEST","trail_effects":[{"start_time":0.019999999999999997,"end_time":0.18,"joint":"Tool_R","item_skin_hand":"main_hand"}]}

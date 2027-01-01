@@ -10,6 +10,7 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = VoidMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientModEvents {
+    public static final KeyMapping TWIN_GUARD=new KeyMapping("key.voidscythe.twin_guard",GLFW.GLFW_KEY_G,"key.categories.voidscythe");
     public static final KeyMapping[] KEYS = new KeyMapping[4];
 
     static {
@@ -27,6 +28,7 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent e) {
+        e.register(TWIN_GUARD);
         for (KeyMapping k : KEYS) e.register(k);
     }
 }
