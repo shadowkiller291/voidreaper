@@ -43,6 +43,7 @@ public final class ClientTrailLight {
             Object info=field.get(emitter);
             return switch(info.getClass().getMethod("texturePath").invoke(info).toString()){
                 case "voidscythe:textures/particle/astral_berserker.png" -> 0xff1634;
+                case "voidscythe:textures/particle/astral_jiku.png" -> 0x46ddff;
                 case "voidscythe:textures/particle/astral_gungnir.png" -> 0xffb52c;
                 case "voidscythe:textures/particle/astral_void_scythe.png" -> 0x953aff;
                 case "voidscythe:textures/particle/astral_void_scythe_eclipse.png" -> 0xe161ff;

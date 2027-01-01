@@ -35,5 +35,9 @@
   "tooltip.voidscythe.berserker.innate": "Innate — Carnage écarlate • trois frappes",
   "tooltip.voidscythe.berserker.charge": "360 points de charge Epic Fight • 75 / 85 / 130 % • 6 cibles par frappe",
   "tooltip.voidscythe.berserker.lore": "« Chaque coup est un serment de fer. »",
-  "tooltip.voidscythe.berserker.guard": "Clic droit : garde frontale • parade parfaite 7 ticks • contre +30 %"
+  "tooltip.voidscythe.berserker.guard": "Clic droit : garde frontale • parade parfaite 7 ticks • contre +30 %",
+  "item.voidscythe.jiku_zangetsu": "Jikū Zangetsu",
+  "skill.voidscythe.zankai": "Zankai • Mutilation",
+  "skill.voidscythe.zankai.tooltip": "Six lacérations et une rupture finale.",
+  "tooltip.voidscythe.jiku": "V • Incantation / annuler | G gauche • D droit"
 }
