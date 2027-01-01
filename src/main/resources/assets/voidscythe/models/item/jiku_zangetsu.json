@@ -1,0 +1,152 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "loader": "forge:obj",
+    "model": "voidscythe:models/item/obj/jiku_zangetsu.obj",
+    "flip-v": true,
+    "materialLibraryOverride": "jiku_zangetsu.mtl",
+    "gui_light": "front",
+    "display": {
+      "gui": {
+        "rotation": [
+          15,
+          15,
+          -42
+        ],
+        "translation": [
+          0,
+          -1.2,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          -36
+        ],
+        "translation": [
+          0,
+          -1,
+          0
+        ],
+        "scale": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          0,
+          -45
+        ],
+        "translation": [
+          0,
+          -1,
+          0
+        ],
+        "scale": [
+          0.33,
+          0.33,
+          0.33
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.9,
+          0.9,
+          0.9
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.9,
+          0.9,
+          0.9
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          75,
+          0,
+          -8
+        ],
+        "translation": [
+          4,
+          1,
+          -1
+        ],
+        "scale": [
+          0.52,
+          0.52,
+          0.52
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          75,
+          0,
+          8
+        ],
+        "translation": [
+          -4,
+          1,
+          -1
+        ],
+        "scale": [
+          0.52,
+          0.52,
+          0.52
+        ]
+      }
+    },
+    "render_type": "minecraft:solid"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "voidscythe:item/jiku_zangetsu"
+      }
+    },
+    "ground": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "voidscythe:item/jiku_zangetsu"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "voidscythe:item/jiku_zangetsu"
+      }
+    }
+  }
+}

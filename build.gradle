@@ -29,6 +29,19 @@ minecraft {
 }
 repositories {
     minecraft.mavenizer(it)
+    mavenCentral()
+    if (System.getenv('GITHUB_ACTIONS') == 'true') {
+        maven {
+            url = uri(new File(gradle.gradleUserHomeDir, 'caches/minecraftforge/forgegradle/mavenizer/caches/maven/forge'))
+            metadataSources { mavenPom(); artifact() }
+            content {
+                includeGroup 'net.minecraftforge'
+                includeGroup 'cpw.mods'
+                includeGroup 'org.spongepowered'
+                excludeModule 'net.minecraftforge', 'forge'
+            }
+        }
+    }
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
 }

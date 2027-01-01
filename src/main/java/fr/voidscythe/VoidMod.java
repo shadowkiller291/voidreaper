@@ -16,6 +16,7 @@ public class VoidMod {
     public static final String MOD_ID = "voidscythe";
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final RegistryObject<Item> JIKU=ITEMS.register("jiku_zangetsu",KatanaItem::new);
 
     // Pas dans l'onglet créatif : exemplaire unique, obtenu avec /voidscythe
     public static final RegistryObject<Item> VOID_SCYTHE = ITEMS.register("void_scythe",
@@ -42,6 +43,7 @@ public class VoidMod {
         EchoDuVide.install(bus);
         GungnirEpic.install(bus);
         BerserkerEpic.install(bus);
+        KatanaEpic.install(bus);
         ModNetwork.register();
     }
 }
