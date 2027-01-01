@@ -66,8 +66,12 @@ public final class ChronoClient {
         if(m<0){
             int top=m==-1?y:8;
             int left=m==-1?x-94:6;
-            g.fill(left-2,top-3,left+185,top+54,0x99061222);
+            g.fill(left-2,top-3,left+185,top+74,0x99061222);
             g.drawString(f,m==-1?"☾  "+state.prefix()+"_    [V] ×":"☾ Jikū Zangetsu  [V]",left,top,0x83efff);
+            String base="tooltip.voidscythe.jiku.";
+            g.drawString(f,net.minecraft.network.chat.Component.translatable(base+"save"),left,top+51,state.saved()?0x89ffbe:0xb4cce5);
+            g.drawString(f,"DGDD",left+144,top+51,0x84faff);
+            g.drawString(f,net.minecraft.network.chat.Component.translatable(base+(state.charges()==5?"rupture":"charges"),state.charges()),left,top+62,0xd1a1ff);
             for(int i=0;i<4;i++){
                 long t=Math.max(0,state.cd()[i]-(mc.level.getGameTime()-updated));
                 String value=t>0?((t+19)/20)+"s":ChronoRules.CODE[i];

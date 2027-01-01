@@ -112,16 +112,23 @@ public final class ZankaiScreen {
         RenderSystem.setShaderTexture(0,texture);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         b.begin(VertexFormat.Mode.TRIANGLES,DefaultVertexFormat.POSITION_TEX_COLOR);
-        float r=(float)Math.hypot(w,h);
-        for(int i=0;i<24;i++){
-            double a=i*Math.PI/12;
-            float drift=h*(.008f+.0013f*age*age)*(1+(i%5)*.24f);
-            float dx=drift*(float)Math.cos(a),dy=drift*(float)Math.sin(a);
+        // A shared jittered grid keeps adjacent edges joined at the instant of impact.
+        for(int row=0;row<5;row++)for(int col=0;col<8;col++)for(int tri=0;tri<2;tri++){
+            int id=(row*8+col)*2+tri;
+            float seed=(float)Math.sin(id*75.17);
+            float cx=w*(col+.5f)/8,cy=h*(row+.5f)/5;
+            float travel=(.006f+.0022f*age*age)*(1.3f+seed*.65f);
+            float angle=seed*age*.026f;
+            float cos=(float)Math.cos(angle),sin=(float)Math.sin(angle);
             for(int k=0;k<3;k++){
-                double theta=a+(k-1)*Math.PI/12;
-                float x=w*.5f+(k==0?0:r*(float)Math.cos(theta));
-                float y=h*.5f+(k==0?0:r*(float)Math.sin(theta));
-                b.vertex(m,x+dx,y+dy,0).uv(x/w,1-y/h).color(188+i%4*20,220,255,(int)(230*fade)).endVertex();
+                int ix=col+(tri==0?(k==1?1:0):(k==1?0:1));
+                int iy=row+(tri==0?(k==2?1:0):(k==2?0:1));
+                float u=(ix+(ix==0||ix==8?0:.32f*(float)Math.sin(ix*31+iy*17)))/8;
+                float v=(iy+(iy==0||iy==5?0:.31f*(float)Math.cos(ix*23+iy*51)))/5;
+                float x=u*w-cx,y=v*h-cy;
+                float tx=cx+x*cos-y*sin+(cx-w*.5f)*travel;
+                float ty=cy+x*sin+y*cos+(cy-h*.5f)*travel+age*age*.00044f*h;
+                b.vertex(m,tx,ty,0).uv(u,1-v).color(188+id%4*20,220,255,(int)(230*fade)).endVertex();
             }
         }
         BufferUploader.drawWithShader(b.end());

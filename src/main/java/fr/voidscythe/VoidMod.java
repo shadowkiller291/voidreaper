@@ -37,6 +37,18 @@ public class VoidMod {
     public VoidMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
+        DeferredRegister<net.minecraft.world.item.CreativeModeTab> tabs=DeferredRegister.create(
+            net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB,MOD_ID);
+        tabs.register("astral_paradox",()->net.minecraft.world.item.CreativeModeTab.builder()
+            .title(net.minecraft.network.chat.Component.literal("Astral Paradox"))
+            .icon(()->new net.minecraft.world.item.ItemStack(JIKU.get()))
+            .displayItems((params,out)->{
+                out.accept(VOID_SCYTHE.get());
+                out.accept(GUNGNIR.get());
+                out.accept(BERSERKER.get());
+                out.accept(JIKU.get());
+            }).build());
+        tabs.register(bus);
         ENTITIES.register(bus);
         VoidParticles.TYPES.register(bus);
         AstralEffects.TYPES.register(bus);

@@ -149,6 +149,13 @@ final class EchoFinisher {
                     Object skill=getSkill.invoke(equipped);
                     if(skill==null)return;
                     String skillId=String.valueOf(id.invoke(skill));
+                    if(KatanaEpic.ID.equals(skillId)){
+                        if(!ChronoCombat.held(owner) || Temporal.charges(owner)<5 || ChronoCombat.casting(owner)){
+                            cancelCast.invoke(event,true);
+                            owner.displayClientMessage(Component.translatable("tooltip.voidscythe.jiku.charges",Temporal.charges(owner)),true);
+                        }
+                        return;
+                    }
                     boolean echo=ID.equals(skillId), spear=GungnirEpic.ID.equals(skillId);
                     boolean axe=BerserkerEpic.ID.equals(skillId);
                     if(axe){
@@ -343,7 +350,7 @@ final class EchoFinisher {
 
     static void tick(TickEvent.PlayerTickEvent event) {
         if (unavailable || event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
-        if (!p.isAlive() || (!(p.getMainHandItem().getItem() instanceof VoidScytheItem) && !(p.getMainHandItem().getItem() instanceof GungnirItem) && !(p.getMainHandItem().getItem() instanceof BerserkerItem))) {
+        if (!p.isAlive() || (!(p.getMainHandItem().getItem() instanceof VoidScytheItem) && !(p.getMainHandItem().getItem() instanceof GungnirItem) && !(p.getMainHandItem().getItem() instanceof BerserkerItem) && !ChronoCombat.held(p))) {
             TRANSFERS.remove(p);
             State state = STATES.get(p);
             if (state != null) {

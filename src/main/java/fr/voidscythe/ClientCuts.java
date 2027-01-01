@@ -59,7 +59,7 @@ public final class ClientCuts {
         if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES || strokes.isEmpty()
                 || Minecraft.getInstance().level!=level)return;
         long now=level.getGameTime();
-        strokes.removeIf(s->now-s.born>=9 || now<s.born);
+        strokes.removeIf(s->now-s.born>=(s.cut.vanishId()==-2?3:9) || now<s.born);
         if(strokes.isEmpty())return;
         Matrix4f pose=e.getPoseStack().last().pose();
         Vec3 eye=e.getCamera().getPosition();
@@ -75,6 +75,10 @@ public final class ClientCuts {
                 float age=now-s.born+e.getPartialTick();
                 double fade=Math.min(1,(9-age)/6);
                 Vec3 a=s.cut.start().subtract(eye), b=s.cut.end().subtract(eye);
+                if(s.cut.vanishId()==-2){
+                    wave(out,pose,a,b,age);
+                    continue;
+                }
                 // +200% about the midpoint, in render space only.
                 Vec3 half=b.subtract(a).scale(1.5);
                 Vec3 center=a.lerp(b,.5);
@@ -95,6 +99,31 @@ public final class ClientCuts {
             RenderSystem.enableCull();
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
+        }
+    }
+    private static void wave(BufferBuilder out,Matrix4f pose,Vec3 a,Vec3 b,float age){
+        Vec3 forward=b.subtract(a).normalize();
+        Vec3 side=forward.cross(new Vec3(0,1,0)).normalize();
+        if(side.lengthSqr()<.01)side=new Vec3(1,0,0);
+        Vec3 up=side.cross(forward);
+        Vec3 axis=side.scale(.82).add(up.scale(.57));
+        Vec3 edge=up.scale(.82).subtract(side.scale(.57));
+        Vec3 center=a.lerp(b,Math.min(1,age));
+        double fade=Math.max(0,1-age/3);
+        if(fade==0)return;
+        for(int i=0;i<24;i++){
+            double u=i/12.0-1,v=(i+1)/12.0-1;
+            Vec3 from=center.add(axis.scale(2.1*u)).subtract(forward.scale(1.48*u*u));
+            Vec3 to=center.add(axis.scale(2.1*v)).subtract(forward.scale(1.48*v*v));
+            for(int layer=0;layer<3;layer++){
+                int color=layer==0?0x1260ff:layer==1?0x49ffdd:0xf6ffff;
+                double width=(layer==0?.32:layer==1?.135:.052)*fade;
+                Vec3 rim=edge.add(forward.scale(.45));
+                Vec3 l=rim.scale(width*(1-u*u)),r=rim.scale(width*(1-v*v));
+                for(Vec3 q:new Vec3[]{from.subtract(l),from.add(l),to.add(r),to.subtract(r)})
+                    out.vertex(pose,(float)q.x,(float)q.y,(float)q.z)
+                        .color(color>>16,(color>>8)&255,color&255,(int)(fade*(layer==0?100:255))).endVertex();
+            }
         }
     }
     // Angular branches with a dark core and a cyan lip, anchored to the cut plane.

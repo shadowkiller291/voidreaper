@@ -21,13 +21,11 @@ import java.util.*;
 public final class ChronoCombat {
     private static final Map<ServerPlayer,State> STATES=new WeakHashMap<>();
     private static final DustParticleOptions ICE=new DustParticleOptions(new org.joml.Vector3f(.2f,.88f,1f),.87f);
-    private record Snap(long tick,Vec3 at,float hp){}
     private static class State {
-        final Deque<Snap> past=new ArrayDeque<>();
         ItemStack blade;
         String prefix="";
         int mode=-2,bits,index,errors,lag;
-        long start,lock,last,anchor;
+        long start,lock,last;
         Vec3 origin;
     }
     static boolean held(ServerPlayer p){return p.isAlive() && !p.isSpectator() && p.getMainHandItem().getItem() instanceof KatanaItem;}
@@ -36,20 +34,17 @@ public final class ChronoCombat {
     private static void sync(ServerPlayer p,State s){
         int[] cd=new int[4];
         for(int i=0;i<4;i++)cd[i]=(int)remaining(p,i);
-        new ChronoPacket(s.mode,s.bits,s.index,s.errors,(int)(now(p)-s.start),s.prefix,cd).send(p);
+        new ChronoPacket(s.mode,s.bits,s.index,s.errors,(int)(now(p)-s.start),s.prefix,cd,Temporal.charges(p),Temporal.saved(p)).send(p);
     }
     private static void stop(ServerPlayer p,State s){
-        if(s.mode>=0)p.getPersistentData().putLong("AstralRitualLock",now(p)+100);
+        if(s.mode>=0 && s.mode!=2)p.getPersistentData().putLong("AstralRitualLock",now(p)+100);
         s.mode=-2;s.prefix="";s.lock=now(p)+8;s.blade=null;sync(p,s);
     }
     static void toggle(ServerPlayer p){
         State s=STATES.computeIfAbsent(p,k->new State());
         if(s.mode!=-2){stop(p,s);return;}
         if(now(p)<s.lock || p.isPassenger())return;
-        if(now(p)<p.getPersistentData().getLong("AstralRitualLock")){
-            p.displayClientMessage(Component.literal("§b⌛ "+((p.getPersistentData().getLong("AstralRitualLock")-now(p)+19)/20)+" s"),true);return;
-        }
-        p.stopUsingItem();s.anchor=now(p);s.mode=-1;s.blade=p.getMainHandItem();s.start=now(p);
+        p.stopUsingItem();s.mode=-1;s.blade=p.getMainHandItem();s.start=now(p);
         s.index=s.errors=s.bits=0;s.prefix="";sync(p,s);
     }
     static void input(ServerPlayer p,int key,int note,float displayed){
@@ -63,10 +58,19 @@ public final class ChronoCombat {
             int select=ChronoRules.selection(s.prefix);
             if(select==-2){s.prefix="";sync(p,s);return;}
             if(select==-1){sync(p,s);return;}
-            if(remaining(p,select)>0 || (select==2 && (s.past.isEmpty() || s.past.getFirst().tick>=s.anchor))){
+            if(select==4){Temporal.save(p);stop(p,s);return;}
+            if(select!=2 && now(p)<p.getPersistentData().getLong("AstralRitualLock")){
+                p.displayClientMessage(Component.literal("§b⌛ "+((p.getPersistentData().getLong("AstralRitualLock")-now(p)+19)/20)+" s"),true);stop(p,s);return;
+            }
+            if(select==2 && !Temporal.saved(p)){
+                p.displayClientMessage(Component.translatable("tooltip.voidscythe.jiku.missing"),true);
+                stop(p,s);return;
+            }
+            if(remaining(p,select)>0){
                 p.displayClientMessage(Component.literal("§c⌛ ").append(Component.translatable("tooltip.voidscythe.jiku."+select)),true);stop(p,s);return;
             }
-            p.getPersistentData().putLong("AstralRitualLock",now(p)+100);s.mode=select;s.bits=p.getRandom().nextInt();s.start=now(p);s.origin=p.position();
+            if(select!=2)p.getPersistentData().putLong("AstralRitualLock",now(p)+100);
+            s.mode=select;s.bits=p.getRandom().nextInt();s.start=now(p);s.origin=p.position();
             s.lag=Math.min(6,Math.max(0,Math.round(p.latency/50f)));
             sync(p,s);
             clearTargets(p);return;
@@ -87,15 +91,20 @@ public final class ChronoCombat {
         if(++s.index<ChronoRules.COUNT[spell] && s.errors<5){sync(p,s);return;}
         int mistakes=s.errors;
         p.displayClientMessage(Component.literal((mistakes==5?"§c":"§b")+ChronoRules.GRADE[mistakes]),true);
-        if(mistakes<5 && spell==2 && !rewind(p,s,ChronoRules.POWER[mistakes])){
+        if(mistakes<5 && spell==2 && !Temporal.load(p)){
             stop(p,s);
             p.getPersistentData().remove("AstralRitualLock");
             p.displayClientMessage(Component.translatable("tooltip.voidscythe.jiku.unsafe"),true);
             return;
         }
+        if(mistakes<5)Temporal.gain(p);
         if(mistakes<5)p.getPersistentData().putLong("AstralJiku"+spell,now(p)+ChronoRules.CD[spell]);
         stop(p,s);
         if(mistakes<5)cast(p,s,spell,ChronoRules.POWER[mistakes]);
+    }
+    static boolean casting(ServerPlayer p){
+        State state=STATES.get(p);
+        return state!=null && state.mode!=-2;
     }
     private static boolean active(ServerPlayer p){
         State s=STATES.get(p);
@@ -116,8 +125,6 @@ public final class ChronoCombat {
         if(!p.isAlive() || p.isSpectator()){STATES.remove(p);return;}
         State s=STATES.computeIfAbsent(p,k->new State());
         long t=now(p);
-        s.past.addLast(new Snap(t,p.position(),p.getHealth()));
-        while(!s.past.isEmpty() && s.past.getFirst().tick<t-480)s.past.removeFirst();
         if(!held(p)){
             if(s.mode!=-2)stop(p,s);
             s.last=0;return;
@@ -163,6 +170,11 @@ public final class ChronoCombat {
         return hits;
     }
     static void cut(ServerPlayer p,int phase,boolean innate){
+        if(innate && phase==0){
+            Temporal.spend(p);
+            State state=STATES.get(p);
+            if(state!=null)sync(p,state);
+        }
         Vec3 forward=p.getLookAngle();
         Vec3 right=p.getViewVector(1).cross(new Vec3(0,1,0)).normalize();
         Vec3 up=right.cross(forward);
@@ -188,28 +200,6 @@ public final class ChronoCombat {
         var pos=net.minecraft.core.BlockPos.containing(at);
         return lv.hasChunkAt(pos) && lv.getWorldBorder().isWithinBounds(box) && lv.noCollision(p,box)
             && !lv.containsAnyLiquid(box) && lv.getBlockState(pos.below()).blocksMotion();
-    }
-    private static boolean rewind(ServerPlayer p,State s,float power){
-        long first=s.anchor-Math.round(100*power);
-        for(Snap snap:s.past){
-            if(snap.tick<first)continue;
-            if(snap.tick>=s.anchor)break;
-            Vec3 at=snap.at;
-            var lv=p.serverLevel();
-            var box=p.getBoundingBox().move(at.subtract(p.position()));
-            if(!lv.hasChunkAt(net.minecraft.core.BlockPos.containing(at)) ||
-               !lv.getWorldBorder().isWithinBounds(box) || !lv.noCollision(p,box) ||
-               lv.containsAnyLiquid(box) || lv.noCollision(p,box.move(0,-.08,0)))continue;
-            Vec3 old=p.position();
-            p.connection.teleport(at.x,at.y,at.z,p.getYRot(),p.getXRot());
-            p.setDeltaMovement(Vec3.ZERO);
-            p.hurtMarked=true;
-            p.fallDistance=0;
-            if(snap.hp>p.getHealth())p.heal((snap.hp-p.getHealth())*power);
-            lv.sendParticles(ICE,old.x,old.y+1,old.z,32,.4,.7,.4,.06);
-            return true;
-        }
-        return false;
     }
     private static void cast(ServerPlayer p,State s,int spell,float power){
         var lv=p.serverLevel();var eye=p.getEyePosition();var dir=p.getLookAngle();
@@ -239,27 +229,28 @@ public final class ChronoCombat {
             p.teleportTo(dest.x,dest.y,dest.z);
             p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,6,2,false,false));
         }else{
-            Vec3 end=lv.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(dir.scale(15)),
-                net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getLocation();
-            for(var foe:lv.getEntitiesOfClass(LivingEntity.class,new AABB(eye,end).inflate(.85))){
-                if(!CombatTargets.direct(p,foe) || !p.hasLineOfSight(foe)
-                    || CombatTargets.distanceSquared(foe,eye)>225
-                    || foe.getBoundingBox().getCenter().subtract(eye).dot(dir)<0)continue;
-                var box=foe.getBoundingBox().inflate(.85);
-                if(box.contains(eye)||box.clip(eye,end).isPresent()){
-                    if(foe.hurt(p.damageSources().playerAttack(p),attack*2*power))
-                        foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1,false,false));
-                }
+            Set<UUID> struck=new HashSet<>();
+            for(int step=0;step<10;step++){
+                int n=step;
+                Scheduler.later(step+1,()->{
+                    if(!held(p) || p.isRemoved() || p.serverLevel()!=lv)return;
+                    Vec3 end=lv.clip(new net.minecraft.world.level.ClipContext(eye,eye.add(dir.scale(15)),
+                        net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,p)).getLocation();
+                    double distance=eye.distanceTo(end);
+                    if(n*1.5>=distance)return;
+                    Vec3 a=eye.add(dir.scale(n*1.5)),b=eye.add(dir.scale(Math.min(distance,(n+1)*1.5)));
+                    CutPacket.send(p,a,b,false,-2);
+                    for(var foe:lv.getEntitiesOfClass(LivingEntity.class,new AABB(a,b).inflate(.85))){
+                        if(!CombatTargets.direct(p,foe) || !p.hasLineOfSight(foe)
+                            || CombatTargets.distanceSquared(foe,eye)>225
+                            || foe.getBoundingBox().getCenter().subtract(eye).dot(dir)<0)continue;
+                        var box=foe.getBoundingBox().inflate(.85);
+                        if((box.contains(a)||box.clip(a,b).isPresent()) && struck.add(foe.getUUID())
+                            && foe.hurt(p.damageSources().playerAttack(p),attack*2*power))
+                            foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1,false,false));
+                    }
+                });
             }
-            // A ray seen along its own axis collapses to a point. Sweep across it instead.
-            Vec3 side=Vec3.directionFromRotation(0,p.getYRot()+90);
-            Vec3 blade=side.scale(1.45).add(dir.cross(side).scale(.7));
-            double distance=eye.distanceTo(end);
-            for(double d=Math.min(1.5,distance);d<=distance;d+=3){
-                Vec3 mid=eye.add(dir.scale(d));
-                CutPacket.send(p,mid.subtract(blade),mid.add(blade),d<=1.5);
-            }
-            if(distance>1)CutPacket.send(p,eye.add(dir).add(0,-.6,0),end,false);
         }
         lv.sendParticles(ParticleTypes.REVERSE_PORTAL,p.getX(),p.getY()+1,p.getZ(),30,.45,.8,.45,.1);
     }

@@ -17,6 +17,7 @@ final class ChronoRules {
         return ((bits>>>index)&1)==button && Math.abs(elapsed-due(spell,index))<=window(spell);
     }
     static int selection(String s){
+        if("DGDD".startsWith(s))return s.equals("DGDD")?4:-1;
         for(int i=0;i<4;i++)if(CODE[i].startsWith(s))return CODE[i].equals(s)?i:-1;
         return -2;
     }

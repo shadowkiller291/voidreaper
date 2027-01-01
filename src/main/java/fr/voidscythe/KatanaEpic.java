@@ -154,6 +154,8 @@ final class KatanaEpic {
         final Object innate=type("skill.SkillSlots").getField("WEAPON_INNATE").get(null);
         final Method getSkill=container.getMethod("getSkill");
         final Method disabled=container.getMethod("isDisabled");
+        final Method stack=container.getMethod("getStack");
+        final Method syncStack=type("skill.Skill").getMethod("setStackSynchronize",container,int.class);
         final Method resource=container.getMethod("getResource");
         final Method full=container.getMethod("isFull");
         final Method consumption=type("skill.Skill").getMethod("setConsumptionSynchronize",container,float.class);
@@ -184,7 +186,7 @@ final class KatanaEpic {
     }
     private static void refreshBinding(TickEvent.PlayerTickEvent event){
         if(event.phase!=TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)
-            || p.tickCount%20!=0 || !ChronoCombat.held(p))return;
+            || p.tickCount%5!=0 || !ChronoCombat.held(p))return;
         try{
             Binding b=binding();
             Object expected=b.registered.invoke(null,ID);
@@ -207,7 +209,12 @@ final class KatanaEpic {
             Object slot=b.getSlot.invoke(patch,b.innate);
             if(slot!=null && (b.getSkill.invoke(slot)!=expected || (boolean)b.disabled.invoke(slot))){
                 b.equip.invoke(cap,patch,held);
-                LOG.info("Katana innate slot resynchronized via its native katana capability");
+                slot=b.getSlot.invoke(patch,b.innate);
+            }
+            if(slot!=null && b.getSkill.invoke(slot)==expected){
+                int available=Temporal.charges(p)==5?1:0;
+                if((float)b.resource.invoke(slot)>0 && available==0)b.consumption.invoke(expected,slot,0f);
+                if((int)b.stack.invoke(slot)!=available)b.syncStack.invoke(expected,slot,available);
             }
         }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){
             if(!bindingErrorLogged){

@@ -88,7 +88,7 @@ public final class EpicFightCombatHooks {
     public static boolean suppressSpearDamageCharge(Object patch){
         try{
             Api a=api;if(a==null)a=initialize();
-            return a.owner.invoke(patch) instanceof ServerPlayer p && GungnirSkills.held(p);
+            return a.owner.invoke(patch) instanceof ServerPlayer p && (GungnirSkills.held(p) || ChronoCombat.held(p));
         }catch(ReflectiveOperationException|RuntimeException ex){warn(ex);return false;}
     }
     private EpicFightCombatHooks(){}
