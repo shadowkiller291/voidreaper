@@ -56,7 +56,8 @@ public final class Finality {
     }
     private static void motion(ServerPlayer p,State s,int id,int ticks){
         s.lock=now(p)+ticks;
-        if(!EchoDuVide.playTechnique(p,"finality_"+id)){
+        ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->p),new MotionCue(id,ticks));
+        if(!FinalityMotion.play(p,id)){
             p.swing(net.minecraft.world.InteractionHand.MAIN_HAND,true);
             if(p.tickCount%40<8)p.displayClientMessage(Component.translatable("finality.combat"),true);
         }
@@ -93,7 +94,34 @@ public final class Finality {
             s.dodge=t+26;s.evade=t+6;
             motion(p,s,20,7);move(p,s,-.88,.18);return;
         }
-        if(!duo){p.displayClientMessage(Component.translatable("finality.pair"),true);return;}
+        if(!duo){
+            if(key<1||key>3){p.displayClientMessage(Component.translatable("finality.pair"),true);return;}
+            int id=(m==1?31:34)+key;
+            int duration=key==1?14:key==2?22:32;
+            motion(p,s,id,duration);
+            p.displayClientMessage(Component.translatable("finality.move."+id),true);
+            if(m==1){
+                if(key==1){
+                    move(p,s,1.05,.17);
+                    later(p,s,6,()->slash(p,s,3,28,true));
+                }else if(key==2){
+                    for(int i=0;i<3;i++){int n=i;later(p,s,5+i*6,()->slash(p,s,n,14,true));}
+                }else{
+                    move(p,s,.34,.65);s.air=t+15;
+                    later(p,s,8,()->slash(p,s,3,18,true));
+                    later(p,s,16,()->{s.air=0;move(p,s,.6,-1.25);});
+                    later(p,s,22,()->{halo(p,2);slash(p,s,4,36,true);});
+                }
+            }else if(key==1){
+                move(p,s,-.56,.27);later(p,s,5,()->shoot(p,s,false));
+            }else if(key==2){
+                for(int i=0;i<3;i++)later(p,s,4+i*6,()->shoot(p,s,false));
+            }else{
+                for(int i=0;i<5;i++){int n=i;later(p,s,1+i*4,()->halo(p,2-n*.38));}
+                later(p,s,21,()->shoot(p,s,true));
+            }
+            return;
+        }
         if(key==1){
             if(p.onGround()){
                 motion(p,s,21,9);move(p,s,.34,.82);s.air=t+22;
@@ -210,6 +238,7 @@ public final class Finality {
         }
     }
     static void innate(ServerPlayer p,int phase){
+        if(phase==0)ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->p),new MotionCue(38,23));
         State s=states.computeIfAbsent(p,q->new State());
         s.mode=mode(p);
         s.lock=now(p)+new int[]{21,15,6}[phase];

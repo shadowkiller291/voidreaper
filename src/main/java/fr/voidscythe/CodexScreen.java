@@ -22,7 +22,7 @@ final class CodexScreen extends Screen {
     static void open(){Minecraft.getInstance().setScreen(new CodexScreen());}
     private int x(){return (width-304)/2;}
     private int y(){return (height-220)/2;}
-    private int last(){return chapter==0?4:chapter>=4?6:5;}
+    private int last(){return chapter==0?4:chapter>=5?7:chapter==4?6:5;}
     private void turn(int delta){
         rustle();
         if(page+delta>last()){chapter=(chapter+1)%7;page=0;}

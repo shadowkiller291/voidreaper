@@ -180,5 +180,13 @@
   "finality.combat": "Enable Epic Fight battle mode for animations",
   "skill.voidscythe.astral_convergence.tooltip": "8 hits • Three slashes at 80, 100 and 200%. The pistol adds three shots.",
   "codex.weapon5.6": "Astral Convergence • Innate\n\n8 hits per charge. Press the Epic Fight innate key. Three slashes at 80, 100 and 200%. Equip Pulsar for two shots and one piercing shot.",
-  "codex.weapon6.6": "Astral Convergence • Innate\n\n8 hits then Epic Fight innate key. Aim during the three shots. The final shot pierces. Paired hits give 5 energy. The ultimate finisher deals 80 damage over 7 blocks."
+  "codex.weapon6.6": "Astral Convergence • Innate\n\n8 hits then Epic Fight innate key. Aim during the three shots. The final shot pierces. Paired hits give 5 energy. The ultimate finisher deals 80 damage over 7 blocks.",
+  "finality.move.32": "Solar lunge",
+  "finality.move.33": "Broken orbit",
+  "finality.move.34": "Meteor",
+  "finality.move.35": "Recoil step",
+  "finality.move.36": "Triple volley",
+  "finality.move.37": "Twilight beam",
+  "codex.weapon5.7": "Blade only • X lunges (28). C spins (3 × 14). V launches (18) and dives (36). No energy cost. See previous pages for dual moves.",
+  "codex.weapon6.7": "Pistol alone in main hand • X fires while dodging back. C fires three shots of 15. V charges a piercing shot for 28. No energy cost."
 }

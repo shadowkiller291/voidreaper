@@ -180,5 +180,13 @@
   "finality.combat": "Active le mode combat Epic Fight pour les animations",
   "skill.voidscythe.astral_convergence.tooltip": "8 impacts • 3 tailles à 80, 100 et 200 %. Avec le pistolet, 3 tirs supplémentaires.",
   "codex.weapon5.6": "Convergence astrale • Innée\n\n8 impacts pour une charge. Utilise la touche de compétence innée Epic Fight. Trois tailles à 80, 100 et 200 %. Équipe aussi Pulsar pour ajouter deux tirs et un tir perforant.",
-  "codex.weapon6.6": "Convergence astrale • Innée\n\n8 impacts puis touche innée Epic Fight. Vise pendant les 3 tirs. Le dernier traverse les cibles.\n\nEn duo, chaque impact chargé donne 5 énergie. Le coup final des ultimes inflige 80 dégâts sur 7 blocs."
+  "codex.weapon6.6": "Convergence astrale • Innée\n\n8 impacts puis touche innée Epic Fight. Vise pendant les 3 tirs. Le dernier traverse les cibles.\n\nEn duo, chaque impact chargé donne 5 énergie. Le coup final des ultimes inflige 80 dégâts sur 7 blocs.",
+  "finality.move.32": "Fente solaire",
+  "finality.move.33": "Orbite brisée",
+  "finality.move.34": "Météore",
+  "finality.move.35": "Repli balistique",
+  "finality.move.36": "Salve ternaire",
+  "finality.move.37": "Rayon du crépuscule",
+  "codex.weapon5.7": "Épée seule • X : fente (28). C : tour complet (3 × 14). V : ascension (18) puis plongée (36). Ces techniques ne coûtent aucune énergie. En duo, voir les pages précédentes.",
+  "codex.weapon6.7": "Pistolet seul en main principale • X : tir en reculant. C : trois tirs de 15. V : charge puis tir perforant de 28. Ces techniques ne coûtent aucune énergie."
 }

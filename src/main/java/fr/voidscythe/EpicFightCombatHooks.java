@@ -69,6 +69,7 @@ public final class EpicFightCombatHooks {
                         (VoidMod.MOD_ID+":"+KatanaEpic.INNATE).equals(String.valueOf(a.name.invoke(animation)))))
                 return ChronoCombat.zankaiTargets(owner);
             String id=String.valueOf(a.name.invoke(animation));
+            if(Finality.mode(p)>0 && FinalityMotion.shared(id))return new java.util.ArrayList<>();
             if(p.getMainHandItem().getItem() instanceof VoidScytheItem && sharedScythe(id))
                 return removeProtected(p,ScytheBlade.collide(patch,animation,from,to,speed));
             if(p.getMainHandItem().getItem() instanceof GungnirItem && sharedSpear(id))
