@@ -262,7 +262,7 @@ public final class ChronoCombat {
     // Snapshot only nearby hostiles and hostile shots. No server tick-rate or AI flag changes.
     private static final Map<Entity,Long> PAUSED=new WeakHashMap<>();
     private static final Set<Projectile> SUSPENDED=new HashSet<>();
-    private static void freeze(ServerPlayer p,int ticks){
+    static void freeze(ServerPlayer p,int ticks){
         ServerLevel lv=p.serverLevel();
         long until=now(p)+ticks;
         for(var mob:CombatTargets.around(p,p.position(),15,true)){

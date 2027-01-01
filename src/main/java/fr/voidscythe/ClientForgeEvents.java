@@ -24,9 +24,20 @@ public final class ClientForgeEvents {
         for (int i = 0; i < ClientModEvents.KEYS.length; i++) {
             while (ClientModEvents.KEYS[i].consumeClick()) {
                 boolean spear=Minecraft.getInstance().player.getMainHandItem().getItem() instanceof GungnirItem;
-                int skill=i+(spear && Minecraft.getInstance().player.isShiftKeyDown()?4:0);
+                int skill=i+((spear || Finality.mode(mc.player)>0) && Minecraft.getInstance().player.isShiftKeyDown()?4:0);
                 ModNetwork.CHANNEL.sendToServer(new SkillPacket(skill));
             }
         }
+    }
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void trigger(net.minecraftforge.client.event.InputEvent.MouseButton.Pre e){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||mc.screen!=null||e.getAction()!=1||e.getButton()<0||e.getButton()>1)return;
+        int mode=Finality.mode(mc.player);
+        if(mode==0||mc.player.isSpectator()||(mode==1&&e.getButton()==1))return;
+        if(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit &&
+            hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && !mc.player.isShiftKeyDown())return;
+        e.setCanceled(true);
+        ModNetwork.CHANNEL.sendToServer(new SkillPacket(8+e.getButton()));
     }
 }

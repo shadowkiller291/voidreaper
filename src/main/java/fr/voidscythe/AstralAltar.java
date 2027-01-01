@@ -78,7 +78,7 @@ public final class AstralAltar extends Block implements EntityBlock {
         p.displayClientMessage(ench.getFullname(next),true);
         lv.playSound(null,pos,SoundEvents.ENCHANTMENT_TABLE_USE,SoundSource.BLOCKS,1,.65f);
         ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(()->new PacketDistributor.TargetPoint(
-            pos.getX(),pos.getY(),pos.getZ(),48,lv.dimension())),new ForgeCue(pos,k+4));
+            pos.getX(),pos.getY(),pos.getZ(),48,lv.dimension())),new ForgeCue(pos,k+6));
         Scheduler.later(68,()->{
             if(lv.hasChunkAt(pos)&&lv.getBlockState(pos).is(TABLE.get())){
                 lv.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,pos.getX()+.5,pos.getY()+2,pos.getZ()+.5,50,.48,.48,.48,.14);

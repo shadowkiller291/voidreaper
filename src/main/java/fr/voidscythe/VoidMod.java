@@ -17,6 +17,8 @@ public class VoidMod {
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final RegistryObject<Item> GUIDE=ITEMS.register("astral_codex",AstralCodex::new);
+    public static final RegistryObject<Item> BLADE=ITEMS.register("final_edge",()->new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.NETHERITE,18,-1.7f,new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> GUN=ITEMS.register("final_pulse",()->new Item(new Item.Properties().durability(1800).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> JIKU=ITEMS.register("jiku_zangetsu",KatanaItem::new);
 
     // Pas dans l'onglet créatif : exemplaire unique, obtenu avec /voidscythe
@@ -52,6 +54,7 @@ public class VoidMod {
                 out.accept(GUNGNIR.get());
                 out.accept(BERSERKER.get());
                 out.accept(JIKU.get());
+                out.accept(BLADE.get());out.accept(GUN.get());
                 LegendaryForge.parts.forEach(part->out.accept(part.get()));
             }).build());
         tabs.register(bus);

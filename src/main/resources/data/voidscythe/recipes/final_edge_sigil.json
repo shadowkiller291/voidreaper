@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["  B"," A ","C C"],"key":{"A":{"item":"voidscythe:final_edge_heart"},"B":{"item":"voidscythe:final_edge_crystal"},"C":{"item":"voidscythe:final_edge_essence"}},"result":{"item":"voidscythe:final_edge_sigil"}}

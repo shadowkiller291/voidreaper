@@ -8,7 +8,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 final class RitualSeal {
-    static final int[] colors={0xc58aff,0xffdc65,0xff435f,0x68efff};
+    static final int[] colors={0xc58aff,0xffdc65,0xff435f,0x68efff,0xff963a,0xff91ef};
     private final BufferBuilder out=Tesselator.getInstance().getBuilder();
     private Matrix4f m;
     private int color,alpha;
@@ -31,6 +31,15 @@ final class RitualSeal {
     }
     private void glyph(int k,float t,int layer){
         ring(1);ring(.955);ring(.76);
+        if(k==5){
+            ring(.44);ring(.19);
+            for(int i=0;i<8;i++){double a=i*Math.PI/4;line(a,.48,a,.71,.016);line(a-.17,.58,a+.17,.58,.012);}
+            return;
+        }
+        if(k==4){
+            for(int i=0;i<6;i++){double a=i*Math.PI/3;line(a,.12,a+.52,.71,.016);line(a+.52,.71,a+.88,.37,.012);}
+            ring(k==4?.31:.49);return;
+        }
         if(k==0){
             for(int sign:new int[]{-1,1})for(int i=0;i<40;i++){
                 double x=(i-20)*.036,y=x+.036;

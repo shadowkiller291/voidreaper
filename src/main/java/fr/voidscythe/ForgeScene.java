@@ -25,18 +25,20 @@ public final class ForgeScene {
     int tick;
     ForgeScene(ForgeCue c){
         at=Vec3.atCenterOf(c.pos()).add(0,1.65,0);
-        enchanting=c.type()>=4;kind=c.type()%4;
+        enchanting=c.type()>=6;kind=c.type()%6;
         for(int i=0;i<3;i++)visuals[i]=new ItemStack(LegendaryForge.parts.get(kind*4+i).get());
         visuals[3]=new ItemStack(LegendaryForge.weapons.get(kind).get());
         dust=new DustParticleOptions(switch(kind){
             case 0->new Vector3f(.56f,.06f,1);
             case 1->new Vector3f(1,.83f,.18f);
             case 2->new Vector3f(.91f,.025f,.08f);
+            case 4->new Vector3f(1,.46f,.15f);
+            case 5->new Vector3f(.94f,.48f,1);
             default->new Vector3f(.2f,.85f,1);
         },.86f);
     }
     static void begin(ForgeCue c){
-        if(c.type()>=8)return;
+        if(c.type()>=12)return;
         if(scenes.size()>=8)scenes.remove(0);
         scenes.add(new ForgeScene(c));
     }
@@ -72,6 +74,8 @@ public final class ForgeScene {
                 case 0->{y=z*Math.cos(tick*.12);z*=Math.sin(tick*.12);}
                 case 1->{if(i%2==0){x*=.1;z*=.1;y=u*6-1;}else y=Math.sin(tick*.14);}
                 case 2->{y=tick<185?u*1.7-1:-1.1;x*=1+.22*Math.sin(tick*.5);z*=1+.22*Math.sin(tick*.5);}
+                case 4->{x*=.5;y=u*3-1;z*=.5;}
+                case 5->{y=z;z=Math.sin(tick*.12)*.28;}
                 default->{double angle=Math.floor(tick/7.)*2.4;x=(u-.5)*4*Math.cos(angle);y=(u-.5)*4*Math.sin(angle);z*=.3;}
             }
             lv.addParticle(tick==186?ParticleTypes.END_ROD:dust,at.x+x,at.y+y,at.z+z,0,0,0);

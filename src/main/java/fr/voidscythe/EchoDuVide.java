@@ -130,6 +130,7 @@ final class EchoDuVide {
                     BerserkerEpic.registerAnimations(builder);
                     KatanaEpic.registerAnimations(builder);
                     for(int i=0;i<5;i++)technique(builder,"jiku_"+i);
+                    for(int i=0;i<32;i++)technique(builder,"finality_"+i);
                 } catch (ReflectiveOperationException ex) {
                     throw new IllegalStateException("Cannot construct isolated Echo animations", ex);
                 }
@@ -156,7 +157,7 @@ final class EchoDuVide {
                 var property = Class.forName(EF + "api.animation.property.AnimationProperty");
                 var action = Class.forName(property.getName() + "$ActionAnimationProperty");
                 var add = type.getMethod("addPropertyUnsafe", property, Object.class);
-                add.invoke(animation, action.getField("STOP_MOVEMENT").get(null), !name.equals("fente"));
+                add.invoke(animation, action.getField("STOP_MOVEMENT").get(null), !name.equals("fente") && !name.startsWith("finality_"));
                 boolean eclipse = name.equals("eclipse_cast");
                 add.invoke(animation, action.getField("REMOVE_DELTA_MOVEMENT").get(null), eclipse);
                 if (eclipse) add.invoke(animation, action.getField("MOVE_VERTICAL").get(null), true);

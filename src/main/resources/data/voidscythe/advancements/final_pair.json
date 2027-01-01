@@ -1,0 +1,1 @@
+{"parent":"voidscythe:forge","display":{"icon":{"item":"voidscythe:final_pulse"},"title":{"translate":"item.voidscythe.final_pair"},"description":{"translate":"forge.quote.final_pulse"},"frame":"challenge"},"criteria":{"both":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":["voidscythe:final_edge"]},{"items":["voidscythe:final_pulse"]}]}}}}

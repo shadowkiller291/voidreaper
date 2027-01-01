@@ -25,8 +25,8 @@ final class CodexScreen extends Screen {
     private int last(){return chapter==0?4:chapter==4?6:5;}
     private void turn(int delta){
         rustle();
-        if(page+delta>last()){chapter=(chapter+1)%5;page=0;}
-        else if(page+delta<0){chapter=(chapter+4)%5;page=last();}
+        if(page+delta>last()){chapter=(chapter+1)%7;page=0;}
+        else if(page+delta<0){chapter=(chapter+6)%7;page=last();}
         else page+=delta;
     }
     @Override public boolean isPauseScreen(){return false;}
@@ -39,7 +39,7 @@ final class CodexScreen extends Screen {
         int u=(int)mx-x(),v=(int)my-y();
         if(button!=0)return false;
         if(u>=280&&u<304&&v>=0&&v<24){onClose();return true;}
-        if(u>=6&&u<110&&v>=39&&v<189){rustle();chapter=(v-39)/30;page=0;return true;}
+        if(u>=6&&u<110&&v>=32&&v<193){rustle();chapter=(v-32)/23;page=0;return true;}
         if(v>=190&&v<217&&u>=119&&u<298){turn(u<208?-1:1);return true;}
         if(chapter>0&&v>=32&&v<55&&u>=120&&u<296){rustle();page=Math.min(last(),(u-120)*(last()+1)/176);return true;}
         return false;
@@ -93,11 +93,11 @@ final class CodexScreen extends Screen {
         g.drawCenteredString(font,"Astral Paradox",l+57,t+14,GOLD);
         g.drawCenteredString(font,chapter==0?tr("title"):icon(chapter).getHoverName(),c,t+10,GOLD);
         g.drawString(font,"×",l+288,t+9,GOLD);
-        for(int i=0;i<5;i++){
-            int y=t+39+i*30;
-            if(chapter==i)g.fill(l+4,y,l+111,y+27,0xff513667);
-            g.renderItem(icon(i),l+8,y+5);
-            g.drawString(font,tr("nav"+i),l+28,y+9,chapter==i?GOLD:0xffe7d8fa);
+        for(int i=0;i<7;i++){
+            int y=t+32+i*23;
+            if(chapter==i)g.fill(l+4,y,l+111,y+22,0xff513667);
+            g.renderItem(icon(i),l+8,y+3);
+            g.drawString(font,tr("nav"+i),l+28,y+7,chapter==i?GOLD:0xffe7d8fa);
         }
         g.drawCenteredString(font,tr("scroll"),l+57,t+198,0xffd0bfee);
         g.fill(l+123,t+189,l+293,t+190,0xffad8659);

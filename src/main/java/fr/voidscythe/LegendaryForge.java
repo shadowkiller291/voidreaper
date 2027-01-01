@@ -18,7 +18,7 @@ import net.minecraftforge.network.PacketDistributor;
 @Mod.EventBusSubscriber(modid=VoidMod.MOD_ID)
 public final class LegendaryForge {
     static final List<RegistryObject<Item>> parts=new ArrayList<>();
-    static final List<RegistryObject<Item>> weapons=List.of(VoidMod.VOID_SCYTHE,VoidMod.GUNGNIR,VoidMod.BERSERKER,VoidMod.JIKU);
+    static final List<RegistryObject<Item>> weapons=List.of(VoidMod.VOID_SCYTHE,VoidMod.GUNGNIR,VoidMod.BERSERKER,VoidMod.JIKU,VoidMod.BLADE,VoidMod.GUN);
     static void register(){
         for(var weapon:weapons){
             String name=weapon.getId().getPath();
