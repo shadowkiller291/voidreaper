@@ -1,0 +1,9 @@
+{
+  "name": "Zankai",
+  "description": "Mutilation",
+  "animation": "voidscythe:biped/skill/zankai",
+  "icon": "voidscythe:textures/gui/skills/weapon_innate/zankai.png",
+  "consumption": 300,
+  "max_stacks": 1,
+  "max_strikes": 6
+}

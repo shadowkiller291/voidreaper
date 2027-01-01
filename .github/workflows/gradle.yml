@@ -235,8 +235,9 @@ jobs:
           set -o pipefail
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          for attempt in 1 2 3; do
-            echo "Gradle build attempt $attempt/3"
+          python tools/forge_warm.py
+          for attempt in {1..12}; do
+            echo "Gradle build attempt $attempt/12"
             if ./gradlew build --stacktrace 2>&1 | tee "$RUNNER_TEMP/astral-build.log"; then
               exit 0
             fi
@@ -244,11 +245,11 @@ jobs:
               echo "::error::Non-transient build failure; fix the reported error"
               exit 1
             fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "::error::Forge dependency download failed after three attempts"
+            if [ "$attempt" -eq 12 ]; then
+              echo "::error::Forge dependency download failed after twelve attempts"
               exit 1
             fi
-            sleep $((attempt * 20))
+            sleep $((attempt < 4 ? attempt * 5 : 20))
           done
       - name: Verify packaged mesh, texture and Echo animation
         run: |

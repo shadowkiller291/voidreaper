@@ -1,0 +1,233 @@
+package fr.voidscythe;
+
+import net.minecraft.core.particles.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.*;
+import net.minecraft.sounds.*;
+import net.minecraft.world.effect.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.*;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.*;
+import net.minecraftforge.fml.common.Mod;
+import java.util.*;
+
+@Mod.EventBusSubscriber(modid=VoidMod.MOD_ID)
+public final class ChronoCombat {
+    private static final Map<ServerPlayer,State> STATES=new WeakHashMap<>();
+    private static final DustParticleOptions ICE=new DustParticleOptions(new org.joml.Vector3f(.2f,.88f,1f),.87f);
+    private record Snap(long tick,Vec3 at,float hp){}
+    private static class State {
+        final Deque<Snap> past=new ArrayDeque<>();
+        ItemStack blade;
+        String prefix="";
+        int mode=-2,bits,index,errors,lag;
+        long start,lock,last;
+        Vec3 origin;
+    }
+    static boolean held(ServerPlayer p){return p.isAlive() && !p.isSpectator() && p.getMainHandItem().getItem() instanceof KatanaItem;}
+    private static long now(ServerPlayer p){return p.serverLevel().getGameTime();}
+    private static long remaining(ServerPlayer p,int i){return Math.max(0,p.getPersistentData().getLong("AstralJiku"+i)-now(p));}
+    private static void sync(ServerPlayer p,State s){
+        int[] cd=new int[4];
+        for(int i=0;i<4;i++)cd[i]=(int)remaining(p,i);
+        new ChronoPacket(s.mode,s.bits,s.index,s.errors,(int)(now(p)-s.start),s.prefix,cd).send(p);
+    }
+    private static void stop(ServerPlayer p,State s){
+        if(s.mode>=0)p.getPersistentData().putLong("AstralRitualLock",now(p)+100);
+        s.mode=-2;s.prefix="";s.lock=now(p)+8;s.blade=null;sync(p,s);
+    }
+    static void toggle(ServerPlayer p){
+        State s=STATES.computeIfAbsent(p,k->new State());
+        if(s.mode!=-2){stop(p,s);return;}
+        if(now(p)<s.lock || p.isPassenger())return;
+        if(now(p)<p.getPersistentData().getLong("AstralRitualLock")){
+            p.displayClientMessage(Component.literal("§b⌛ "+((p.getPersistentData().getLong("AstralRitualLock")-now(p)+19)/20)+" s"),true);return;
+        }
+        p.stopUsingItem();s.mode=-1;s.blade=p.getMainHandItem();s.start=now(p);
+        s.index=s.errors=s.bits=0;s.prefix="";sync(p,s);
+    }
+    static void input(ServerPlayer p,int key){
+        State s=STATES.get(p);
+        if(s==null || s.mode==-2)return;
+        if(key==6 || s.blade!=p.getMainHandItem()){stop(p,s);return;}
+        if(key!=4 && key!=5)return;
+        if(s.mode==-1){
+            s.prefix+=key==4?"G":"D";
+            int select=ChronoRules.selection(s.prefix);
+            if(select==-2){s.prefix="";sync(p,s);return;}
+            if(select==-1){sync(p,s);return;}
+            if(remaining(p,select)>0 || (select==2 && (s.past.isEmpty() || now(p)-s.past.getFirst().tick<60))){
+                p.displayClientMessage(Component.literal("§c⌛ "+ChronoRules.NAMES[select]),true);stop(p,s);return;
+            }
+            p.getPersistentData().putLong("AstralRitualLock",now(p)+100);s.mode=select;s.bits=p.getRandom().nextInt();s.start=now(p);s.origin=p.position();
+            s.lag=Math.min(6,Math.max(0,Math.round(p.latency/50f)));
+            sync(p,s);
+            clearTargets(p);return;
+        }
+        if(!ChronoRules.correct(s.mode,s.index,s.bits,key-4,now(p)-s.start-s.lag))s.errors++;
+        advance(p,s);
+    }
+    private static void advance(ServerPlayer p,State s){
+        int spell=s.mode;
+        if(++s.index<ChronoRules.COUNT[spell] && s.errors<5){sync(p,s);return;}
+        int mistakes=s.errors;
+        p.displayClientMessage(Component.literal((mistakes==5?"§c":"§b")+ChronoRules.GRADE[mistakes]),true);
+        if(mistakes<5)p.getPersistentData().putLong("AstralJiku"+spell,now(p)+ChronoRules.CD[spell]);
+        stop(p,s);
+        if(mistakes<5)cast(p,s,spell,ChronoRules.POWER[mistakes]);
+    }
+    private static boolean active(ServerPlayer p){
+        State s=STATES.get(p);
+        return s!=null && s.mode>=0 && held(p) && s.blade==p.getMainHandItem();
+    }
+    private static void clearTargets(ServerPlayer p){
+        for(Mob mob:p.serverLevel().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(15),
+            x->x.getTarget()==p && x.distanceToSqr(p)<=225))mob.setTarget(null);
+    }
+    @SubscribeEvent public static void target(LivingChangeTargetEvent e){
+        if(e.getNewTarget() instanceof ServerPlayer p && active(p) && e.getEntity() instanceof Mob mob && mob.distanceToSqr(p)<=225)
+            e.setNewTarget(null);
+    }
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){STATES.remove(e.getEntity());}
+    @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){STATES.remove(e.getEntity());}
+    @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent e){
+        if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer p))return;
+        if(!held(p)){State old=STATES.remove(p);if(old!=null && old.mode>=0)stop(p,old);return;}
+        State s=STATES.computeIfAbsent(p,k->new State());
+        long t=now(p);
+        if(s.last==0 || (s.mode==-2 && t%20==0))sync(p,s);
+        s.last=t;
+        s.past.addLast(new Snap(t,p.position(),p.getHealth()));
+        while(s.past.size()>240)s.past.removeFirst();
+        if(s.mode==-2)return;
+        if(s.blade!=p.getMainHandItem() || p.isPassenger() || (s.mode==-1 && t-s.start>120)){stop(p,s);return;}
+        if(s.mode<0)return;
+        if(p.position().distanceToSqr(s.origin)>4){stop(p,s);return;}
+        clearTargets(p);
+        if(t-s.start-s.lag>ChronoRules.due(s.mode,s.index)+ChronoRules.window(s.mode)){
+            s.errors++;advance(p,s);
+        }
+    }
+    @SubscribeEvent(priority=EventPriority.HIGH)
+    public static void guard(LivingHurtEvent e){
+        if(e.getSource().getDirectEntity() instanceof ServerPlayer attacker && active(attacker)){e.setCanceled(true);return;}
+        if(!(e.getEntity() instanceof ServerPlayer p) || !held(p) || !p.isUsingItem() || p.getUseItem()!=p.getMainHandItem()
+            || !(e.getSource().getDirectEntity() instanceof LivingEntity foe) || !CombatTargets.direct(p,foe)
+            || p.getLookAngle().dot(foe.position().subtract(p.position()).normalize())<.2)return;
+        if(p.getTicksUsingItem()>6){e.setAmount(e.getAmount()*.35f);return;}
+        p.stopUsingItem();p.getCooldowns().addCooldown(VoidMod.JIKU.get(),18);e.setCanceled(true);
+        EchoDuVide.playTechnique(p,"jiku_4");
+        cut(p);foe.hurt(p.damageSources().playerAttack(p),(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*1.25f);
+        foe.knockback(.75,p.getX()-foe.getX(),p.getZ()-foe.getZ());
+    }
+    static void cut(ServerPlayer p){
+        Vec3 at=p.getEyePosition().add(p.getLookAngle().scale(1.7));
+        p.serverLevel().sendParticles(ICE,at.x,at.y,at.z,7,.55,.42,.55,.04);
+    }
+    private static boolean safe(ServerPlayer p,Vec3 at){
+        var lv=p.serverLevel();
+        var box=p.getBoundingBox().move(at.subtract(p.position()));
+        var pos=net.minecraft.core.BlockPos.containing(at);
+        return lv.hasChunkAt(pos) && lv.getWorldBorder().isWithinBounds(box) && lv.noCollision(p,box)
+            && !lv.containsAnyLiquid(box) && lv.getBlockState(pos.below()).blocksMotion();
+    }
+    private static void cast(ServerPlayer p,State s,int spell,float power){
+        var lv=p.serverLevel();var eye=p.getEyePosition();var dir=p.getLookAngle();
+        EchoDuVide.playTechnique(p,"jiku_"+spell);
+        float attack=(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        lv.playSound(null,p.blockPosition(),SoundEvents.ENDERMAN_TELEPORT,SoundSource.PLAYERS,.7f,1.35f);
+        if(spell==3){
+            freeze(p,Math.round(200*power));
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,Math.round(200*power),0,false,false));
+        }else if(spell==2){
+            for(Snap snap:s.past)if(snap.tick>=s.start-Math.round(100*power) && safe(p,snap.at)){
+                p.teleportTo(snap.at.x,snap.at.y,snap.at.z);
+                p.heal(Math.max(0,snap.hp-p.getHealth())*power);
+                p.fallDistance=0;s.past.clear();break;
+            }
+        }else if(spell==1){
+            Vec3 d=dir.multiply(1,0,1).normalize(),dest=p.position();
+            for(double r=.5;r<=8*power;r+=.5){
+                Vec3 q=p.position().add(d.scale(r));
+                if(!lv.noCollision(p,p.getBoundingBox().move(d.scale(r))))break;
+                if(safe(p,q))dest=q;
+            }
+            if(dest.distanceToSqr(p.position())<.25)return;
+            for(var foe:CombatTargets.around(p,p.position(),9,true)){
+                Vec3 rel=foe.position().subtract(p.position());
+                double along=rel.dot(d);
+                if(along>=0 && along<=dest.distanceTo(p.position())+1 && rel.subtract(d.scale(along)).lengthSqr()<2.25)
+                    foe.hurt(p.damageSources().playerAttack(p),attack*power);
+            }
+            p.teleportTo(dest.x,dest.y,dest.z);
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,6,2,false,false));
+        }else{
+            for(var foe:CombatTargets.around(p,p.position(),15,true)){
+                var box=foe.getBoundingBox().inflate(.85);
+                if(box.contains(eye)||box.clip(eye,eye.add(dir.scale(15))).isPresent()){
+                    if(foe.hurt(p.damageSources().playerAttack(p),attack*2*power))
+                        foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1,false,false));
+                }
+            }
+            for(int i=1;i<=15;i++){
+                var q=eye.add(dir.scale(i));
+                if(lv.getBlockState(net.minecraft.core.BlockPos.containing(q)).isSolid())break;
+                lv.sendParticles(ICE,q.x,q.y,q.z,3,.12,.43,.12,0);
+            }
+        }
+        cut(p);
+        lv.sendParticles(ParticleTypes.REVERSE_PORTAL,p.getX(),p.getY()+1,p.getZ(),30,.45,.8,.45,.1);
+    }
+    // Snapshot only nearby hostiles and hostile shots. No server tick-rate or AI flag changes.
+    private static final Map<Entity,Long> PAUSED=new WeakHashMap<>();
+    private static final Set<Projectile> SUSPENDED=new HashSet<>();
+    private static void freeze(ServerPlayer p,int ticks){
+        ServerLevel lv=p.serverLevel();
+        long until=now(p)+ticks;
+        for(var mob:CombatTargets.around(p,p.position(),15,true)){
+            if(!(mob instanceof Mob) || mob.distanceToSqr(p)>225)continue;
+            PAUSED.merge(mob,until,Math::max);
+            mob.setDeltaMovement(Vec3.ZERO);mob.hurtMarked=true;
+            mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,ticks,0,false,false));
+        }
+        for(var shot:lv.getEntitiesOfClass(Projectile.class,p.getBoundingBox().inflate(15))){
+            if(shot.distanceToSqr(p)>225 || !p.hasLineOfSight(shot))continue;
+            if(shot.getOwner() instanceof LivingEntity shooter && !CombatTargets.direct(p,shooter))continue;
+            PAUSED.merge(shot,until,Math::max);
+        }
+        for(int i=0;i<24;i++){
+            double a=i*Math.PI/12;
+            lv.sendParticles(ICE,p.getX()+Math.cos(a)*3,p.getY()+.25,p.getZ()+Math.sin(a)*3,2,0,.4,0,0);
+        }
+    }
+    @SubscribeEvent public static void stasis(LivingEvent.LivingTickEvent e){
+        if(e.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel lv && PAUSED.getOrDefault(mob,0L)>lv.getGameTime()){
+            // Keep vanilla damage immunity counting down while AI and locomotion are suspended.
+            if(mob.invulnerableTime>0)mob.invulnerableTime--;
+            mob.setDeltaMovement(Vec3.ZERO);
+            if(mob.isAlive())e.setCanceled(true);
+        }
+    }
+    @SubscribeEvent public static void level(TickEvent.LevelTickEvent e){
+        if(!(e.level instanceof ServerLevel lv))return;
+        if(e.phase==TickEvent.Phase.END){
+            SUSPENDED.removeIf(shot->{if(shot.level()!=lv)return false;shot.canUpdate(true);return true;});
+            return;
+        }
+        PAUSED.entrySet().removeIf(x->x.getKey().isRemoved() || (x.getKey().level()==lv && x.getValue()<=lv.getGameTime()));
+        for(Entity entity:PAUSED.keySet())if(entity instanceof Projectile shot && shot.level()==lv && shot.canUpdate()){
+            SUSPENDED.add(shot);shot.canUpdate(false);
+        }
+    }
+    @SubscribeEvent public static void leave(net.minecraftforge.event.entity.EntityLeaveLevelEvent e){
+        if(e.getLevel().isClientSide)return;
+        PAUSED.remove(e.getEntity());
+        if(e.getEntity() instanceof Projectile shot && SUSPENDED.remove(shot))shot.canUpdate(true);
+    }
+}

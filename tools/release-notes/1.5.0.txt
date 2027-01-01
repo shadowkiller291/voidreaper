@@ -1,0 +1,11 @@
+FR — Jikū Zangetsu, le katana temporel
+/give @s voidscythe:jiku_zangetsu
+En mode combat, V ouvre ou annule la sélection. Reproduisez le code affiché avec les boutons gauche (G) et droit (D), puis cliquez lorsque les lettres passent sur le repère. Cinq erreurs annulent le sort. Pendant le rythme, les mobs à 15 blocs perdent leur cible. Restez à moins de deux blocs du point de départ.
+DDGGD : Entaille spatiale. GGDDG : Saut temporel. DGDGGD : Retour (position et PV uniquement). GDDGDG : Pause locale des mobs et projectiles. Zankai est une compétence innée Epic Fight indépendante. Clic droit pour la garde, parade au début pour contrer.
+Les attaques utilisent les animations de Satsujin de WoM installé. Mettre à jour client et serveur.
+
+EN — Jikū Zangetsu, the time blade
+/give @s voidscythe:jiku_zangetsu
+In combat, press V to select or cancel. Enter the displayed code with left (G) and right (D) mouse buttons. Hit each letter as it crosses the marker. Five mistakes cancel the cast. Nearby mobs within 15 blocks lose focus during the rhythm test. Stay within two blocks of the starting point.
+DDGGD: Spatial Severance. GGDDG: Time Skip. DGDGGD: Rewind (position and health only). GDDGDG: Time Pause for nearby mobs and projectiles. Zankai is a separate Epic Fight innate. Hold right click to guard and parry early to counter.
+Uses Satsujin moves from installed WoM. Update both client and server.
