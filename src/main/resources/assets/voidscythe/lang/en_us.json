@@ -52,5 +52,6 @@
   "tooltip.voidscythe.jiku.2": "Rewind",
   "tooltip.voidscythe.jiku.2.effect": "Restore position and HP up to 5 s before casting",
   "tooltip.voidscythe.jiku.3": "Time Stop",
-  "tooltip.voidscythe.jiku.3.effect": "Freeze nearby mobs and projectiles for up to 10 s"
+  "tooltip.voidscythe.jiku.3.effect": "Freeze nearby mobs and projectiles for up to 10 s",
+  "tooltip.voidscythe.jiku.unsafe": "Rewind failed • No safe position before casting"
 }

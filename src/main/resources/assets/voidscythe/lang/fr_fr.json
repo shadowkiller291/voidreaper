@@ -52,5 +52,6 @@
   "tooltip.voidscythe.jiku.2": "Retour en arrière",
   "tooltip.voidscythe.jiku.2.effect": "Restaure position et PV jusqu’à 5 s avant le rituel",
   "tooltip.voidscythe.jiku.3": "Arrêt du temps",
-  "tooltip.voidscythe.jiku.3.effect": "Fige mobs et projectiles proches jusqu’à 10 s"
+  "tooltip.voidscythe.jiku.3.effect": "Fige mobs et projectiles proches jusqu’à 10 s",
+  "tooltip.voidscythe.jiku.unsafe": "Retour impossible • Aucun emplacement sûr avant le rituel"
 }
