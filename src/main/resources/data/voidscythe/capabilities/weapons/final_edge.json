@@ -1,1 +1,15 @@
-{"type":"voidscythe:final_edge","attributes":{"common":{"armor_negation":15.0,"impact":1.2,"max_strikes":6},"one_hand":{"armor_negation":15.0,"impact":1.2,"max_strikes":6}}}
+{
+  "type": "voidscythe:final_edge",
+  "attributes": {
+    "common": {
+      "armor_negation": 15.0,
+      "impact": 1.2,
+      "max_strikes": 6
+    },
+    "two_hand": {
+      "armor_negation": 15.0,
+      "impact": 1.2,
+      "max_strikes": 6
+    }
+  }
+}

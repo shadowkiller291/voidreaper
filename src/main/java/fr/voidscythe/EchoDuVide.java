@@ -131,6 +131,7 @@ final class EchoDuVide {
                     KatanaEpic.registerAnimations(builder);
                     for(int i=0;i<5;i++)technique(builder,"jiku_"+i);
                     addPose(builder,"biped/living/twin_idle",false);
+                    addPose(builder,"biped/living/twin_guard",false);
                     addPose(builder,"biped/living/twin_walk",true);
                     addPose(builder,"biped/living/twin_run",true);
                     for(int i=0;i<38;i++)technique(builder,"finality_"+i);

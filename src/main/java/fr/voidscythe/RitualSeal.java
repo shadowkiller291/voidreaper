@@ -29,7 +29,64 @@ final class RitualSeal {
     private void ring(double radius){
         for(int i=0;i<72;i++)line(i*Math.PI/36,radius,(i+1)*Math.PI/36,radius,.009);
     }
-    private void glyph(int k,float t,int layer){
+    private void arc(double a,double span,double radius,int steps,double width){
+        for(int i=0;i<steps;i++)
+            line(a+span*i/steps,radius,a+span*(i+1)/steps,radius,width);
+    }
+    private void chamber(double a,double radius,double size){
+        double x=radius*Math.cos(a),z=radius*Math.sin(a);
+        for(int i=0;i<16;i++){
+            double b=a+i*Math.PI/8,c=b+Math.PI/8;
+            double u=x+size*Math.cos(b),v=z+size*Math.sin(b);
+            double p=x+size*Math.cos(c),q=z+size*Math.sin(c);
+            line(Math.atan2(v,u),Math.hypot(u,v),Math.atan2(q,p),Math.hypot(p,q),.009);
+        }
+    }
+    private void twilight(float t,int layer){
+        double turn=Math.PI*2;
+        if(layer==0){
+            // Six chambers light up in succession, then fire together.
+            ring(.98);ring(.89);ring(.28);
+            for(int i=0;i<6;i++){
+                double a=i*turn/6;
+                color=t>=32+i*22?0x84faff:0x9d68ff;
+                chamber(a,.59,.185);
+                arc(a-.37,.74,.825,10,.014);
+                if(t>=32+i*22){
+                    double charge=Math.min(1,(t-32-i*22)/15);
+                    chamber(a,.59,.095*charge);
+                    line(a,.32,a,.39,.018);
+                }
+                color=colors[5];
+                line(a+.43,.89,a+.52,1.08,.014);
+                line(a+.52,1.08,a+.61,.89,.014);
+            }
+        }else if(layer==1){
+            color=0xd29aff;
+            for(int i=0;i<4;i++){
+                double a=i*turn/4;
+                arc(a+.11,1.35,.93,21,.012);
+                arc(a+.28,1.01,.83,14,.009);
+                for(int j=-3;j<=3;j++)line(a+j*.055,.97,a+j*.055,j==0?1.13:1.04,.008);
+                line(a-.19,.72,a,.49,.017);
+                line(a,.49,a+.19,.72,.017);
+            }
+        }else{
+            color=0x70edff;
+            double gap=.16+.48*Math.max(0,Math.min(1,(185-t)/70));
+            for(int i=0;i<4;i++){
+                double a=i*turn/4;
+                line(a,gap,a,.84,.014);
+                arc(a-.47,.94,.71,14,.013);
+                arc(a-.19,.38,gap,8,.01);
+            }
+            color=0xff91ef;
+            ring(.12);
+            if(t>=185)arc(0,turn,.12+(t-185)*.034,64,.014);
+        }
+    }
+    private void glyph(int k,float t,int layer,boolean pistol){
+        if(pistol){twilight(t,layer);return;}
         ring(1);ring(.955);ring(.76);
         if(k==5){
             ring(.44);ring(.19);
@@ -82,6 +139,10 @@ final class RitualSeal {
         }
     }
     static void draw(PoseStack pose,Vec3 p,float t,int k){
+        draw(pose,p,t,k,false);
+    }
+    static void draw(PoseStack pose,Vec3 p,float t,int k,boolean forging){
+        boolean pistol=forging && k==5;
         var s=new RitualSeal();
         s.color=colors[k];
         s.alpha=(int)(245*Math.min(1,Math.min(t/20,(240-t)/25)));
@@ -98,13 +159,20 @@ final class RitualSeal {
                     pose.mulPose(Axis.YP.rotation(t*.014f+j*1.57f));
                     pose.mulPose(Axis.XP.rotation(k==3?1.57f:1.04f));
                 }
-                pose.mulPose(Axis.YP.rotation((j==1?-1:1)*(k==3?Math.min(t,155):t)*(.018f+j*.013f)));
+                if(pistol){
+                    float remaining=Math.max(0,185-t);
+                    if(j>0){
+                        pose.mulPose(Axis.YP.rotation(.68f));
+                        pose.mulPose(Axis.XP.rotation(1.5707964f+(j==1?1:-1)*Math.min(.88f,remaining*.014f)));
+                    }
+                    pose.mulPose(Axis.YP.rotation((j==1?-1:1)*remaining*remaining*.00014f));
+                }else pose.mulPose(Axis.YP.rotation((j==1?-1:1)*(k==3?Math.min(t,155):t)*(.018f+j*.013f)));
                 float r=(2.05f-.33f*j)*Math.max(.001f,Math.min(1,(t-j*12)/32));
                 if(k==0 && t>130)r*=Math.max(.025f,(185-t)/55);
                 if(k==2)r*=1+.066f*(float)Math.sin(t*.524);
                 if(t>185&&k!=0)r*=1+(t-185)*.016f;
                 pose.scale(r,r,r);
-                s.m=pose.last().pose();s.glyph(k,t,j);
+                s.m=pose.last().pose();s.glyph(k,t,j,pistol);
                 pose.popPose();
             }
             BufferUploader.drawWithShader(s.out.end());

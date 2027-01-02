@@ -28,6 +28,12 @@ minecraft {
     }
 }
 repositories {
+    ivy {
+        url = uri('https://cdn.modrinth.com/data/vu3NZ5Ma/versions/IZROQFu7/')
+        patternLayout { artifact '[artifact]-[revision].[ext]' }
+        metadataSources { artifact() }
+        content { includeModule 'modrinth', 'epic-fight' }
+    }
     minecraft.mavenizer(it)
     mavenCentral()
     if (System.getenv('GITHUB_ACTIONS') == 'true') {
@@ -46,6 +52,7 @@ repositories {
     maven fg.minecraftLibsMaven
 }
 dependencies {
+    compileOnly 'modrinth:epic-fight:20.15.5-mc1.20.1-forge@jar'
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
 }
 tasks.named('processResources', ProcessResources) {

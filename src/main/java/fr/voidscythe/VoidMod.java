@@ -38,6 +38,7 @@ public class VoidMod {
                     .sized(.25f,.25f).clientTrackingRange(10).updateInterval(1).build(MOD_ID+":gungnir_projectile"));
 
     public VoidMod() {
+        yesman.epicfight.world.capabilities.item.WeaponCategory.ENUM_MANAGER.registerEnumCls(MOD_ID, FinalityCategory.class);
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         LegendaryForge.register();
         AstralAltar.BLOCKS.register(bus);AstralAltar.SOUNDS.register(bus);AstralAltar.TYPES.register(bus);

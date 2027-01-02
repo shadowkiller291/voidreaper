@@ -24,6 +24,9 @@ public final class Finality {
     }
     @SubscribeEvent public static void tooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent e){
         if(!twin(e.getItemStack()))return;
+        String weapon=e.getItemStack().is(VoidMod.BLADE.get())?"edge":"pulse";
+        e.getToolTip().add(1,Component.translatable("finality."+weapon+".meaning").withStyle(net.minecraft.ChatFormatting.AQUA));
+        e.getToolTip().add(2,Component.translatable("finality.set").withStyle(net.minecraft.ChatFormatting.GOLD));
         e.getToolTip().add(Component.translatable("finality.twins").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE,net.minecraft.ChatFormatting.ITALIC));
         e.getToolTip().add(Component.translatable("finality.pair").withStyle(net.minecraft.ChatFormatting.GRAY));
     }

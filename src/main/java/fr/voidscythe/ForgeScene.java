@@ -101,7 +101,7 @@ public final class ForgeScene {
                 continue;
             }
             if(t>=240)continue;
-            RitualSeal.draw(pose,p,t,s.kind);
+            RitualSeal.draw(pose,p,t,s.kind,true);
             for(int i=t<185?0:3;i<(t<185?3:4);i++){
                 float a=i*2.0944f+t*t*.00084f;
                 double r=i==3?0:1.55*(1-t/185);
