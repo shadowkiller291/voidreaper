@@ -199,6 +199,17 @@ final class KatanaEpic {
             bindingErrorLogged=true;
         }
     }
+    static int twinGauge(ServerPlayer p){
+        try{
+            Binding b=binding();
+            Object patch=b.patch.invoke(null,p,b.serverPatch);
+            if(patch==null)return -1;
+            Object slot=b.getSlot.invoke(patch,b.innate);
+            if(slot==null||b.getSkill.invoke(slot)!=b.registered.invoke(null,VoidMod.MOD_ID+":astral_convergence")
+                    ||(boolean)b.disabled.invoke(slot))return -1;
+            return (int)b.stack.invoke(slot)>0?8:Math.min(8,(int)(float)b.resource.invoke(slot));
+        }catch(ReflectiveOperationException|RuntimeException ex){return -1;}
+    }
     static void chargeFinality(ServerPlayer p){
         if(!ModList.get().isLoaded("epicfight"))return;
         try{

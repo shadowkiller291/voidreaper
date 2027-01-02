@@ -22,7 +22,7 @@ final class CodexScreen extends Screen {
     static void open(){Minecraft.getInstance().setScreen(new CodexScreen());}
     private int x(){return (width-304)/2;}
     private int y(){return (height-220)/2;}
-    private int last(){return chapter==0?4:chapter>=5?7:chapter==4?6:5;}
+    private int last(){return chapter==0?4:chapter>=5?12:chapter==4?6:5;}
     private void turn(int delta){
         rustle();
         if(page+delta>last()){chapter=(chapter+1)%7;page=0;}
@@ -110,8 +110,8 @@ final class CodexScreen extends Screen {
         for(int i=0;i<=last();i++){
             int a=l+120+i*176/(last()+1),b=l+120+(i+1)*176/(last()+1);
             g.fill(a,t+32,b-1,t+54,i==page?0xffaa7950:0xffd6b780);
-            var stack=i<4?part(i):i==4?icon(chapter):new ItemStack(i==5?Items.ENCHANTED_BOOK:Items.CLOCK);
-            g.renderItem(stack,(a+b)/2-8,t+35);
+            var stack=i<4?part(i):i==4?icon(chapter):new ItemStack(switch(i){case 5->Items.ENCHANTED_BOOK;case 8->Items.FEATHER;case 9->Items.FIRE_CHARGE;case 10->Items.AMETHYST_SHARD;case 11->Items.ENDER_EYE;case 12->Items.NETHER_STAR;default->Items.CLOCK;});
+            if(last()>9){var ps=g.pose();ps.pushPose();ps.translate((a+b)/2f-6,t+37,0);ps.scale(.75f,.75f,1);g.renderItem(stack,0,0);ps.popPose();}else g.renderItem(stack,(a+b)/2-8,t+35);
             if(mx>=a&&mx<b&&my>=t+32&&my<t+54)tip=stack;
         }
         if(page>=4)paragraph(g,tr("weapon"+chapter+"."+page),64);

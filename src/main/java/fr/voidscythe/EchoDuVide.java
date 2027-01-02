@@ -134,7 +134,7 @@ final class EchoDuVide {
                     addPose(builder,"biped/living/twin_guard",false);
                     addPose(builder,"biped/living/twin_walk",true);
                     addPose(builder,"biped/living/twin_run",true);
-                    for(int i=0;i<38;i++)technique(builder,"finality_"+i);
+                    for(int i=0;i<63;i++)if(i!=38)technique(builder,"finality_"+i);
                 } catch (ReflectiveOperationException ex) {
                     throw new IllegalStateException("Cannot construct isolated Echo animations", ex);
                 }
