@@ -35,9 +35,12 @@
       "walk": "voidscythe:biped/living/twin_walk",
       "run": "voidscythe:biped/living/twin_run",
       "chase": "voidscythe:biped/living/twin_run",
-      "kneel": "voidscythe:biped/living/twin_idle",
-      "sneak": "voidscythe:biped/living/twin_walk",
-      "block": "voidscythe:biped/living/twin_guard"
+      "kneel": "voidscythe:biped/living/twin_kneel",
+      "sneak": "voidscythe:biped/living/twin_sneak",
+      "block": "voidscythe:biped/living/twin_guard",
+      "jump": "voidscythe:biped/living/twin_jump",
+      "fall": "voidscythe:biped/living/twin_fall",
+      "landing_recovery": "voidscythe:biped/living/twin_landing_recovery"
     }
   },
   "combos": {

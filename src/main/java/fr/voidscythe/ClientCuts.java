@@ -60,7 +60,7 @@ public final class ClientCuts {
         if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES || strokes.isEmpty()
                 || Minecraft.getInstance().level!=level)return;
         long now=level.getGameTime();
-        strokes.removeIf(s->now-s.born>=(s.cut.vanishId()==-2?3:9) || now<s.born);
+        strokes.removeIf(s->now-s.born>=(s.cut.vanishId()==-3?4:s.cut.vanishId()==-4?7:s.cut.vanishId()==-2?3:9) || now<s.born);
         if(strokes.isEmpty())return;
         Matrix4f pose=e.getPoseStack().last().pose();
         Vec3 eye=e.getCamera().getPosition();
@@ -76,6 +76,10 @@ public final class ClientCuts {
                 float age=now-s.born+e.getPartialTick();
                 double fade=Math.min(1,(9-age)/6);
                 Vec3 a=s.cut.start().subtract(eye), b=s.cut.end().subtract(eye);
+                if(s.cut.vanishId()==-3||s.cut.vanishId()==-4){
+                    twin(out,pose,a,b,age,s.cut.heavy(),s.cut.vanishId()==-3);
+                    continue;
+                }
                 if(s.cut.vanishId()==-2){
                     wave(out,pose,a,b,age);
                     continue;
@@ -101,6 +105,47 @@ public final class ClientCuts {
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
         }
+    }
+    // Model-space strokes for the twins. Gameplay collisions are evaluated separately by Finality.
+    private static void twin(BufferBuilder out,Matrix4f pose,Vec3 a,Vec3 b,float age,boolean heavy,boolean beam){
+        Vec3 axis=b.subtract(a).normalize(),mid=a.lerp(b,.5);
+        Vec3 side=axis.cross(mid).normalize();
+        if(side.lengthSqr()<.001)side=axis.cross(Math.abs(axis.y)>.9?new Vec3(1,0,0):new Vec3(0,1,0)).normalize();
+        Vec3 depth=axis.cross(side).normalize();
+        double alpha=Math.max(0,1-age/(beam?4:7));
+        if(alpha<=0)return;
+        if(beam){
+            for(int i=0;i<6;i++){
+                double angle=i*Math.PI/3+age*.21;
+                Vec3 rim=side.scale(Math.cos(angle)).add(depth.scale(Math.sin(angle)));
+                Vec3 next=side.scale(Math.cos(angle+Math.PI/3)).add(depth.scale(Math.sin(angle+Math.PI/3)));
+                for(int layer=0;layer<2;layer++){
+                    double r=(heavy?.11:.056)*(layer==0?1:.36)*alpha;
+                    Vec3 l=rim.scale(r),h=next.scale(r);
+                    quad(out,pose,a.add(l),b.add(l),b.add(h),a.add(h),layer==0?(heavy?0xe871ff:0x79cfff):0xfffaff,
+                        (int)(alpha*(layer==0?88:245)));
+                }
+            }
+            return;
+        }
+        double length=Math.min(2.5,a.distanceTo(b)*.76);
+        double sweep=Math.min(1,(age+1)/2.5);
+        for(int i=0;i<20;i++){
+            double u=i*.1*sweep-1,v=(i+1)*.1*sweep-1;
+            Vec3 from=mid.add(axis.scale(length*u)).add(depth.scale(.53*u*u)).add(side.scale(.36*u*u));
+            Vec3 to=mid.add(axis.scale(length*v)).add(depth.scale(.53*v*v)).add(side.scale(.36*v*v));
+            for(int j=0;j<3;j++){
+                double width=(heavy?.43:.29)*(j==0?1:j==1?.44:.15)*alpha;
+                Vec3 l=side.scale(width*(1-u*u)),r=side.scale(width*(1-v*v));
+                quad(out,pose,from.subtract(l),from.add(l),to.add(r),to.subtract(r),
+                    j==0?0x9b58ef:j==1?0xf9bdff:0xfffbe4,(int)(alpha*(j==0?116:245)));
+            }
+        }
+        if(heavy)fracture(out,pose,mid,axis,side,alpha*.65,true);
+    }
+    private static void quad(BufferBuilder out,Matrix4f pose,Vec3 a,Vec3 b,Vec3 c,Vec3 d,int color,int alpha){
+        for(Vec3 v:new Vec3[]{a,b,c,d})
+            out.vertex(pose,(float)v.x,(float)v.y,(float)v.z).color(color>>16,(color>>8)&255,color&255,alpha).endVertex();
     }
     private static void wave(BufferBuilder out,Matrix4f pose,Vec3 a,Vec3 b,float age){
         Vec3 forward=b.subtract(a).normalize();

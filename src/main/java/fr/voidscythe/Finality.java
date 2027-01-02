@@ -390,7 +390,7 @@ public final class Finality {
     private static boolean slash(ServerPlayer p,State s,int n,float power,boolean charge){
         Vec3 dir=p.getLookAngle(),center=p.getEyePosition().add(dir.scale(1.9)).add(0,-.45,0);
         Vec3 span=Vec3.directionFromRotation(0,p.getYRot()+90).scale(.94).add(0,Math.sin(n*2.35)*.86,0);
-        CutPacket.send(p,center.subtract(span),center.add(span),n==4);
+        CutPacket.send(p,center.subtract(span),center.add(span),n==4||power>=30,-4);
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,.6f,1.3f);
         int count=0;
         for(var foe:CombatTargets.around(p,p.position(),4,true)){
@@ -436,10 +436,7 @@ public final class Finality {
                 }
                 if(stop||block.getType()!=HitResult.Type.MISS)
                     lv.sendParticles(ParticleTypes.END_ROD,b.x,b.y,b.z,5,.1,.1,.1,.05);
-                for(int i=0;i<6;i++){
-                    var q=a.lerp(b,i/6.);
-                    lv.sendParticles(pierce?ParticleTypes.END_ROD:ParticleTypes.SMALL_FLAME,q.x,q.y,q.z,1,0,0,0,0);
-                }
+                CutPacket.send(p,age==0&&a.distanceToSqr(b)>.4?muzzle:a,b,pierce,-3);
                 if(!stop&&block.getType()==HitResult.Type.MISS&&++age<(pierce?16:10))later(p,s,1,this);
             }
         }

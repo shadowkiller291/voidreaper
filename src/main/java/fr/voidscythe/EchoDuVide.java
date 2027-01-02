@@ -132,6 +132,11 @@ final class EchoDuVide {
                     for(int i=0;i<5;i++)technique(builder,"jiku_"+i);
                     addPose(builder,"biped/living/twin_idle",false);
                     addPose(builder,"biped/living/twin_guard",false);
+                    addPose(builder,"biped/living/twin_kneel",false);
+                    addPose(builder,"biped/living/twin_sneak",false);
+                    addPose(builder,"biped/living/twin_landing_recovery",false);
+                    addPose(builder,"biped/living/twin_fall",false);
+                    addPose(builder,"biped/living/twin_jump",false);
                     addPose(builder,"biped/living/twin_walk",true);
                     addPose(builder,"biped/living/twin_run",true);
                     for(int i=0;i<63;i++)if(i!=38)technique(builder,"finality_"+i);
