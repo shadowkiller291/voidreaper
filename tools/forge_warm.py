@@ -14,20 +14,26 @@ def fetch(coord):
     target = cache/rel
     if target.is_file():
         return target
-    url = "https://maven.minecraftforge.net/" + rel
-    def read(suffix):
-        return subprocess.check_output(["curl","-fsSL","--retry","2","--max-time","60","--proto","=https",url+suffix])
-    try:
-        expected = read(".sha1").decode().split()[0].lower()
-        body = read("")
+    # The canonical Forge CDN occasionally returns 404 for published MCP archives.
+    # Retry via Forge's files mirror with the checksum from the same origin.
+    for origin in ("https://maven.minecraftforge.net/", "https://files.minecraftforge.net/maven/"):
+        def read(suffix):
+            return subprocess.check_output(["curl","-fsSL","--retry","2","--max-time","60","--proto","=https",origin+rel+suffix])
+        try:
+            expected = read(".sha1").decode().split()[0].lower()
+            body = read("")
+        except subprocess.CalledProcessError:
+            continue
         if hashlib.sha1(body).hexdigest() != expected:
             raise ValueError(f"Bad checksum for {coord}")
+        if coord == "de.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip":
+            if hashlib.sha256(body).hexdigest() != "f46d1050d8bed9046886b90a0d2fb80b4c6b5120fc35d32e5d37498dbe0a6d2a":
+                raise ValueError("Unexpected MCP archive")
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_bytes(body)
-        print("Cached", coord, flush=True)
+        print("Cached", coord, origin, flush=True)
         return target
-    except subprocess.CalledProcessError:
-        print("Leave to Gradle:", coord, flush=True)
+    print("Leave to Gradle:", coord, flush=True)
 
 def config(coord):
     path = fetch(coord)

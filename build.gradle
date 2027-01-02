@@ -49,6 +49,7 @@ repositories {
         }
     }
     maven fg.forgeMaven
+    maven { url = uri('https://files.minecraftforge.net/maven/'); content { includeGroup 'net.minecraftforge'; includeGroup 'de.oceanlabs.mcp' } }
     maven fg.minecraftLibsMaven
 }
 dependencies {
